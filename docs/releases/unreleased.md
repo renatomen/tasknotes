@@ -34,4 +34,4 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 
 ## Changed
 
-- Task statuses now have a lifecycle category — Planned, In progress, or Completed — shown as a pill in the status settings, replacing the previous "Completed" toggle. Existing statuses keep their completed state; other statuses stay uncategorized until you pick a category.
+- Task statuses now have a lifecycle category — Not started, Started, or Completed — shown as a pill in the status settings, replacing the previous "Completed" toggle. Existing completed statuses stay Completed; the rest default to Not started.
