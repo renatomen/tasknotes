@@ -1,6 +1,7 @@
 import type { TFile } from "obsidian";
 import { EVENT_TASK_UPDATED } from "../../types";
 import type { IWebhookNotifier, StatusConfig, TaskInfo } from "../../types";
+import { statusChangeAffectsDependents } from "../../utils/dependencyUtils";
 import { createTaskNotesLogger } from "../../utils/tasknotesLogger";
 
 const tasknotesLogger = createTaskNotesLogger({
@@ -20,6 +21,7 @@ export interface TaskPropertyChangeSideEffectsContext {
 	};
 	statusManager: {
 		isCompletedStatus: (status: string) => boolean;
+		isStarted: (status: string) => boolean;
 		getStatusConfig: (status: string) => StatusConfig | undefined;
 	};
 	taskCalendarSyncService?: {
@@ -101,13 +103,14 @@ async function emitTaskUpdateEvents(
 			updatedTask: input.updatedTask,
 		});
 
-		const transition = getCompletionTransition(
-			context,
-			input.property,
-			input.oldValue,
-			input.newValue
-		);
-		if (!transition || transition.wasCompleted === transition.isCompleted) {
+		if (
+			input.property !== "status" ||
+			!statusChangeAffectsDependents(
+				context.statusManager,
+				context.normalizeStatusValue(input.oldValue),
+				context.normalizeStatusValue(input.newValue)
+			)
+		) {
 			return;
 		}
 
