@@ -822,11 +822,20 @@ body:not(.is-ios):not(.is-android) .tasknotes-plugin.minimalist-task-modal .deta
 }
 
 .tasknotes-plugin .tn-list-chips__remove {
+    flex: none;
     width: var(--tn-space-4);
     height: var(--tn-space-4);
     padding: 0;
     color: var(--tn-text-muted);
     --icon-size: var(--icon-xs);
+}
+
+/* Obsidian's mobile buttons are 40px tall with 10px padding, which leaves the icon no room */
+body.is-mobile .tasknotes-plugin .tn-list-chips__remove {
+    width: var(--tn-space-5);
+    height: var(--tn-space-5);
+    min-height: 0;
+    padding: 0;
 }
 
 .tasknotes-plugin.minimalist-task-modal .details-container .setting-item-control .tn-list-chips > input.tn-list-chips__input {
