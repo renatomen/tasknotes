@@ -69,6 +69,40 @@ test('labels sit above their fields, and multi-value fields take a full row', as
   await closeModal();
 });
 
+test('list sections put their add buttons on the same line as their title', async () => {
+  await openEdit();
+  for (const title of ['Projects', 'Subtasks', 'Blocked by', 'Blocking', 'Attachments']) {
+    const header = modal().locator('.tn-task-modal__list-header').filter({ has: page.getByText(title, { exact: true }) });
+    const label = (await header.locator('.setting-item-name').boundingBox())!;
+    for (const button of await header.getByRole('button').all()) {
+      const box = (await button.boundingBox())!;
+      expect(Math.abs(box.y + box.height / 2 - (label.y + label.height / 2)), title).toBeLessThanOrEqual(2);
+    }
+  }
+  await closeModal();
+});
+
+test('contexts added and removed as pills are saved to the task', async () => {
+  await openEdit(pillsPath);
+  const chips = field('contexts').locator('.tn-list-chips__label');
+  await expect(chips).toHaveText(['home', 'office', 'errands', 'phone', 'computer', 'waiting']);
+
+  const input = field('contexts').locator('input.tn-list-chips__input');
+  await input.click();
+  await page.keyboard.type('calls,');
+  await expect(chips).toHaveText(['home', 'office', 'errands', 'phone', 'computer', 'waiting', 'calls']);
+  await expect(input).toHaveValue('');
+
+  await field('contexts').getByRole('button', { name: 'Remove phone' }).click();
+  await expect(chips).toHaveText(['home', 'office', 'errands', 'computer', 'waiting', 'calls']);
+
+  await modal().getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(modal()).toHaveCount(0);
+  // Saving reorders contexts, so only the set is checked.
+  await expect.poll(() => storedContexts(pillsPath)).toEqual(expect.arrayContaining(['home', 'office', 'errands', 'computer', 'waiting', 'calls']));
+  expect(await storedContexts(pillsPath)).toHaveLength(6);
+});
+
 test('the details drawer collapses to a rail and stays collapsed on the next open', async () => {
   await openEdit();
   await expect(toggle()).toHaveAttribute('aria-expanded', 'true');
