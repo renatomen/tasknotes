@@ -34,4 +34,4 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 
 ## Changed
 
-- Restyled the task modal: field labels sit above their fields, fields that hold several values take a full row, and the Details pane can be folded to a rail and resized by dragging its divider. The pane remembers its state on each device. See [Task Management](https://tasknotes.dev/features/task-management/#creating-and-editing-tasks).
+- Restyled the task modal: field labels sit above their fields, fields that hold several values take a full row, contexts, tags and list fields show their values as removable pills, and the Details pane can be folded to a rail and resized by dragging its divider. The pane remembers its state on each device. See [Task Management](https://tasknotes.dev/features/task-management/#creating-and-editing-tasks).
