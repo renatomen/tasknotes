@@ -426,7 +426,7 @@
         min-height: 0;
         padding: 0;
         border-left: 1px solid var(--tn-hairline);
-        background: var(--tn-bg-secondary);
+        background: var(--tn-bg-primary);
     }
 
     /* The header shares the modal's title row, leaving the close button its corner */
