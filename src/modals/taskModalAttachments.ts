@@ -2,7 +2,7 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { attachmentPathFromReference, canonicalAttachmentReference } from "@tasknotes/model";
 import { Setting, setIcon, setTooltip } from "obsidian";
-import { styleTaskModalListAction } from "./taskModalOrganizationFields";
+import { makeTaskModalListSectionFoldable, styleTaskModalListAction } from "./taskModalOrganizationFields";
 
 /**
  * One row in the task modal attachment list.
@@ -271,6 +271,7 @@ export class TaskModalAttachmentsField {
 			});
 
 		this.listEl = this.fieldEl.createEl("ul", { cls: "task-attachments-list" });
+		makeTaskModalListSectionFoldable(this.fieldEl, setting, this.listEl);
 
 		this.fieldEl.addEventListener("dragover", (event) => {
 			if (!event.dataTransfer?.types.includes("Files")) return;

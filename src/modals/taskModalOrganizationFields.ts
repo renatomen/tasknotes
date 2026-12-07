@@ -30,6 +30,59 @@ export function styleTaskModalListAction(setting: Setting, button: ButtonCompone
 	buttonEl.prepend(icon);
 }
 
+/** Folds the list when its header is tapped and shows how many items it holds. An empty list does not fold, and its add buttons unfold it. */
+export function makeTaskModalListSectionFoldable(
+	section: HTMLElement,
+	setting: Setting,
+	list: HTMLElement
+): void {
+	const { controlEl, nameEl, settingEl } = setting;
+	const chevron = createSpan({ cls: "tn-task-modal__list-chevron" });
+	setIcon(chevron, "chevron-down");
+	nameEl.prepend(chevron);
+	const countEl = nameEl.createSpan({ cls: "tn-task-modal__list-count" });
+
+	const setCollapsed = (collapsed: boolean) => {
+		section.toggleClass("is-collapsed", collapsed);
+		if (nameEl.hasAttribute("role")) {
+			nameEl.setAttr("aria-expanded", collapsed ? "false" : "true");
+		}
+	};
+	const toggle = () => {
+		if (list.childElementCount > 0) setCollapsed(!section.hasClass("is-collapsed"));
+	};
+
+	settingEl.addEventListener("click", (event) => {
+		if (controlEl.contains(event.target as Node | null)) {
+			setCollapsed(false);
+		} else {
+			toggle();
+		}
+	});
+	nameEl.addEventListener("keydown", (event) => {
+		if (event.key !== "Enter" && event.key !== " ") return;
+		event.preventDefault();
+		toggle();
+	});
+
+	const showCount = () => {
+		const count = list.childElementCount;
+		countEl.setText(count > 0 ? String(count) : "");
+		section.toggleClass("has-items", count > 0);
+		if (count > 0) {
+			nameEl.setAttrs({ role: "button", tabindex: "0" });
+			setCollapsed(section.hasClass("is-collapsed"));
+		} else {
+			setCollapsed(false);
+			nameEl.removeAttribute("role");
+			nameEl.removeAttribute("tabindex");
+			nameEl.removeAttribute("aria-expanded");
+		}
+	};
+	showCount();
+	new MutationObserver(showCount).observe(list, { childList: true });
+}
+
 export function createTaskModalListField(
 	container: HTMLElement,
 	options: TaskModalListFieldOptions
@@ -44,7 +97,9 @@ export function createTaskModalListField(
 		styleTaskModalListAction(setting, button);
 	});
 
-	return options.listElement ?? container.createDiv({ cls: "task-projects-list" });
+	const list = options.listElement ?? container.createDiv({ cls: "task-projects-list" });
+	makeTaskModalListSectionFoldable(container, setting, list);
+	return list;
 }
 
 export function createTaskModalProjectsField(

@@ -141,3 +141,95 @@ describe("taskModalOrganizationFields", () => {
 		expect(onButtonClick).toHaveBeenCalledTimes(1);
 	});
 });
+
+describe("folding a list section", () => {
+	const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+	function renderSubtasks(itemCount: number) {
+		const container = document.body.createDiv();
+		const onButtonClick = jest.fn();
+		const list = createTaskModalListField(container, {
+			label: "Subtasks",
+			buttonText: "Add",
+			buttonTooltip: "Choose subtasks",
+			onButtonClick,
+		});
+		for (let i = 0; i < itemCount; i++) list.createDiv({ cls: "task-project-item" });
+		const header = container.querySelector(".tn-task-modal__list-chevron")!.parentElement!;
+		const addButton = container.querySelector<HTMLButtonElement>("button")!;
+		return { container, list, header, addButton, onButtonClick };
+	}
+
+	beforeEach(() => {
+		document.body.innerHTML = "";
+	});
+
+	it("shows how many items the list holds", async () => {
+		const { header, list } = renderSubtasks(2);
+		await settle();
+
+		expect(header.querySelector(".tn-task-modal__list-count")?.textContent).toBe("2");
+
+		list.createDiv({ cls: "task-project-item" });
+		await settle();
+		expect(header.querySelector(".tn-task-modal__list-count")?.textContent).toBe("3");
+	});
+
+	it("folds and unfolds the list when its header is clicked", async () => {
+		const { container, header } = renderSubtasks(2);
+		await settle();
+
+		header.click();
+		expect(container.classList.contains("is-collapsed")).toBe(true);
+		expect(header.getAttribute("aria-expanded")).toBe("false");
+
+		header.click();
+		expect(container.classList.contains("is-collapsed")).toBe(false);
+		expect(header.getAttribute("aria-expanded")).toBe("true");
+	});
+
+	it("folds from the keyboard", async () => {
+		const { container, header } = renderSubtasks(1);
+		await settle();
+
+		expect(header.getAttribute("role")).toBe("button");
+		expect(header.tabIndex).toBe(0);
+		header.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+
+		expect(container.classList.contains("is-collapsed")).toBe(true);
+	});
+
+	it("unfolds a folded list when its add button is used", async () => {
+		const { container, header, addButton, onButtonClick } = renderSubtasks(1);
+		await settle();
+		header.click();
+
+		addButton.click();
+
+		expect(onButtonClick).toHaveBeenCalled();
+		expect(container.classList.contains("is-collapsed")).toBe(false);
+	});
+
+	it("does not fold an empty list or offer its title as a button", async () => {
+		const { container, header } = renderSubtasks(0);
+		await settle();
+
+		header.click();
+
+		expect(container.classList.contains("is-collapsed")).toBe(false);
+		expect(header.hasAttribute("role")).toBe(false);
+		expect(header.querySelector(".tn-task-modal__list-count")?.textContent).toBe("");
+	});
+
+	it("unfolds when the last item is removed", async () => {
+		const { container, header, list } = renderSubtasks(1);
+		await settle();
+		header.click();
+
+		list.empty();
+		await settle();
+
+		expect(container.classList.contains("is-collapsed")).toBe(false);
+		expect(header.hasAttribute("aria-expanded")).toBe(false);
+	});
+});

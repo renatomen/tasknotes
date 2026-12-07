@@ -5,6 +5,8 @@ let instance: ObsidianApp;
 let page: Page;
 const run = `ModalLayout-${Date.now()}`;
 const taskPath = `${run}/Layout.md`;
+const pillsPath = `${run}/Pills.md`;
+const foldingPath = `${run}/Folding.md`;
 const storageKey = 'tasknotes-task-modal-details-pane';
 const modal = () => page.locator('.modal.mod-tasknotes');
 const layout = () => page.locator('.modal-container.minimalist-task-modal');
@@ -14,33 +16,47 @@ const resizer = () => modal().locator('.tn-task-modal__details-resizer');
 const details = () => modal().locator('.tn-task-modal__markdown-editor--details');
 const field = (id: string) => modal().locator(`.tn-task-modal__field[data-field-id="${id}"]`);
 
-async function openEdit(): Promise<void> {
-  await page.evaluate(async taskPath => {
+async function openEdit(path = taskPath): Promise<void> {
+  await page.evaluate(async path => {
     const plugin = (window as any).app.plugins.plugins.tasknotes;
-    await plugin.openTaskEditModal(await plugin.cacheManager.getTaskInfo(taskPath));
-  }, taskPath);
+    await plugin.openTaskEditModal(await plugin.cacheManager.getTaskInfo(path));
+  }, path);
   await expect(modal()).toBeVisible();
 }
 
 async function closeModal(): Promise<void> {
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Discard changes', exact: true }).click({ timeout: 1000 }).catch(() => {});
   await expect(modal()).toHaveCount(0);
+}
+
+function storedContexts(path: string): Promise<unknown> {
+  return page.evaluate(path => {
+    const app = (window as any).app;
+    return app.metadataCache.getFileCache(app.vault.getAbstractFileByPath(path))?.frontmatter?.contexts;
+  }, path);
 }
 
 test.beforeAll(async () => {
   instance = await launchObsidian();
   page = instance.page;
   await setObsidianViewport(page, { width: 1280, height: 860 });
-  await page.evaluate(async ({ run, taskPath, storageKey }) => {
+  await page.evaluate(async ({ run, foldingPath, paths }) => {
     const app = (window as any).app;
     const plugin = app.plugins.plugins.tasknotes;
     plugin.settings.enableModalSplitLayout = true;
-    app.saveLocalStorage(storageKey, null);
     await app.vault.createFolder(run);
-    await app.vault.create(taskPath, `---\ntags: [task]\ntitle: Layout\nstatus: ${plugin.settings.defaultTaskStatus}\npriority: ${plugin.settings.defaultTaskPriority}\ncontexts: [home, office, errands, phone, computer, waiting]\n---\n\nnotes\n`);
-  }, { run, taskPath, storageKey });
-  await expect.poll(() => page.evaluate(async taskPath => Boolean(await (window as any).app.plugins.plugins.tasknotes.cacheManager.getTaskInfo(taskPath)), taskPath)).toBe(true);
+    for (const [title, path] of paths) {
+      await app.vault.create(path, `---\ntags: [task]\ntitle: ${title}\nstatus: ${plugin.settings.defaultTaskStatus}\npriority: ${plugin.settings.defaultTaskPriority}\ncontexts: [home, office, errands, phone, computer, waiting]\n---\n\nnotes\n`);
+    }
+    await app.vault.create(foldingPath, `---\ntags: [task]\ntitle: Folding\nstatus: ${plugin.settings.defaultTaskStatus}\nprojects: ["[[Layout]]"]\n---\n`);
+  }, { run, foldingPath, paths: [['Layout', taskPath], ['Pills', pillsPath]] });
+  for (const path of [taskPath, pillsPath, foldingPath]) {
+    await expect.poll(() => page.evaluate(async path => Boolean(await (window as any).app.plugins.plugins.tasknotes.cacheManager.getTaskInfo(path)), path)).toBe(true);
+  }
+});
+
+test.beforeEach(async () => {
+  await page.evaluate(key => (window as any).app.saveLocalStorage(key, null), storageKey);
 });
 
 test.afterAll(async () => {
@@ -72,13 +88,32 @@ test('labels sit above their fields, and multi-value fields take a full row', as
 test('list sections put their add buttons on the same line as their title', async () => {
   await openEdit();
   for (const title of ['Projects', 'Subtasks', 'Blocked by', 'Blocking', 'Attachments']) {
-    const header = modal().locator('.tn-task-modal__list-header').filter({ has: page.getByText(title, { exact: true }) });
+    const header = modal().locator('.tn-task-modal__list-header').filter({ has: page.locator('.setting-item-name', { hasText: title }) });
     const label = (await header.locator('.setting-item-name').boundingBox())!;
-    for (const button of await header.getByRole('button').all()) {
+    for (const button of await header.locator('.setting-item-control').getByRole('button').all()) {
       const box = (await button.boundingBox())!;
       expect(Math.abs(box.y + box.height / 2 - (label.y + label.height / 2)), title).toBeLessThanOrEqual(2);
     }
   }
+  await closeModal();
+});
+
+test('a list folds from its header and shows how many items it holds', async () => {
+  await openEdit(foldingPath);
+  await modal().getByRole('button', { name: 'More fields', exact: true }).click();
+  const header = field('projects').locator('.setting-item-name');
+  const items = field('projects').locator('.task-project-item');
+  await expect(header.locator('.tn-task-modal__list-count')).toHaveText('1');
+  await expect(header).toHaveAttribute('aria-expanded', 'true');
+
+  await header.click();
+  await expect(header).toHaveAttribute('aria-expanded', 'false');
+  await expect(items).toBeHidden();
+
+  await header.press('Enter');
+  await expect(items).toBeVisible();
+
+  await expect(field('blocking').locator('.setting-item-name')).not.toHaveAttribute('role', 'button');
   await closeModal();
 });
 
@@ -116,6 +151,9 @@ test('the details drawer collapses to a rail and stays collapsed on the next ope
 
   await openEdit();
   await expect(layout()).toHaveClass(/tn-task-modal--details-collapsed/);
+  await modal().locator('.tn-task-modal__markdown-editor--title .cm-content').click();
+  await page.keyboard.press('Tab');
+  await expect(modal().locator('.action-icon').first()).toBeFocused();
   await toggle().click();
   await expect(details()).toBeVisible();
   await closeModal();
