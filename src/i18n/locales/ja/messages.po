@@ -1553,6 +1553,16 @@ msgctxt "keyboard key name"
 msgid "Alt"
 msgstr "Alt"
 
+#: src/bases/registration.ts
+msgctxt "Task List property layout"
+msgid "Always new line"
+msgstr "常に次の行"
+
+#: src/bases/registration.ts
+msgctxt "Task List property layout"
+msgid "Always same line"
+msgstr "常に同じ行"
+
 #: src/settings/native/connections.ts
 msgctxt "settings.native.anIcsFileInThisVault"
 msgid "An .ics file in this vault."
@@ -1783,6 +1793,11 @@ msgstr "認証に失敗しました"
 msgctxt "OAuth callback description"
 msgid "Authorization was not completed. Return to Obsidian."
 msgstr "認証が完了しませんでした。Obsidian に戻ってください。"
+
+#: src/bases/registration.ts
+msgctxt "Task List property layout"
+msgid "Auto"
+msgstr "自動"
 
 #: src/settings/native/integrations.ts
 msgctxt "settings.integrations.autoExport.notices.serviceUnavailable"
@@ -2727,6 +2742,11 @@ msgctxt "modals.deviceCode.expiresSeconds"
 msgid "Code expires in {seconds}s"
 msgstr "コードは{seconds}秒で期限切れ"
 
+#: src/bases/KanbanView.ts
+msgctxt "views.kanban.collapseAllColumns"
+msgid "Collapse all columns"
+msgstr "すべての列を折りたたみ"
+
 #: src/bases/TaskListView.ts
 msgctxt "views.taskList.collapseAllGroups"
 msgid "Collapse all groups"
@@ -2736,6 +2756,11 @@ msgstr "すべてのグループを折りたたみ"
 msgctxt "ui.audit.collapseAll"
 msgid "Collapse all groups and subgroups"
 msgstr "すべてのグループとサブグループを折りたたむ"
+
+#: src/bases/KanbanView.ts
+msgctxt "views.kanban.collapseOtherColumns"
+msgid "Collapse other columns"
+msgstr "他の列を折りたたみ"
 
 #: src/bases/TaskListView.ts
 msgctxt "bases/TaskListView: TaskListView.showGroupHeaderContextMenu display"
@@ -4287,6 +4312,11 @@ msgid "Direction:"
 msgstr "方向："
 
 #: src/settings/native/integrations.ts
+msgctxt "settings.integrations.autoExport.disableOnMobile.name"
+msgid "Disable automatic export on mobile"
+msgstr "モバイルで自動エクスポートを無効化"
+
+#: src/settings/native/integrations.ts
 msgctxt "settings.integrations.mobileCalendar.disable.name"
 msgid "Disable calendar integrations on mobile"
 msgstr "モバイルでカレンダー連携を無効化"
@@ -5144,6 +5174,11 @@ msgstr "既存のプラグインデータは移行され、その後クリアさ
 msgctxt "settings.native.existingTaskNotesWillNotBeChangedTasksUsing"
 msgid "Existing task notes will not be changed. Tasks using this value keep it in their frontmatter."
 msgstr "既存のタスクノートは変更されません。この値を使うタスクはフロントマターに値を保持します。"
+
+#: src/bases/KanbanView.ts
+msgctxt "views.kanban.expandAllColumns"
+msgid "Expand all columns"
+msgstr "すべての列を展開"
 
 #: src/bases/TaskListView.ts
 msgctxt "views.taskList.expandAllGroups"
@@ -9229,6 +9264,11 @@ msgctxt "settings.taskProperties.propertyCard.propertyKey"
 msgid "Property key:"
 msgstr "プロパティキー:"
 
+#: src/bases/registration.ts
+msgctxt "Task List view option"
+msgid "Property layout"
+msgstr "プロパティの配置"
+
 #: src/settings/TaskNotesSettingTab.ts
 msgctxt "settings.native.propertyMappingsStatusesPrioritiesAndCustomProperties"
 msgid "Property mappings, statuses, priorities, and custom properties."
@@ -9813,6 +9853,11 @@ msgstr "右側"
 msgctxt "settings.features.pomodoro.mobileSidebar.right"
 msgid "Right sidebar"
 msgstr "右サイドバー"
+
+#: src/bases/KanbanView.ts
+msgctxt "views.kanban.columnMenuHint"
+msgid "Right-click for more options"
+msgstr "右クリックでその他のオプション"
 
 #: src/components/task-context-menu/recurrence.ts
 msgctxt "ui.audit.rolling"
@@ -10734,6 +10779,11 @@ msgstr "Obsidian Mobile で Google、Microsoft、ICS カレンダーの読み込
 msgctxt "contextMenus.task.skipInstance"
 msgid "Skip instance"
 msgstr "この回をスキップ"
+
+#: src/settings/native/integrations.ts
+msgctxt "settings.integrations.autoExport.disableOnMobile.description"
+msgid "Skip scheduled ICS exports on Obsidian mobile. Desktop exports and Export now are unchanged."
+msgstr "Obsidian Mobile では予定された ICS エクスポートをスキップします。デスクトップのエクスポートと「今すぐエクスポート」は変更されません。"
 
 #: src/utils/propertyHelpers.ts
 msgctxt "settings.taskProperties.fieldMapping.fields.skippedInstances"

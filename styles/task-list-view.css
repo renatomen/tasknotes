@@ -456,6 +456,18 @@ body.tn-drag-active .tasknotes-plugin .task-card:is(:focus-visible, .tn-task-foc
 
 .tn-tasknotesTaskList {
     container: tn-task-list / inline-size;
+    --tn-task-list-property-layout: new-line;
+}
+
+/* Auto keeps touch and mobile rows stacked, even in wide panes. */
+@media (hover: hover) and (pointer: fine) {
+    body:not(.is-mobile) .tn-tasknotesTaskList:not(.tn-tasknotesTaskList--properties-new-line, .tn-tasknotesTaskList--properties-same-line) {
+        --tn-task-list-property-layout: auto;
+    }
+}
+
+.tn-tasknotesTaskList--properties-same-line {
+    --tn-task-list-property-layout: same-line;
 }
 
 .tn-tasknotesTaskList .virtual-scroller__content > .task-card + .task-group {
@@ -502,6 +514,10 @@ body .tasknotes-plugin.tn-tasknotesTaskList .task-card:is(:hover, :focus-visible
 
 .tn-tasknotesTaskList .task-card.task-card--chevron-left > .task-card__main-row::before {
     inset-inline-start: calc(-1 * (var(--tn-space-3) + var(--tn-space-5)));
+}
+
+body:not(.is-mobile) .tn-tasknotesTaskList .task-card.task-card--reorderable.task-card--chevron-left:not(.task-card--layout-inline) > .task-card__main-row::before {
+    inset-inline-start: calc(-1 * (var(--tn-space-2) + var(--tn-space-5) + var(--tn-control-sm)));
 }
 
 .tn-tasknotesTaskList .task-card__subtasks .task-card.task-card--chevron-left > .task-card__main-row::before {
