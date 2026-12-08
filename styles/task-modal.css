@@ -1005,10 +1005,6 @@ body.is-mobile .tasknotes-plugin.minimalist-task-modal .details-container .setti
     padding: var(--tn-space-2) var(--tn-space-3);
 }
 
-.tasknotes-plugin.minimalist-task-modal .details-container .tn-task-modal__list-section .task-projects-list:not(.tn-task-modal__project-list, :empty) {
-    gap: 0;
-}
-
 .tasknotes-plugin.minimalist-task-modal .details-container .tn-task-modal__list-section :is(.task-project-item:not(.tn-chip), .task-attachment-item) {
     padding: var(--tn-space-1) var(--tn-space-2);
     border: none;
@@ -1536,22 +1532,9 @@ body.is-mobile .tasknotes-plugin .task-project-remove {
     border-radius: var(--tn-radius-sm);
 }
 
-.tasknotes-plugin.minimalist-task-modal .details-container .task-project-item--task-card:not(.tn-chip) {
-    border: 1px solid var(--tn-hairline);
-    border-radius: var(--tn-radius-md);
-    background: var(--background-primary);
-}
-
-@media (hover: hover) {
-    .tasknotes-plugin.minimalist-task-modal .details-container .task-project-item--task-card:not(.tn-chip):hover {
-        border-color: var(--background-modifier-border-hover);
-    }
-}
-
 .tasknotes-plugin .task-projects-list:not(.tn-task-modal__project-list, :empty) {
     display: flex;
     flex-direction: column;
-    gap: var(--tn-space-1);
 }
 
 /* Scoped above the card's own narrow-container grid, which stacks the title over the metadata */
@@ -1588,11 +1571,14 @@ body.is-mobile .tasknotes-plugin .task-project-remove {
 
 .tasknotes-plugin.minimalist-task-modal .task-card.tn-task-modal__task-row:not(.task-card--layout-inline) .task-card__content {
     flex: 1 1 auto;
+    flex-wrap: wrap;
+    row-gap: 0;
     overflow: hidden;
 }
 
+/* Dates that do not fit beside the title wrap under it rather than being hidden */
 .tasknotes-plugin.minimalist-task-modal .task-card.tn-task-modal__task-row:not(.task-card--layout-inline) .task-card__title {
-    flex: 1 1 0;
+    flex: 1 1 9em;
     font-size: var(--tn-type-sm);
     font-weight: var(--tn-font-weight-normal);
 }
@@ -1643,13 +1629,6 @@ body.is-mobile .tasknotes-plugin .task-project-remove {
 
 .tasknotes-plugin.minimalist-task-modal .task-card.tn-task-modal__task-row:not(.task-card--layout-inline) .task-card__date-icon {
     display: inline-flex;
-}
-
-/* Narrow rows keep the title readable: the due date outranks the scheduled one */
-@container tn-task-card (max-width: 420px) {
-    .tasknotes-plugin.minimalist-task-modal .task-card.tn-task-modal__task-row:not(.task-card--layout-inline).tn-task-modal__task-row--has-due .task-card__date-slot--scheduled {
-        display: none;
-    }
 }
 
 /* The row menu stays reachable without crowding the remove button */

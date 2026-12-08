@@ -39,3 +39,5 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 ## Fixed
 
 - Fixed the task modal's Subtasks list sometimes showing a subtask twice when the list was redrawn while it was still loading. Thanks to @renatomen for implementing.
+
+- Fixed subtask and dependency rows in the task modal hiding their scheduled date when the row was narrow. Dates that do not fit beside the title now move to a line under it. Thanks to @renatomen for implementing.

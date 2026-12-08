@@ -73,7 +73,7 @@ export async function renderTaskModalSubtasksList({
 
 	const version = (subtaskListRenderVersions.get(listEl) ?? 0) + 1;
 	subtaskListRenderVersions.set(listEl, version);
-	// Built off-DOM: the projects and subtasks fields both render this list, and their rows would interleave.
+	// Built off-DOM so the shown rows, and the list's folded state, stay until the new rows are ready.
 	const rows = listEl.cloneNode(false) as HTMLElement;
 
 	const linkServices: LinkServices = {
@@ -112,9 +112,7 @@ export async function renderTaskModalSubtasksList({
 		});
 	}
 
-	if (subtaskListRenderVersions.get(listEl) === version) {
-		listEl.replaceChildren(...rows.childNodes);
-	}
+	listEl.replaceChildren(...rows.childNodes);
 }
 
 function renderSubtaskFallback(

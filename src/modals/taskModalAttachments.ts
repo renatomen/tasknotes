@@ -205,7 +205,7 @@ export class TaskModalAttachmentsField {
 		this.options = options;
 		const t = options.translate;
 		this.fieldEl = options.container.createDiv({
-			cls: ["task-attachments-field", "tn-task-modal__list-section"],
+			cls: "task-attachments-field",
 		});
 
 		this.fileInput = this.fieldEl.createEl("input", {
@@ -240,7 +240,7 @@ export class TaskModalAttachmentsField {
 					.onClick(() => {
 						options.pickVaultFile((file) => this.addVaultFile(file));
 					});
-				styleTaskModalListAction(setting, button);
+				styleTaskModalListAction(button);
 				button.buttonEl.addClass("task-attachments-add");
 				this.addButtonEl = button.buttonEl;
 			})
@@ -266,7 +266,7 @@ export class TaskModalAttachmentsField {
 					.onClick(() => {
 						this.fileInput.click();
 					});
-				styleTaskModalListAction(setting, button);
+				styleTaskModalListAction(button);
 				button.buttonEl.addClass("task-attachments-import");
 			});
 

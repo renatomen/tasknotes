@@ -20,9 +20,8 @@ export interface CreateTaskModalOrganizationFieldOptions {
 	listElement?: HTMLElement;
 }
 
-/** Adds the header class to the setting row and styles the button as a small add action. */
-export function styleTaskModalListAction(setting: Setting, button: ButtonComponent): void {
-	setting.settingEl.addClass("tn-task-modal__list-header");
+/** Styles the button as the list header's small add action. */
+export function styleTaskModalListAction(button: ButtonComponent): void {
 	const { buttonEl } = button;
 	buttonEl.addClasses(["tn-btn", "tn-btn--sm", "tn-task-modal__list-action"]);
 	const icon = buttonEl.createSpan({ cls: "tn-task-modal__list-action-icon", prepend: true });
@@ -39,6 +38,8 @@ export function makeTaskModalListSectionFoldable(
 	list: HTMLElement
 ): void {
 	const { controlEl, nameEl, settingEl } = setting;
+	section.addClass("tn-task-modal__list-section");
+	settingEl.addClass("tn-task-modal__list-header");
 	const chevron = nameEl.createSpan({ cls: "tn-task-modal__list-chevron", prepend: true });
 	setIcon(chevron, "chevron-down");
 	// The space keeps a screen reader from reading the title and count as one word.
@@ -63,9 +64,9 @@ export function makeTaskModalListSectionFoldable(
 		}
 	});
 	nameEl.addEventListener("keydown", (event) => {
-		if ((event.key !== "Enter" && event.key !== " ") || event.repeat) return;
+		if (event.key !== "Enter" && event.key !== " ") return;
 		event.preventDefault();
-		toggle();
+		if (!event.repeat) toggle();
 	});
 
 	let shownCount = 0;
@@ -93,14 +94,13 @@ export function createTaskModalListField(
 	container: HTMLElement,
 	options: TaskModalListFieldOptions
 ): HTMLElement {
-	container.addClass("tn-task-modal__list-section");
 	const setting = new Setting(container).setName(options.label);
 	setting.addButton((button) => {
 		button
 			.setButtonText(options.buttonText)
 			.setTooltip(options.buttonTooltip)
 			.onClick(options.onButtonClick);
-		styleTaskModalListAction(setting, button);
+		styleTaskModalListAction(button);
 	});
 
 	const list = options.listElement ?? container.createDiv({ cls: "task-projects-list" });

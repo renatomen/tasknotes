@@ -228,17 +228,27 @@ describe("folding a list section", () => {
 		expect(container.classList.contains("is-collapsed")).toBe(false);
 	});
 
-	it("takes over Enter and Space but ignores a held key", async () => {
-		const { container, header } = renderSubtasks(1);
+	it("keeps Enter and Space from reaching the modal", async () => {
+		const { header } = renderSubtasks(1);
 		await settle();
 
-		const space = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
-		header.dispatchEvent(space);
-		expect(space.defaultPrevented).toBe(true);
-		expect(container.classList.contains("is-collapsed")).toBe(true);
+		for (const key of ["Enter", " "]) {
+			const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+			header.dispatchEvent(event);
+			expect(event.defaultPrevented).toBe(true);
+		}
+	});
 
-		header.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true, repeat: true }));
+	it("ignores a held key", async () => {
+		const { container, header } = renderSubtasks(1);
+		await settle();
+		header.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+
+		const held = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true, repeat: true });
+		header.dispatchEvent(held);
+
 		expect(container.classList.contains("is-collapsed")).toBe(true);
+		expect(held.defaultPrevented).toBe(true);
 	});
 
 	it("does not fold an empty list or offer its title as a button", async () => {
@@ -280,9 +290,8 @@ describe("folding a list section", () => {
 		await settle();
 		header.click();
 
-		list.empty();
-		list.createDiv({ cls: "task-project-item" });
-		list.createDiv({ cls: "task-project-item" });
+		const item = () => Object.assign(document.createElement("div"), { className: "task-project-item" });
+		list.replaceChildren(item(), item());
 		await settle();
 
 		expect(container.classList.contains("is-collapsed")).toBe(true);
