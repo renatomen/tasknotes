@@ -148,6 +148,30 @@ describe("taskModalSubtasks", () => {
 		expect(container.querySelectorAll(".task-project-item")).toHaveLength(2);
 	});
 
+	it("keeps the newer list when an older render finishes after it", async () => {
+		const child = markdownFile("Tasks/child.md");
+		const container = document.createElement("div");
+		let finishLookup!: (task: ReturnType<typeof taskInfo>) => void;
+		const render = (files: TFile[], getCachedTaskInfo: (path: string) => Promise<ReturnType<typeof taskInfo>>) =>
+			renderTaskModalSubtasksList({
+				app: createApp({ "Tasks/child": child }),
+				listEl: container,
+				files,
+				sourcePath: "Tasks/current.md",
+				getCachedTaskInfo,
+				createTaskCard: () => document.createElement("div"),
+				translate: (key) => `translated:${key}`,
+				onRemove: jest.fn(),
+			});
+
+		const older = render([child], () => new Promise((resolve) => (finishLookup = resolve)));
+		await render([], async (path) => taskInfo(path));
+		finishLookup(taskInfo(child.path));
+		await older;
+
+		expect(container.querySelectorAll(".task-project-item")).toHaveLength(0);
+	});
+
 	it("renders uncached subtasks as links without the project prefix", async () => {
 		const childFile = markdownFile("Tasks/uncached-child.md");
 		const container = document.createElement("div");

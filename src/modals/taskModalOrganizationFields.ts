@@ -25,9 +25,8 @@ export function styleTaskModalListAction(setting: Setting, button: ButtonCompone
 	setting.settingEl.addClass("tn-task-modal__list-header");
 	const { buttonEl } = button;
 	buttonEl.addClasses(["tn-btn", "tn-btn--sm", "tn-task-modal__list-action"]);
-	const icon = buttonEl.createSpan({ cls: "tn-task-modal__list-action-icon" });
+	const icon = buttonEl.createSpan({ cls: "tn-task-modal__list-action-icon", prepend: true });
 	setIcon(icon, "plus");
-	buttonEl.prepend(icon);
 }
 
 /**
@@ -40,18 +39,15 @@ export function makeTaskModalListSectionFoldable(
 	list: HTMLElement
 ): void {
 	const { controlEl, nameEl, settingEl } = setting;
-	const label = nameEl.getText();
-	const chevron = createSpan({ cls: "tn-task-modal__list-chevron" });
+	const chevron = nameEl.createSpan({ cls: "tn-task-modal__list-chevron", prepend: true });
 	setIcon(chevron, "chevron-down");
-	nameEl.prepend(chevron);
-	const countEl = nameEl.createSpan({
-		cls: "tn-task-modal__list-count",
-		attr: { "aria-hidden": "true" },
-	});
+	// The space keeps a screen reader from reading the title and count as one word.
+	nameEl.appendText(" ");
+	const countEl = nameEl.createSpan({ cls: "tn-task-modal__list-count" });
 
 	const setCollapsed = (collapsed: boolean) => {
 		section.toggleClass("is-collapsed", collapsed);
-		if (nameEl.hasAttribute("role")) {
+		if (list.childElementCount > 0) {
 			nameEl.setAttr("aria-expanded", collapsed ? "false" : "true");
 		}
 	};
@@ -67,7 +63,7 @@ export function makeTaskModalListSectionFoldable(
 		}
 	});
 	nameEl.addEventListener("keydown", (event) => {
-		if (event.key !== "Enter" && event.key !== " ") return;
+		if ((event.key !== "Enter" && event.key !== " ") || event.repeat) return;
 		event.preventDefault();
 		toggle();
 	});
@@ -75,18 +71,19 @@ export function makeTaskModalListSectionFoldable(
 	let shownCount = 0;
 	const showCount = () => {
 		const count = list.childElementCount;
-		countEl.setText(count > 0 ? String(count) : "");
-		section.toggleClass("has-items", count > 0);
-		if (count > 0) {
-			nameEl.setAttrs({ role: "button", tabindex: "0", "aria-label": `${label}, ${count}` });
+		const hasItems = count > 0;
+		countEl.setText(hasItems ? String(count) : "");
+		section.toggleClass("has-items", hasItems);
+		if (hasItems) {
+			nameEl.setAttrs({ role: "button", tabindex: "0" });
 			setCollapsed(count <= shownCount && section.hasClass("is-collapsed"));
+			shownCount = count;
 		} else {
 			section.removeClass("is-collapsed");
-			for (const attr of ["role", "tabindex", "aria-expanded", "aria-label"]) {
+			for (const attr of ["role", "tabindex", "aria-expanded"]) {
 				nameEl.removeAttribute(attr);
 			}
 		}
-		if (count > 0) shownCount = count;
 	};
 	showCount();
 	new MutationObserver(showCount).observe(list, { childList: true });

@@ -201,12 +201,11 @@ describe("folding a list section", () => {
 		expect(container.classList.contains("is-collapsed")).toBe(false);
 	});
 
-	it("names the header with its item count for screen readers", async () => {
+	it("reads the title and its count as separate words", async () => {
 		const { header } = renderSubtasks(2);
 		await settle();
 
-		expect(header.getAttribute("aria-label")).toBe("Subtasks, 2");
-		expect(header.querySelector(".tn-task-modal__list-count")?.getAttribute("aria-hidden")).toBe("true");
+		expect(header.textContent).toBe("Subtasks 2");
 	});
 
 	it("unfolds a folded list when its add button is used", async () => {
@@ -218,6 +217,28 @@ describe("folding a list section", () => {
 
 		expect(onButtonClick).toHaveBeenCalled();
 		expect(container.classList.contains("is-collapsed")).toBe(false);
+	});
+
+	it("keeps an open list open when its add button is used", async () => {
+		const { container, addButton } = renderSubtasks(1);
+		await settle();
+
+		addButton.click();
+
+		expect(container.classList.contains("is-collapsed")).toBe(false);
+	});
+
+	it("takes over Enter and Space but ignores a held key", async () => {
+		const { container, header } = renderSubtasks(1);
+		await settle();
+
+		const space = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
+		header.dispatchEvent(space);
+		expect(space.defaultPrevented).toBe(true);
+		expect(container.classList.contains("is-collapsed")).toBe(true);
+
+		header.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true, repeat: true }));
+		expect(container.classList.contains("is-collapsed")).toBe(true);
 	});
 
 	it("does not fold an empty list or offer its title as a button", async () => {

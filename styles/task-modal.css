@@ -932,11 +932,15 @@ body.is-mobile .tasknotes-plugin.tn-modal .details-container button.tn-task-moda
     padding-block: 0;
 }
 
-/* Widens the touch target without growing the button. */
+/* Widens the touch target to the header's full height without growing the button. */
 body.is-mobile .tasknotes-plugin.tn-modal .details-container button.tn-task-modal__list-action::after {
     content: "";
     position: absolute;
-    inset: calc(var(--tn-space-1) * -1) 0;
+    inset: calc((var(--tn-touch-target) - var(--tn-control-sm)) / -2) 0;
+}
+
+body.is-mobile .tasknotes-plugin.minimalist-task-modal .details-container .setting-item.tn-task-modal__list-header {
+    padding-block: calc((var(--tn-touch-target) - var(--tn-control-sm)) / 2);
 }
 
 /* The section takes the header's shade and the list paints over it, so an empty list leaves a rounded header */
