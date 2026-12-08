@@ -936,7 +936,7 @@ body.is-mobile .tasknotes-plugin.tn-modal .details-container button.tn-task-moda
 body.is-mobile .tasknotes-plugin.tn-modal .details-container button.tn-task-modal__list-action::after {
     content: "";
     position: absolute;
-    inset: calc(var(--tn-space-2) * -1) 0;
+    inset: calc(var(--tn-space-1) * -1) 0;
 }
 
 /* The section takes the header's shade and the list paints over it, so an empty list leaves a rounded header */
@@ -1005,23 +1005,23 @@ body.is-mobile .tasknotes-plugin.tn-modal .details-container button.tn-task-moda
     gap: 0;
 }
 
-.tasknotes-plugin.minimalist-task-modal .details-container .tn-task-modal__list-section :is(.task-project-item--task-card:not(.tn-chip), .task-attachment-item) {
+.tasknotes-plugin.minimalist-task-modal .details-container .tn-task-modal__list-section :is(.task-project-item:not(.tn-chip), .task-attachment-item) {
     padding: var(--tn-space-1) var(--tn-space-2);
     border: none;
     border-radius: var(--tn-radius-none);
     background: transparent;
 }
 
-.tasknotes-plugin.minimalist-task-modal .details-container .tn-task-modal__list-section :is(.task-project-item--task-card:not(.tn-chip), .task-attachment-item) + :is(.task-project-item, .task-attachment-item) {
+.tasknotes-plugin.minimalist-task-modal .details-container .tn-task-modal__list-section :is(.task-project-item:not(.tn-chip), .task-attachment-item) + :is(.task-project-item, .task-attachment-item) {
     border-top: 1px solid var(--tn-hairline);
 }
 
-.tasknotes-plugin.minimalist-task-modal .details-container .tn-task-modal__list-section :is(.task-project-item--task-card:not(.tn-chip), .task-attachment-item):last-child {
+.tasknotes-plugin.minimalist-task-modal .details-container .tn-task-modal__list-section :is(.task-project-item:not(.tn-chip), .task-attachment-item):last-child {
     border-radius: var(--tn-radius-none) var(--tn-radius-none) var(--tn-radius-lg) var(--tn-radius-lg);
 }
 
 @media (hover: hover) {
-    .tasknotes-plugin.minimalist-task-modal .details-container .tn-task-modal__list-section :is(.task-project-item--task-card:not(.tn-chip), .task-attachment-item):hover {
+    .tasknotes-plugin.minimalist-task-modal .details-container .tn-task-modal__list-section :is(.task-project-item:not(.tn-chip), .task-attachment-item):hover {
         background: var(--background-modifier-hover);
     }
 }

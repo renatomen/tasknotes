@@ -55,6 +55,8 @@ export function hasTaskModalSubtaskFile(
 	return selectedSubtaskFiles.some((existing) => existing.path === file.path);
 }
 
+const subtaskListRenderVersions = new WeakMap<HTMLElement, number>();
+
 export async function renderTaskModalSubtasksList({
 	app,
 	listEl,
@@ -69,10 +71,10 @@ export async function renderTaskModalSubtasksList({
 		return;
 	}
 
-	listEl.empty();
-	if (files.length === 0) {
-		return;
-	}
+	const version = (subtaskListRenderVersions.get(listEl) ?? 0) + 1;
+	subtaskListRenderVersions.set(listEl, version);
+	// Built off-DOM: the projects and subtasks fields both render this list, and their rows would interleave.
+	const rows = listEl.cloneNode(false) as HTMLElement;
 
 	const linkServices: LinkServices = {
 		translate: translate,
@@ -82,15 +84,16 @@ export async function renderTaskModalSubtasksList({
 
 	for (const file of files) {
 		if (!(file instanceof TFile)) {
-			return;
+			break;
 		}
 
-		const subtaskItem = listEl.createDiv({
+		const subtaskItem = rows.createDiv({
 			cls: "task-project-item task-project-item--task-card",
 		});
 		const cardHost = subtaskItem.createDiv({ cls: "task-project-card-host" });
 
 		const taskInfo = await getCachedTaskInfo(file.path);
+		if (subtaskListRenderVersions.get(listEl) !== version) return;
 		if (taskInfo) {
 			cardHost.appendChild(createTaskCard(taskInfo));
 		} else {
@@ -107,6 +110,10 @@ export async function renderTaskModalSubtasksList({
 		removeBtn.addEventListener("click", () => {
 			onRemove(file);
 		});
+	}
+
+	if (subtaskListRenderVersions.get(listEl) === version) {
+		listEl.replaceChildren(...rows.childNodes);
 	}
 }
 

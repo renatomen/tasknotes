@@ -20,7 +20,7 @@ export interface CreateTaskModalOrganizationFieldOptions {
 	listElement?: HTMLElement;
 }
 
-/** Places a list's add action on the same line as its label, as a small button with a plus icon. */
+/** Adds the header class to the setting row and styles the button as a small add action. */
 export function styleTaskModalListAction(setting: Setting, button: ButtonComponent): void {
 	setting.settingEl.addClass("tn-task-modal__list-header");
 	const { buttonEl } = button;
@@ -30,17 +30,24 @@ export function styleTaskModalListAction(setting: Setting, button: ButtonCompone
 	buttonEl.prepend(icon);
 }
 
-/** Folds the list when its header is tapped and shows how many items it holds. An empty list does not fold, and its add buttons unfold it. */
+/**
+ * Folds the list when its header is tapped and shows how many items it holds.
+ * An empty list does not fold, and a list unfolds when an item is added.
+ */
 export function makeTaskModalListSectionFoldable(
 	section: HTMLElement,
 	setting: Setting,
 	list: HTMLElement
 ): void {
 	const { controlEl, nameEl, settingEl } = setting;
+	const label = nameEl.getText();
 	const chevron = createSpan({ cls: "tn-task-modal__list-chevron" });
 	setIcon(chevron, "chevron-down");
 	nameEl.prepend(chevron);
-	const countEl = nameEl.createSpan({ cls: "tn-task-modal__list-count" });
+	const countEl = nameEl.createSpan({
+		cls: "tn-task-modal__list-count",
+		attr: { "aria-hidden": "true" },
+	});
 
 	const setCollapsed = (collapsed: boolean) => {
 		section.toggleClass("is-collapsed", collapsed);
@@ -65,19 +72,21 @@ export function makeTaskModalListSectionFoldable(
 		toggle();
 	});
 
+	let shownCount = 0;
 	const showCount = () => {
 		const count = list.childElementCount;
 		countEl.setText(count > 0 ? String(count) : "");
 		section.toggleClass("has-items", count > 0);
 		if (count > 0) {
-			nameEl.setAttrs({ role: "button", tabindex: "0" });
-			setCollapsed(section.hasClass("is-collapsed"));
+			nameEl.setAttrs({ role: "button", tabindex: "0", "aria-label": `${label}, ${count}` });
+			setCollapsed(count <= shownCount && section.hasClass("is-collapsed"));
 		} else {
-			setCollapsed(false);
-			nameEl.removeAttribute("role");
-			nameEl.removeAttribute("tabindex");
-			nameEl.removeAttribute("aria-expanded");
+			section.removeClass("is-collapsed");
+			for (const attr of ["role", "tabindex", "aria-expanded", "aria-label"]) {
+				nameEl.removeAttribute(attr);
+			}
 		}
+		if (count > 0) shownCount = count;
 	};
 	showCount();
 	new MutationObserver(showCount).observe(list, { childList: true });

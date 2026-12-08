@@ -127,6 +127,27 @@ describe("taskModalSubtasks", () => {
 		expect(onRemove).toHaveBeenCalledWith(childFile);
 	});
 
+	it("shows each subtask once when two renders of the list overlap", async () => {
+		const first = markdownFile("Tasks/first.md");
+		const second = markdownFile("Tasks/second.md");
+		const container = document.createElement("div");
+		const render = () =>
+			renderTaskModalSubtasksList({
+				app: createApp({ "Tasks/first": first, "Tasks/second": second }),
+				listEl: container,
+				files: [first, second],
+				sourcePath: "Tasks/current.md",
+				getCachedTaskInfo: async (path) => taskInfo(path),
+				createTaskCard: () => document.createElement("div"),
+				translate: (key) => `translated:${key}`,
+				onRemove: jest.fn(),
+			});
+
+		await Promise.all([render(), render()]);
+
+		expect(container.querySelectorAll(".task-project-item")).toHaveLength(2);
+	});
+
 	it("renders uncached subtasks as links without the project prefix", async () => {
 		const childFile = markdownFile("Tasks/uncached-child.md");
 		const container = document.createElement("div");

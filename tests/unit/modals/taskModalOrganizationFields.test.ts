@@ -195,8 +195,18 @@ describe("folding a list section", () => {
 		expect(header.getAttribute("role")).toBe("button");
 		expect(header.tabIndex).toBe(0);
 		header.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-
 		expect(container.classList.contains("is-collapsed")).toBe(true);
+
+		header.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+		expect(container.classList.contains("is-collapsed")).toBe(false);
+	});
+
+	it("names the header with its item count for screen readers", async () => {
+		const { header } = renderSubtasks(2);
+		await settle();
+
+		expect(header.getAttribute("aria-label")).toBe("Subtasks, 2");
+		expect(header.querySelector(".tn-task-modal__list-count")?.getAttribute("aria-hidden")).toBe("true");
 	});
 
 	it("unfolds a folded list when its add button is used", async () => {
@@ -231,5 +241,29 @@ describe("folding a list section", () => {
 
 		expect(container.classList.contains("is-collapsed")).toBe(false);
 		expect(header.hasAttribute("aria-expanded")).toBe(false);
+	});
+
+	it("unfolds when an item is added to a folded list", async () => {
+		const { container, header, list } = renderSubtasks(1);
+		await settle();
+		header.click();
+
+		list.createDiv({ cls: "task-project-item" });
+		await settle();
+
+		expect(container.classList.contains("is-collapsed")).toBe(false);
+	});
+
+	it("stays folded when the list is redrawn with the same items", async () => {
+		const { container, header, list } = renderSubtasks(2);
+		await settle();
+		header.click();
+
+		list.empty();
+		list.createDiv({ cls: "task-project-item" });
+		list.createDiv({ cls: "task-project-item" });
+		await settle();
+
+		expect(container.classList.contains("is-collapsed")).toBe(true);
 	});
 });

@@ -112,8 +112,18 @@ test('a list folds from its header and shows how many items it holds', async () 
 
   await header.press('Enter');
   await expect(items).toBeVisible();
+  await closeModal();
+});
 
-  await expect(field('blocking').locator('.setting-item-name')).not.toHaveAttribute('role', 'button');
+test('an empty list shows its title without a count or a fold control', async () => {
+  await openEdit(foldingPath);
+  await modal().getByRole('button', { name: 'More fields', exact: true }).click();
+  const header = field('blocking').locator('.setting-item-name');
+  await expect(header).toBeVisible();
+  await expect(field('blocking').locator('.task-project-item')).toHaveCount(0);
+
+  await expect(header).not.toHaveAttribute('role', 'button');
+  await expect(header.locator('.tn-task-modal__list-count')).toHaveText('');
   await closeModal();
 });
 
