@@ -576,18 +576,29 @@ body.is-mobile .kanban-view__swimlane-label {
 .kanban-view__swimlane-label--counts-below > .kanban-view__swimlane-label-slot {
     grid-row: 1 / span 2;
     display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: var(--kanban-bar-control);
-    align-content: end;
+    grid-template-rows: 1fr var(--kanban-bar-control);
+    grid-template-columns: auto auto;
+    justify-content: end;
     align-items: center;
-    gap: var(--tn-space-half);
-    padding-block-end: var(--kanban-swimlane-bar-padding);
+    gap: 0 var(--tn-space-half);
+    padding-block: var(--kanban-swimlane-bar-padding);
 }
 
-/* Above the pinned name, which covers the counts it runs over but must not cover the add buttons */
+.kanban-view__swimlane-label--counts-below > .kanban-view__swimlane-label-slot--collapsed {
+    grid-template-columns: auto;
+    justify-content: center;
+}
+
+.kanban-view__swimlane-label--counts-below > .kanban-view__swimlane-label-slot > .kanban-view__swimlane-column-count {
+    grid-area: 2 / 1;
+}
+
+.kanban-view__swimlane-label--counts-below > .kanban-view__swimlane-label-slot > .kanban-view__add-task-footer {
+    grid-area: 1 / 2;
+}
+
+/* Passes behind the pinned name, like the counts */
 .tasknotes-plugin .kanban-view__swimlane-label-slot > .kanban-view__add-task-footer {
-    position: relative;
-    z-index: 2;
     width: var(--kanban-bar-control);
     padding: 0;
     border-radius: var(--tn-radius-md);
