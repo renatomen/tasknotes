@@ -734,6 +734,7 @@ body.is-mobile .tasknotes-plugin .kanban-view__board--swimlanes {
 body.is-mobile .tasknotes-plugin .kanban-view__swimlane-row {
     grid-auto-columns: var(--kanban-column-width);
     align-items: start;
+    max-height: none;
 }
 
 body.is-mobile .tasknotes-plugin .kanban-view__swimlane-label {
