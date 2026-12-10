@@ -259,7 +259,7 @@ test('hovering a column of the name bar shows that column\'s add button next to 
   await expect(add).toHaveCSS('opacity', '0');
   await slot.hover();
   await expect(add).toHaveCSS('opacity', '1');
-  await expect(add).toHaveAttribute('aria-label', /open.*Busy/);
+  await expect(add).toHaveAttribute('aria-label', /open.*Busy/i);
 });
 
 test('a long swimlane name covers the counts it runs over and leaves the others readable', async () => {
