@@ -1935,7 +1935,9 @@ export class KanbanView extends BasesViewBase {
 
 			// Add swimlane title and count
 			const titleEl = labelCell.createDiv({ cls: "kanban-view__swimlane-title" });
-			this.renderGroupTitleWrapper(titleEl, swimLaneKey, true);
+			// The name is its own button-like span, so its label and popover leave the count out.
+			const nameEl = titleEl.createSpan({ cls: "kanban-view__swimlane-name" });
+			this.renderGroupTitleWrapper(nameEl, swimLaneKey, true);
 			row.classList.toggle("kanban-view__swimlane-row--empty", totalTasks === 0);
 			// A real space lets the count drop to its own line when the column is too narrow.
 			titleEl.appendText(" ");

@@ -149,4 +149,12 @@ describe("Kanban swimlane label header", () => {
 		);
 		expect(block).not.toContain("align-items: center;");
 	});
+
+	it("leaves the count out of the swimlane name's button label and popover", async () => {
+		const { board } = await swimlaneBoard();
+		const name = labelFor(board, "Later").querySelector<HTMLElement>("[aria-haspopup='dialog']")!;
+		expect(name.getAttribute("aria-label")).toBe("Later");
+		expect(name.textContent).toBe("Later");
+		expect(name.querySelector(".kanban-view__swimlane-count")).toBeNull();
+	});
 });
