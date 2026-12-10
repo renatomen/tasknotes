@@ -749,6 +749,15 @@ body.is-mobile .tasknotes-plugin .kanban-view__swimlane-label {
     overflow: hidden;
 }
 
+/* Keep the label resize grip on the corner cell's edge, with a wider touch target */
+body.is-mobile .tasknotes-plugin .kanban-view__swimlane-row--header > .kanban-view__swimlane-label {
+    position: relative;
+}
+
+body.is-mobile .tasknotes-plugin .kanban-view__swimlane-label-resize {
+    width: var(--tn-space-4, 16px);
+}
+
 body.is-mobile .tasknotes-plugin .kanban-view__swimlane-title {
     max-width: 100%;
     overflow: hidden;
