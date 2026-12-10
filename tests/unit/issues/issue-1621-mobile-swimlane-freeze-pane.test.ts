@@ -15,14 +15,13 @@ function extractCssBlock(css: string, selector: string): string {
 }
 
 describe("Issue #1621: mobile Kanban swimlane label", () => {
-	it("disables the frozen swimlane label on mobile", () => {
+	it("keeps the swimlane name bar pinned on mobile, now that it no longer takes width from the columns", () => {
 		const css = readKanbanCss();
 		const block = extractCssBlock(
 			css,
 			"body.is-mobile .tasknotes-plugin .kanban-view__swimlane-label"
 		);
 
-		expect(block).toContain("position: static;");
-		expect(block).toContain("z-index: auto;");
+		expect(block).not.toContain("position: static;");
 	});
 });
