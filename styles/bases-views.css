@@ -638,7 +638,6 @@ body.is-phone .kanban-view__swimlane-label-resize,
 }
 
 .tasknotes-plugin .kanban-view__swimlane-row--empty .kanban-view__swimlane-label {
-    align-items: center;
     padding-block: var(--tn-space-1);
 }
 

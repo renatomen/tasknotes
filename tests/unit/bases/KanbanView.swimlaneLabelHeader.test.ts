@@ -157,4 +157,12 @@ describe("Kanban swimlane label header", () => {
 		expect(name.textContent).toBe("Later");
 		expect(name.querySelector(".kanban-view__swimlane-count")).toBeNull();
 	});
+
+	it("keeps the chevron level with the first title line in empty lanes too", () => {
+		const block = cssBlock(
+			readCss("bases-views.css"),
+			".tasknotes-plugin .kanban-view__swimlane-row--empty .kanban-view__swimlane-label"
+		);
+		expect(block).not.toContain("align-items: center;");
+	});
 });
