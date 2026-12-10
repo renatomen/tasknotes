@@ -2288,7 +2288,10 @@ export class KanbanView extends BasesViewBase {
 
 	private getSwimlaneLabelWidth(board: HTMLElement | null, swimlanes: boolean): number {
 		if (!swimlanes) return 0;
-		return this.isNarrowBoard(board) ? SWIMLANE_LABEL_MIN_WIDTH : this.swimlaneLabelWidth;
+		// Phones hide the resize grip, so they always use the compact column, even in landscape.
+		return Platform.isPhone || this.isNarrowBoard(board)
+			? SWIMLANE_LABEL_MIN_WIDTH
+			: this.swimlaneLabelWidth;
 	}
 
 	private getEffectiveColumnWidth(

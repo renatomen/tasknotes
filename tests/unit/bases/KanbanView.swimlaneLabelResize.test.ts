@@ -1,3 +1,4 @@
+import { Platform } from "obsidian";
 import { KanbanView } from "../../../src/bases/KanbanView";
 import { StatusManager } from "../../../src/services/StatusManager";
 import type { StatusConfig } from "../../../src/types";
@@ -126,6 +127,16 @@ describe("Kanban swimlane label column width", () => {
 		const { board } = await swimlaneBoard({ swimlaneLabelWidth: 240 }, 400);
 		expect(labelWidth(board)).toBe("72px");
 		expect(board.classList.contains("kanban-view__board--narrow")).toBe(true);
+	});
+
+	it("keeps the compact width on phones, even on a wide landscape board", async () => {
+		(Platform as { isPhone?: boolean }).isPhone = true;
+		try {
+			const { board } = await swimlaneBoard({ swimlaneLabelWidth: 240 }, 800);
+			expect(labelWidth(board)).toBe("72px");
+		} finally {
+			delete (Platform as { isPhone?: boolean }).isPhone;
+		}
 	});
 
 	it("offers an accessible resize grip in the header corner", async () => {
