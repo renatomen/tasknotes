@@ -274,7 +274,7 @@ test.describe('Issue #918: Kanban view enhancements', () => {
       // Check format - currently just "(N)"
       // After implementation with WIP limit: "(N/M)"
       if (firstCount) {
-        const hasWipFormat = /\(\d+\/\d+\)/.test(firstCount);
+        const hasWipFormat = /^\d+\/\d+$/.test(firstCount);
         console.log(`Has WIP format (N/M): ${hasWipFormat}`);
 
         // The issue specifically shows "(0/5)" format

@@ -179,11 +179,11 @@ describe("Kanban grouping helpers", () => {
 		).toEqual({ done: 3, todo: 2 });
 
 		expect(formatKanbanColumnCount(4, 3)).toEqual({
-			text: " (4/3)",
+			text: "4/3",
 			isExceeded: true,
 		});
 		expect(formatKanbanColumnCount(2, null)).toEqual({
-			text: " (2)",
+			text: "2",
 			isExceeded: false,
 		});
 	});
