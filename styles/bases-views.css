@@ -469,26 +469,30 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     position: sticky;
     inset-inline-start: 0;
     box-sizing: border-box;
-    width: max-content;
+    /* One column wide, so every swimlane's count ends at the same place */
+    width: var(--kanban-column-width, 280px);
     max-width: calc(var(--kanban-swimlane-board-width, 100%) - 2 * var(--kanban-board-padding, 0px));
     padding-inline: var(--kanban-swimlane-bar-padding);
     display: flex;
-    flex-wrap: wrap;
     gap: var(--tn-space-half);
     align-items: center;
 }
 
 /* Swimlane title */
 .kanban-view__swimlane-title {
+    flex: 1 1 auto;
+    min-width: 0;
     font-weight: var(--tn-font-weight-medium);
     color: var(--tn-text-normal);
     font-size: var(--tn-type-xs);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    max-width: 100%;
     overflow: hidden;
+    white-space: nowrap;
     text-overflow: ellipsis;
+}
+
+.kanban-view__swimlane-title > .kanban-view__column-icon {
+    vertical-align: middle;
+    margin-inline-end: 4px;
 }
 
 .kanban-view__swimlane-toggle {
