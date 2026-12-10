@@ -83,6 +83,7 @@ async function openBoard({ boardWidth = 1200, columnWidth = 280 } = {}) {
 
 	return {
 		board,
+		internals,
 		header: () => board.querySelector<HTMLElement>(".kanban-view__swimlane-row--header")!,
 		lanes: () => Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row:not(.kanban-view__swimlane-row--header)")),
 		bar: (lane: string) =>
@@ -124,6 +125,22 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 		const { board } = await openBoard({ boardWidth: 900 });
 
 		expect(board.style.getPropertyValue("--kanban-swimlane-bar-width")).toBe("900px");
+	});
+
+	it("shows the lane's card count in brackets, like the column counts", async () => {
+		const { bar } = await openBoard();
+
+		const count = () => bar("Waiting on the quarterly release review").querySelector(".kanban-view__swimlane-count")?.textContent;
+		expect(count()).toBe("(3)");
+	});
+
+	it("keeps the brackets when a card moves in or out of the lane", async () => {
+		const { bar, internals } = await openBoard();
+
+		internals.sortScopeTaskPaths.set(internals.getSortScopeKey("open", "Later"), ["moved.md"]);
+		internals.updateSwimLaneCountDisplay("Later");
+
+		expect(bar("Later").querySelector(".kanban-view__swimlane-count")?.textContent).toBe("(1)");
 	});
 
 	it("gives narrow boards the whole width for a task column", async () => {

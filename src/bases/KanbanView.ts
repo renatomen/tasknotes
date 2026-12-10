@@ -1387,7 +1387,7 @@ export class KanbanView extends BasesViewBase {
 				count += paths.length;
 			}
 		}
-		countEl.textContent = `${count}`;
+		countEl.textContent = `(${count})`;
 		row?.classList.toggle("kanban-view__swimlane-row--empty", count === 0);
 	}
 
@@ -1900,7 +1900,7 @@ export class KanbanView extends BasesViewBase {
 			row.classList.toggle("kanban-view__swimlane-row--empty", totalTasks === 0);
 			labelCell.createDiv({
 				cls: "kanban-view__swimlane-count",
-				text: `${totalTasks}`,
+				text: `(${totalTasks})`,
 			});
 
 			// Render columns in this swimlane
