@@ -1,0 +1,128 @@
+import { KanbanView } from "../../../src/bases/KanbanView";
+import { StatusManager } from "../../../src/services/StatusManager";
+import type { StatusConfig, TaskInfo } from "../../../src/types";
+
+const STATUSES: StatusConfig[] = ["open", "done"].map((value, order) => ({
+	id: value,
+	value,
+	label: value,
+	color: "#7c3aed",
+	icon: "lucide-circle",
+	isCompleted: value === "done",
+	order,
+	autoArchive: false,
+	autoArchiveDelay: 5,
+}));
+
+function makeTask(path: string, status: string): TaskInfo {
+	return { path, title: path, status, priority: "normal", archived: false } as TaskInfo;
+}
+
+async function openBoard({ boardWidth = 1200, columnWidth = 280 } = {}) {
+	const plugin = {
+		app: {
+			metadataCache: { getFirstLinkpathDest: () => null, getFileCache: () => undefined },
+			vault: { getAbstractFileByPath: () => null },
+			workspace: { getLeaf: () => ({ openFile: jest.fn() }), openLinkText: jest.fn() },
+		},
+		fieldMapper: {
+			toUserField: (field: string) => field,
+			isRecognizedProperty: () => true,
+			getMapping: () => ({ sortOrder: "sort_order" }),
+		},
+		statusManager: new StatusManager(STATUSES, "open"),
+		priorityManager: {
+			getAllPriorities: () => [],
+			getPriorityConfig: () => undefined,
+			normalizePriorityValue: (value: string) => value,
+		},
+		cacheManager: { getCachedTaskInfoSync: () => undefined },
+		projectSubtasksService: { isTaskUsedAsProjectSync: () => false },
+		getActiveTimeSession: () => null,
+		i18n: { translate: (descriptor: { message: string }) => descriptor.message },
+		settings: { customStatuses: STATUSES, fieldMapping: { sortOrder: "sort_order" } },
+	};
+	const view = new KanbanView({}, document.createElement("div"), plugin as any);
+	const internals = view as any;
+	const config: Record<string, unknown> = { columnWidth, swimLane: "note.day" };
+	internals.config = {
+		get: jest.fn((key: string) => config[key]),
+		set: jest.fn(),
+		getOrder: jest.fn(() => []),
+		getDisplayName: jest.fn(() => undefined),
+	};
+	internals.readViewOptions();
+
+	const board = document.createElement("div");
+	Object.defineProperty(board, "clientWidth", { value: boardWidth });
+	document.body.append(board);
+	internals.boardEl = board;
+	internals.getGroupByPropertyId = () => "note.status";
+	internals.getVisibleProperties = () => [];
+	internals.setupColumnHeaderDragHandlers = jest.fn();
+	internals.setupSwimLaneLabelDragHandlers = jest.fn();
+	internals.setupSwimLaneCellDragDrop = jest.fn();
+	internals.renderEmptyCellHint = jest.fn();
+	internals.createAddTaskButton = jest.fn();
+	await internals.renderSwimLaneTable(
+		new Map([
+			[
+				"Waiting on the quarterly release review",
+				new Map([
+					["open", [makeTask("a.md", "open"), makeTask("b.md", "open")]],
+					["done", [makeTask("c.md", "done")]],
+				]),
+			],
+			["Later", new Map([["open", []], ["done", []]])],
+		]),
+		["open", "done"],
+		new Map(),
+		"status"
+	);
+	internals.updateBoardLayout();
+
+	return {
+		board,
+		header: () => board.querySelector<HTMLElement>(".kanban-view__swimlane-row--header")!,
+		lanes: () => Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row:not(.kanban-view__swimlane-row--header)")),
+		bar: (lane: string) =>
+			board.querySelector<HTMLElement>(`.kanban-view__swimlane-label[data-swimlane-key="${lane}"]`)!,
+	};
+}
+
+afterEach(() => {
+	document.body.empty();
+});
+
+describe("Kanban swimlane names in a bar above each lane", () => {
+	it("starts the column headers at the left edge, with no corner cell for a label column", async () => {
+		const { header } = await openBoard();
+
+		expect(header().firstElementChild?.classList.contains("kanban-view__column-header-cell")).toBe(true);
+		expect(header().querySelector(".kanban-view__swimlane-label")).toBeNull();
+	});
+
+	it("lays out every lane with the status columns only", async () => {
+		const { lanes } = await openBoard({ columnWidth: 300 });
+
+		for (const lane of lanes()) {
+			expect(lane.style.gridTemplateColumns).toBe(
+				"var(--kanban-column-width, 300px) var(--kanban-column-width, 300px)"
+			);
+		}
+	});
+
+	it("puts the lane name ahead of the lane's cards", async () => {
+		const { lanes } = await openBoard();
+
+		const [first] = lanes();
+		expect(first.firstElementChild?.classList.contains("kanban-view__swimlane-label")).toBe(true);
+		expect(first.querySelectorAll(":scope > .kanban-view__swimlane-column")).toHaveLength(2);
+	});
+
+	it("gives narrow boards the whole width for a task column", async () => {
+		const { board } = await openBoard({ boardWidth: 360, columnWidth: 400 });
+
+		expect(board.style.getPropertyValue("--kanban-column-width")).toBe("344px");
+	});
+});
