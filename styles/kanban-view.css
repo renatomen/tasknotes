@@ -736,13 +736,6 @@ body.is-mobile .tasknotes-plugin .kanban-view__swimlane-row {
     align-items: start;
 }
 
-body.is-mobile .tasknotes-plugin .kanban-view__swimlane-title {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
 body.is-mobile .tasknotes-plugin .kanban-view__swimlane-label,
 body.is-mobile .tasknotes-plugin .kanban-view__column-header-cell,
 body.is-mobile .tasknotes-plugin .kanban-view__swimlane-column {
