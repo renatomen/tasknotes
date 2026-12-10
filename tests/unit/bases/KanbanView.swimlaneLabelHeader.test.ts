@@ -129,4 +129,18 @@ describe("Kanban swimlane label header", () => {
 		expect(block).toContain("flex-direction: row;");
 		expect(block).toContain("align-items: flex-start;");
 	});
+
+	it("lets the count follow the last line of a wrapped title", () => {
+		const css = readCss("bases-views.css");
+		expect(cssBlock(css, ".kanban-view__swimlane-title")).toContain("display: block;");
+		expect(cssBlock(css, ".kanban-view__swimlane-count")).toContain("white-space: nowrap;");
+	});
+
+	it("keeps the chevron level with the first title line when a lane is collapsed", () => {
+		const block = cssBlock(
+			readCss("bases-views.css"),
+			".kanban-view__swimlane-row.is-collapsed .kanban-view__swimlane-label"
+		);
+		expect(block).not.toContain("align-items: center;");
+	});
 });
