@@ -133,7 +133,13 @@ describe("Kanban swimlane label header", () => {
 	it("lets the count follow the last line of a wrapped title", () => {
 		const css = readCss("bases-views.css");
 		expect(cssBlock(css, ".kanban-view__swimlane-title")).toContain("display: block;");
-		expect(cssBlock(css, ".kanban-view__swimlane-count")).toContain("white-space: nowrap;");
+	});
+
+	it("lets the count drop to its own line instead of being cut off in a narrow column", async () => {
+		const { board } = await swimlaneBoard();
+		const title = labelFor(board, "Later").querySelector(".kanban-view__swimlane-title")!;
+		expect(title.lastElementChild?.previousSibling?.textContent).toBe(" ");
+		expect(cssBlock(readCss("bases-views.css"), ".kanban-view__swimlane-count")).not.toContain("white-space: nowrap;");
 	});
 
 	it("keeps the chevron level with the first title line when a lane is collapsed", () => {
