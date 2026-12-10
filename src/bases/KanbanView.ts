@@ -1904,14 +1904,14 @@ export class KanbanView extends BasesViewBase {
 			);
 			this.renderSwimLaneToggle(row, labelContent, swimLaneKey, totalTasks);
 
-			// Add swimlane title and count
-			const titleEl = labelContent.createDiv({ cls: "kanban-view__swimlane-title" });
-			this.renderGroupTitleWrapper(titleEl, swimLaneKey, true);
+			// Count ahead of the title, so every lane's count lines up whatever the name's length
 			row.classList.toggle("kanban-view__swimlane-row--empty", totalTasks === 0);
 			labelContent.createDiv({
 				cls: "kanban-view__count kanban-view__swimlane-count",
 				text: uiNumber(totalTasks),
 			});
+			const titleEl = labelContent.createDiv({ cls: "kanban-view__swimlane-title" });
+			this.renderGroupTitleWrapper(titleEl, swimLaneKey, true);
 			columnKeys.forEach((columnKey, index) => {
 				const slot = labelCell.createDiv({
 					cls: "kanban-view__swimlane-label-slot",

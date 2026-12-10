@@ -55,7 +55,7 @@ Each column includes:
 When a `swimLane` property is configured, the board displays a grid layout. The horizontal axis represents columns (groupBy values), and the vertical axis represents swimlanes.
 
 Each swimlane row includes:
-- A bar above the row showing the swimlane property value and its task count in brackets, with each column's task count above that column, on the same line and lined up under the column header's count. The bar stays in view while you scroll the board sideways, and stays below the column headers while the row's cards are on screen. Its chevron collapses the swimlane down to the bar; drop a card on the bar, in the column you want, to move it into that collapsed swimlane
+- A bar above the row showing the swimlane's task count, then the swimlane property value, so the counts line up from one swimlane to the next. On the same line, each column's task count sits above that column, lined up under the column header's count. The bar stays in view while you scroll the board sideways, and stays below the column headers while the row's cards are on screen. Its chevron collapses the swimlane down to the bar; drop a card on the bar, in the column you want, to move it into that collapsed swimlane
 - Multiple cells, each representing a column within that swimlane
 - Scrollable cells containing task cards
 - An add button beside each column's count in the bar (shown on hover with a mouse) that fills in both the column value and swimlane value

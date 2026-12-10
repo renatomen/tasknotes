@@ -69,6 +69,18 @@ const barGapBelowHeader = async (lane = 'Busy') => {
   return Math.abs(laneBar.y - (header.y + header.height));
 };
 
+const totalsSpread = async () => {
+  const starts = await instance.page.locator(`${activeBoard} .kanban-view__swimlane-count`).evaluateAll(totals =>
+    totals.map(total => { const { left, width } = total.getBoundingClientRect(); return left + width / 2; }));
+  expect(starts).toHaveLength(3);
+  return Math.round(Math.max(...starts) - Math.min(...starts));
+};
+
+test('every swimlane total pill sits in one column, however long the name', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  expect(await totalsSpread(), 'px between the swimlane total pill centres').toBeLessThanOrEqual(1);
+});
+
 test('a long swimlane name shows in full on one line', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
   const title = instance.page.locator(`${bar(longLane)} .kanban-view__swimlane-title`);
@@ -314,6 +326,11 @@ test.describe('on phones', () => {
 
   test.afterAll(async () => {
     await instance.page.evaluate(() => document.body.classList.remove('is-mobile'));
+  });
+
+  test('every swimlane total pill still sits in one column', async () => {
+    await setObsidianViewport(instance.page, { width: 400, height: 800 });
+    expect(await totalsSpread(), 'px between the swimlane total pill centres').toBeLessThanOrEqual(1);
   });
 
   test('each column card count still sits centred under the column header\'s count', async () => {

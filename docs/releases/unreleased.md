@@ -38,7 +38,7 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 
 ## Changed
 
-- Kanban swimlane names now sit in a bar above each swimlane instead of in a column on the left, so long names show in full and the task columns get the whole board width. The bar stays in view while scrolling sideways, and below the column headers while the swimlane's cards are on screen, on desktop and phones alike. A collapsed swimlane shrinks to just its bar, and cards dropped on the bar move into that swimlane. The swimlane's task count shows as a pill, like the column counts. See [Kanban View](https://tasknotes.dev/views/kanban-view/).
+- Kanban swimlane names now sit in a bar above each swimlane instead of in a column on the left, so long names show in full and the task columns get the whole board width. The bar stays in view while scrolling sideways, and below the column headers while the swimlane's cards are on screen, on desktop and phones alike. A collapsed swimlane shrinks to just its bar, and cards dropped on the bar move into that swimlane. The swimlane's task count shows ahead of its name, so the counts line up from one swimlane to the next. See [Kanban View](https://tasknotes.dev/views/kanban-view/).
 - Kanban column task counts show as small rounded pills instead of numbers in brackets, which makes them easier to read, and swimlane counts use the same pill. Counts over a column limit keep the error color. See [Kanban View](https://tasknotes.dev/views/kanban-view/).
 
 ## Fixed
