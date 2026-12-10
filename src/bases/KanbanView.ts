@@ -256,6 +256,9 @@ function normalizeKanbanCardLayout(value: unknown): TaskCardOptions["layout"] {
 	return value === "compact" ? "compact" : "default";
 }
 
+/** Boards narrower than this use the compact label column and squeezed task columns. */
+const NARROW_BOARD_MAX_WIDTH = 480;
+
 export class KanbanView extends BasesViewBase {
 	type = "tasknotesKanban";
 
@@ -2262,9 +2265,8 @@ export class KanbanView extends BasesViewBase {
 		}
 	}
 
-	/** Narrow boards use a fixed compact label column and squeeze the task columns to fit. */
 	private isNarrowBoard(board: HTMLElement | null): boolean {
-		return !!board && board.clientWidth > 0 && board.clientWidth < 480;
+		return !!board && board.clientWidth > 0 && board.clientWidth < NARROW_BOARD_MAX_WIDTH;
 	}
 
 	private getSwimlaneLabelWidth(board: HTMLElement | null, swimlanes: boolean): number {
@@ -2296,6 +2298,7 @@ export class KanbanView extends BasesViewBase {
 		const columns = Array.from(board.querySelectorAll<HTMLElement>(
 			swimlanes ? ".kanban-view__column-header-cell" : ".kanban-view__column"
 		));
+		const narrow = this.isNarrowBoard(board);
 		const labelWidth = this.getSwimlaneLabelWidth(board, swimlanes);
 		const width = this.getEffectiveColumnWidth(board, swimlanes);
 		const openTrack = `var(--kanban-column-width, ${width}px)`;
@@ -2307,7 +2310,7 @@ export class KanbanView extends BasesViewBase {
 		});
 		board.style.setProperty("--kanban-swimlane-label-width", `${labelWidth}px`);
 		board.style.setProperty("--kanban-column-width", `${width}px`);
-		board.classList.toggle("kanban-view__board--narrow", this.isNarrowBoard(board));
+		board.classList.toggle("kanban-view__board--narrow", narrow);
 		this.laidOutSwimlaneLabelWidth = this.swimlaneLabelWidth;
 		if (swimlanes) {
 			for (const row of Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row"))) {
