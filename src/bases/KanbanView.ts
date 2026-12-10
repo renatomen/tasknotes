@@ -2232,10 +2232,7 @@ export class KanbanView extends BasesViewBase {
 		});
 		board.style.setProperty("--kanban-column-width", `${width}px`);
 		if (swimlanes) {
-			const style = this.containerEl.ownerDocument.defaultView?.getComputedStyle(board);
-			const paddingLeft = parseFloat(style?.paddingLeft ?? "0") || 0;
-			const paddingRight = parseFloat(style?.paddingRight ?? "0") || 0;
-			board.style.setProperty("--kanban-swimlane-bar-width", `${board.clientWidth - paddingLeft - paddingRight}px`);
+			board.style.setProperty("--kanban-swimlane-board-width", `${board.clientWidth}px`);
 			for (const row of Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row"))) {
 				row.style.gridTemplateColumns = tracks.join(" ");
 				Array.from(row.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column")).forEach((cell, index) => {
