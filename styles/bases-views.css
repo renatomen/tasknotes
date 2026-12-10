@@ -457,7 +457,8 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     --kanban-bar-header-inset: var(--tn-space-2);
     --kanban-bar-count-width: calc(2.5 * var(--tn-ui-type-xs));
     /* The name stops short of the first column's count and add button */
-    --kanban-bar-first-count-space: calc(var(--kanban-bar-header-inset) + var(--tn-control-sm) + var(--kanban-bar-control) + var(--kanban-bar-count-width) + 3 * var(--tn-space-half));
+    --kanban-bar-slot-end: calc(var(--kanban-bar-header-inset) + var(--tn-control-sm) + var(--tn-space-half));
+    --kanban-bar-first-count-space: calc(var(--kanban-bar-slot-end) + var(--kanban-bar-control) + var(--kanban-bar-count-width) + 2 * var(--tn-space-half));
     padding-block: var(--kanban-swimlane-bar-padding);
     position: sticky;
     top: calc(var(--kanban-swimlane-header-height, 0px) - var(--kanban-board-padding, 0px));
@@ -532,7 +533,7 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     align-items: center;
     justify-content: flex-end;
     gap: var(--tn-space-half);
-    padding-inline-end: calc(var(--kanban-bar-header-inset) + var(--tn-control-sm) + var(--tn-space-half));
+    padding-inline-end: var(--kanban-bar-slot-end);
 }
 
 .kanban-view__swimlane-row.is-collapsed .kanban-view__swimlane-label {
