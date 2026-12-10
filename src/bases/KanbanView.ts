@@ -1396,7 +1396,7 @@ export class KanbanView extends BasesViewBase {
 			.forEach((columnCount) => {
 				const columnKey = columnCount.dataset.countColumn ?? "";
 				const paths = this.getVisibleSortScopePaths(columnKey, swimLaneKey);
-				columnCount.textContent = `(${uiNumber(paths?.length ?? 0)})`;
+				columnCount.textContent = uiNumber(paths?.length ?? 0);
 			});
 	}
 
@@ -1920,8 +1920,8 @@ export class KanbanView extends BasesViewBase {
 				slot.style.gridColumn = String(index + 1);
 				this.setupSwimLaneCellDragDrop(slot, columnKey, swimLaneKey);
 				slot.createSpan({
-					cls: "kanban-view__swimlane-column-count",
-					text: `(${uiNumber(columns.get(columnKey)?.length ?? 0)})`,
+					cls: "kanban-view__count kanban-view__swimlane-column-count",
+					text: uiNumber(columns.get(columnKey)?.length ?? 0),
 					attr: { "data-count-column": columnKey },
 				});
 				this.createAddTaskButton(slot, groupByPropertyId, columnKey, swimLaneKey);
