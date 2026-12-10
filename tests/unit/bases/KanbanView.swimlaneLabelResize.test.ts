@@ -92,9 +92,14 @@ const labelWidth = (board: HTMLElement) =>
 const grip = (board: HTMLElement) =>
 	board.querySelector<HTMLElement>(".kanban-view__swimlane-label-resize")!;
 
-function pointer(target: EventTarget, type: string, clientX: number) {
-	const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX });
-	Object.defineProperty(event, "pointerId", { value: 1 });
+function pointer(
+	target: EventTarget,
+	type: string,
+	clientX: number,
+	{ pointerId = 1, button = 0 }: { pointerId?: number; button?: number } = {}
+) {
+	const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX, button });
+	Object.defineProperty(event, "pointerId", { value: pointerId });
 	target.dispatchEvent(event);
 }
 
@@ -172,6 +177,23 @@ describe("Kanban swimlane label column width", () => {
 		pointer(grip(board), "pointerdown", 100);
 		view.onunload();
 		expect(document.body.classList.contains("tn-swimlane-label-resizing")).toBe(false);
+	});
+
+	it("ignores right-clicks and a second pointer during a drag", async () => {
+		const { view, board } = await swimlaneBoard();
+		pointer(grip(board), "pointerdown", 100, { button: 2 });
+		pointer(grip(board), "pointermove", 200, { button: 2 });
+		expect(labelWidth(board)).toBe("96px");
+
+		pointer(grip(board), "pointerdown", 100);
+		pointer(grip(board), "pointerdown", 300, { pointerId: 2 });
+		pointer(grip(board), "pointermove", 400, { pointerId: 2 });
+		pointer(grip(board), "pointerup", 400, { pointerId: 2 });
+		expect(labelWidth(board)).toBe("96px");
+		expect((view as any).config.set).not.toHaveBeenCalled();
+
+		pointer(grip(board), "pointerup", 120);
+		expect((view as any).config.get("swimlaneLabelWidth")).toBe(116);
 	});
 
 	it("does not start a row drag or column drag from the grip", async () => {

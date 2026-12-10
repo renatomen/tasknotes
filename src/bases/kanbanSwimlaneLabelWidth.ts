@@ -59,6 +59,7 @@ export function createSwimlaneLabelResizeGrip(
 		clampSwimlaneLabelWidth(start.startWidth + clientX - start.startX);
 
 	grip.addEventListener("pointerdown", (event: PointerEvent) => {
+		if (event.button !== 0 || drag) return;
 		event.preventDefault();
 		event.stopPropagation();
 		const startWidth = options.getWidth();
@@ -69,7 +70,7 @@ export function createSwimlaneLabelResizeGrip(
 		options.onDragStart?.();
 	});
 	grip.addEventListener("pointermove", (event: PointerEvent) => {
-		if (!drag) return;
+		if (!drag || event.pointerId !== drag.pointerId) return;
 		const width = widthAt(event.clientX, drag);
 		if (width === drag.width) return;
 		drag.width = width;
@@ -77,7 +78,7 @@ export function createSwimlaneLabelResizeGrip(
 		showWidth(width);
 	});
 	const finish = (event: PointerEvent) => {
-		if (!drag) return;
+		if (!drag || event.pointerId !== drag.pointerId) return;
 		const start = drag;
 		drag = null;
 		grip.releasePointerCapture?.(start.pointerId);
