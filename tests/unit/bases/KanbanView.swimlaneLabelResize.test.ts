@@ -213,6 +213,18 @@ describe("Kanban swimlane label column width", () => {
 		expect((view as any).config.set).not.toHaveBeenCalled();
 	});
 
+	it("applies a saved width without rebuilding the board, so the grip keeps focus", async () => {
+		const { view, board } = await swimlaneBoard();
+		const before = (view as any).buildRenderSignature([], [], []);
+		grip(board).focus();
+		grip(board).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+		(view as any).readViewOptions();
+		expect((view as any).buildRenderSignature([], [], [])).toBe(before);
+		(view as any).updateBoardLayout();
+		expect(labelWidth(board)).toBe("104px");
+		expect(document.activeElement).toBe(grip(board));
+	});
+
 	it("fits the column to the widest row label on double-click, up to the maximum", async () => {
 		const { board, store } = await swimlaneBoard();
 		const labels = Array.from(
