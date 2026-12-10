@@ -214,6 +214,15 @@ test.describe('with a column collapsed', () => {
     expect(await countsOverTheirColumns('Quiet')).toContainEqual({ column: 'done', inside: true, onScreen: true, shown: true });
   });
 
+  test('the collapsed column count sits in the middle of its narrow column', async () => {
+    const offCentre = await instance.page.locator(`${bar('Quiet')} .kanban-view__swimlane-column-count[data-count-column="done"]`).evaluate(count => {
+      const cell = count.closest('.kanban-view__swimlane-row')!.querySelector(':scope > .kanban-view__swimlane-column[data-column="done"]')!.getBoundingClientRect();
+      const box = count.getBoundingClientRect();
+      return Math.round(box.left + box.width / 2 - (cell.left + cell.width / 2));
+    });
+    expect(Math.abs(offCentre), 'px between the count centre and the column centre').toBeLessThanOrEqual(1);
+  });
+
   test('the name still stays at the left while the board scrolls sideways', async () => {
     const before = (await nameBox()).x;
     await scrollBoard({ left: 400 });
