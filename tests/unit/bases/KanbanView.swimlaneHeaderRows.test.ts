@@ -137,6 +137,14 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 		expect(bar("Later").querySelector(".kanban-view__swimlane-count")?.textContent).toBe("(1)");
 	});
 
+	it("lets a touch drag drop on a column of a lane's bar", async () => {
+		const { bar, internals } = await openBoard();
+		const doneSlot = bar("Later").querySelectorAll<HTMLElement>(".kanban-view__swimlane-label-slot")[1];
+		document.elementFromPoint = () => doneSlot;
+
+		expect(internals.findDropTargetAt(0, 0)).toMatchObject({ groupKey: "done", swimLaneKey: "Later" });
+	});
+
 	it("gives narrow boards the whole width for a task column", async () => {
 		const { board } = await openBoard({ boardWidth: 360, columnWidth: 400 });
 
@@ -161,16 +169,35 @@ describe("Kanban swimlane bar column counts", () => {
 		const { bar } = await openBoard();
 
 		const tracks = Array.from(bar("Later").querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")).map(
-			count => count.style.gridColumn
+			count => count.parentElement!.style.gridColumn
 		);
 		expect(tracks).toEqual(["1", "2"]);
+	});
+
+	it("puts each lane's add buttons in its bar, beside that column's count, instead of at the foot of its cells", async () => {
+		const { bar, internals } = await openBoard();
+
+		const laneButtons = internals.createAddTaskButton.mock.calls
+			.filter(([, , , lane]: [HTMLElement, string, string, string | null]) => lane)
+			.map(([container, , column, lane]: [HTMLElement, string, string, string]) => [
+				lane,
+				column,
+				container.parentElement === bar(lane) &&
+					container.querySelector<HTMLElement>(".kanban-view__swimlane-column-count")?.dataset.countColumn === column,
+			]);
+		expect(laneButtons).toEqual([
+			["Waiting on the quarterly release review", "open", true],
+			["Waiting on the quarterly release review", "done", true],
+			["Later", "open", true],
+			["Later", "done", true],
+		]);
 	});
 
 	it("marks a column's counts as collapsed while that column is collapsed", async () => {
 		const { board, bar } = await openBoard();
 		const collapsedCounts = () =>
 			Array.from(bar("Later").querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")).map(count =>
-				count.classList.contains("kanban-view__swimlane-column-count--collapsed")
+				count.parentElement!.classList.contains("kanban-view__swimlane-label-slot--collapsed")
 			);
 		const toggle = board.querySelector<HTMLButtonElement>(".kanban-view__column-collapse-button")!;
 

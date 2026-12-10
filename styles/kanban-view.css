@@ -572,7 +572,7 @@ body.is-mobile .tasknotes-plugin .kanban-view__card-wrapper--selected > .task-ca
 @media (hover: hover) {
     .tasknotes-plugin .kanban-view__add-task-button:hover,
     .tasknotes-plugin .kanban-view__column:hover > .kanban-view__add-task-footer .kanban-view__add-task-button,
-    .tasknotes-plugin .kanban-view__swimlane-column:hover > .kanban-view__add-task-footer .kanban-view__add-task-button {
+    .tasknotes-plugin .kanban-view__swimlane-label-slot:hover > .kanban-view__add-task-footer .kanban-view__add-task-button {
         color: var(--tn-text-normal);
         background: var(--tn-interactive-hover);
         opacity: 1;

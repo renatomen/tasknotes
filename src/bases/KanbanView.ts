@@ -1913,12 +1913,18 @@ export class KanbanView extends BasesViewBase {
 				text: `(${uiNumber(totalTasks)})`,
 			});
 			columnKeys.forEach((columnKey, index) => {
-				const columnCount = labelCell.createSpan({
+				const slot = labelCell.createDiv({
+					cls: "kanban-view__swimlane-label-slot",
+					attr: { "data-bar-column": columnKey },
+				});
+				slot.style.gridColumn = String(index + 1);
+				this.setupSwimLaneCellDragDrop(slot, columnKey, swimLaneKey);
+				slot.createSpan({
 					cls: "kanban-view__swimlane-column-count",
 					text: `(${uiNumber(columns.get(columnKey)?.length ?? 0)})`,
 					attr: { "data-count-column": columnKey },
 				});
-				columnCount.style.gridColumn = String(index + 1);
+				this.createAddTaskButton(slot, groupByPropertyId, columnKey, swimLaneKey);
 			});
 
 			// Render columns in this swimlane
@@ -1993,8 +1999,6 @@ export class KanbanView extends BasesViewBase {
 				if (tasks.length === 0) {
 					this.renderEmptyCellHint(tasksContainer, columnKey, swimLaneKey);
 				}
-
-				this.createAddTaskButton(cell, groupByPropertyId, columnKey, swimLaneKey);
 			}
 		}
 	}
@@ -2256,8 +2260,8 @@ export class KanbanView extends BasesViewBase {
 				Array.from(row.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column")).forEach((cell, index) => {
 					cell.classList.toggle("kanban-view__column--collapsed", collapsed[index] ?? false);
 				});
-				Array.from(row.querySelectorAll<HTMLElement>(":scope > .kanban-view__swimlane-label > .kanban-view__swimlane-column-count")).forEach((count, index) => {
-					count.classList.toggle("kanban-view__swimlane-column-count--collapsed", collapsed[index] ?? false);
+				Array.from(row.querySelectorAll<HTMLElement>(":scope > .kanban-view__swimlane-label > .kanban-view__swimlane-label-slot")).forEach((slot, index) => {
+					slot.classList.toggle("kanban-view__swimlane-label-slot--collapsed", collapsed[index] ?? false);
 				});
 			}
 		}
@@ -3114,6 +3118,16 @@ export class KanbanView extends BasesViewBase {
 				taskPath,
 				above: y < rect.top + rect.height / 2,
 				cardsContainer: card.parentElement,
+			};
+		}
+
+		const barSlot = el.closest<HTMLElement>(".kanban-view__swimlane-label-slot");
+		if (barSlot) {
+			return {
+				type: "swimlane",
+				groupKey: barSlot.dataset.barColumn ?? null,
+				swimLaneKey: barSlot.closest<HTMLElement>("[data-swimlane-key]")?.dataset.swimlaneKey ?? null,
+				element: barSlot,
 			};
 		}
 
@@ -4959,7 +4973,7 @@ export class KanbanView extends BasesViewBase {
 				if (!this.draggedTaskPath || this.touchDragActive) return;
 				const restriction = this.getDropRestriction();
 				const target = (event.target as HTMLElement | null)?.closest<HTMLElement>(
-					".kanban-view__column, .kanban-view__swimlane-column"
+					".kanban-view__column, .kanban-view__swimlane-column, .kanban-view__swimlane-label-slot"
 				) ?? null;
 				if (event.dataTransfer) event.dataTransfer.dropEffect = target && !restriction ? "move" : "none";
 				if (target || restriction) event.preventDefault();
