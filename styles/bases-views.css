@@ -534,6 +534,11 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     padding-inline: var(--kanban-swimlane-bar-padding);
 }
 
+.kanban-view__swimlane-column-count--collapsed {
+    justify-self: center;
+    padding-inline: 0;
+}
+
 /* Column header cell in header row */
 .kanban-view__column-header-cell {
     background: var(--background-secondary);

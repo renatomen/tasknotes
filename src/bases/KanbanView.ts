@@ -2242,9 +2242,9 @@ export class KanbanView extends BasesViewBase {
 		const width = this.getEffectiveColumnWidth(board);
 		const boardWidth = board.clientWidth;
 		const openTrack = `var(--kanban-column-width, ${width}px)`;
-		const tracks = columns.map(column => {
-			const collapsed = column.classList.contains("kanban-view__column--collapsed");
-			const track = collapsed ? "var(--tn-kanban-collapsed-column-width, 48px)" : openTrack;
+		const collapsed = columns.map(column => column.classList.contains("kanban-view__column--collapsed"));
+		const tracks = columns.map((column, index) => {
+			const track = collapsed[index] ? "var(--tn-kanban-collapsed-column-width, 48px)" : openTrack;
 			column.style.width = track;
 			return track;
 		});
@@ -2254,7 +2254,10 @@ export class KanbanView extends BasesViewBase {
 			for (const row of Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row"))) {
 				row.style.gridTemplateColumns = tracks.join(" ");
 				Array.from(row.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column")).forEach((cell, index) => {
-					cell.classList.toggle("kanban-view__column--collapsed", columns[index]?.classList.contains("kanban-view__column--collapsed") ?? false);
+					cell.classList.toggle("kanban-view__column--collapsed", collapsed[index] ?? false);
+				});
+				Array.from(row.querySelectorAll<HTMLElement>(":scope > .kanban-view__swimlane-label > .kanban-view__swimlane-column-count")).forEach((count, index) => {
+					count.classList.toggle("kanban-view__swimlane-column-count--collapsed", collapsed[index] ?? false);
 				});
 			}
 		}
