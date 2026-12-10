@@ -32,6 +32,10 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 
 -->
 
+## Changed
+
+- Kanban column task counts show as small rounded pills instead of numbers in brackets, and swimlane counts use the same pill. Counts over a column limit keep the error color. See [Kanban View](https://tasknotes.dev/views/kanban-view/).
+
 ## Fixed
 
 - (#2812) In embedded Task Lists, Auto layout puts wrapped properties below the title so dates and other properties leave room for the task name. Thanks to @alentangzy-jpg for reporting.
