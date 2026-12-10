@@ -84,11 +84,10 @@ test('a long swimlane name shows in full on one line', async () => {
 
 test('the lane cells are not cut off below the name bar', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
-  const cut = await instance.page.locator(`${activeBoard} .kanban-view__swimlane-row`).evaluateAll(rows =>
+  await expect.poll(() => instance.page.locator(`${activeBoard} .kanban-view__swimlane-row`).evaluateAll(rows =>
     rows.flatMap(row => Array.from(row.querySelectorAll<HTMLElement>(':scope > .kanban-view__swimlane-column'))
       .filter(cell => cell.getBoundingClientRect().bottom > row.getBoundingClientRect().bottom + 1)
-      .map(cell => cell.dataset.swimlane)));
-  expect(cut).toEqual([]);
+      .map(cell => cell.dataset.swimlane)))).toEqual([]);
 });
 
 test('the name stays at the left while the board scrolls sideways', async () => {
