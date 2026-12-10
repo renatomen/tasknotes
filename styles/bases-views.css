@@ -427,7 +427,8 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     border-bottom: 1px solid var(--tn-hairline);
     border-radius: var(--tn-radius-none);
     min-width: max-content;
-    overflow: hidden;
+    /* clip, not hidden: a scroll container here would stop the sticky label at its row */
+    overflow: clip;
 }
 
 .kanban-view__swimlane-row:not(.kanban-view__swimlane-row--header) {
