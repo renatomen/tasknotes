@@ -1,6 +1,7 @@
 export const SWIMLANE_LABEL_DEFAULT_WIDTH = 96;
 export const SWIMLANE_LABEL_MIN_WIDTH = 72;
 export const SWIMLANE_LABEL_MAX_WIDTH = 480;
+const SWIMLANE_LABEL_KEYBOARD_STEP = 8;
 
 export function clampSwimlaneLabelWidth(width: number): number {
 	return Math.round(Math.min(SWIMLANE_LABEL_MAX_WIDTH, Math.max(SWIMLANE_LABEL_MIN_WIDTH, width)));
@@ -71,5 +72,14 @@ export function createSwimlaneLabelResizeGrip(
 	};
 	grip.addEventListener("pointerup", finish);
 	grip.addEventListener("pointercancel", finish);
+	grip.addEventListener("keydown", (event: KeyboardEvent) => {
+		const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+		if (!direction) return;
+		event.preventDefault();
+		event.stopPropagation();
+		const width = clampSwimlaneLabelWidth(options.getWidth() + direction * SWIMLANE_LABEL_KEYBOARD_STEP);
+		showWidth(width);
+		options.commit(width);
+	});
 	return grip;
 }
