@@ -31,3 +31,7 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 ```
 
 -->
+
+## Fixed
+
+- Fixed Kanban swimlane labels scrolling out of view when scrolling a swimlane board sideways on desktop; the label column now stays pinned on the left as intended.
