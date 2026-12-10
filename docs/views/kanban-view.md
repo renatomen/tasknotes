@@ -34,6 +34,7 @@ Access these options through the Bases view settings panel. In YAML, put them di
 - **Hide top-level subtasks**: When enabled, tasks whose Projects field links to another task in the current filtered board are hidden as standalone cards and remain available through the parent task's expanded subtasks
 - **Column Order**: Managed automatically when dragging column headers. Stores custom column ordering
 - **Swim Lane Order**: Managed automatically when dragging swimlane labels. Can also be edited as JSON to pin swimlane rows in a stable order
+- **Swimlane Label Width** (`swimlaneLabelWidth`): Managed automatically when resizing the swimlane label column. Range: 72-480px. Default: 96px
 A common setup is to keep one board grouped by status and another grouped by project or context, each in a separate `.base` file.
 
 ## Interface Layout
@@ -59,6 +60,8 @@ Each swimlane row includes:
 - Multiple cells, each representing a column within that swimlane
 - Scrollable cells containing task cards
 - Add buttons inside cells that fill in both the column value and swimlane value
+
+To widen or narrow the label column, drag the grip on the right edge of the empty top-left header cell, or focus it and press the Left and Right arrow keys. Double-click the grip to fit the column to the longest label. The width is saved with the view. On phones the label column keeps a fixed compact width.
 
 To pin swimlanes in a stable order, set the advanced `swimLaneOrder` option to a JSON object keyed by the swimlane property:
 
