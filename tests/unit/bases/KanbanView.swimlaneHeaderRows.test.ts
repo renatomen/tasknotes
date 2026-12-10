@@ -156,4 +156,13 @@ describe("Kanban swimlane bar column counts", () => {
 		expect(columnCounts(bar("Waiting on the quarterly release review"))).toEqual([["open", "(2)"], ["done", "(1)"]]);
 		expect(columnCounts(bar("Later"))).toEqual([["open", "(0)"], ["done", "(0)"]]);
 	});
+
+	it("updates a column's count in the bar when a card moves into the lane", async () => {
+		const { bar, internals } = await openBoard();
+
+		internals.sortScopeTaskPaths.set(internals.getSortScopeKey("open", "Later"), ["moved.md"]);
+		internals.updateSwimLaneCountDisplay("Later");
+
+		expect(columnCounts(bar("Later"))).toEqual([["open", "(1)"], ["done", "(0)"]]);
+	});
 });

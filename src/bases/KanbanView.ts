@@ -1390,6 +1390,10 @@ export class KanbanView extends BasesViewBase {
 		}
 		countEl.textContent = `(${uiNumber(count)})`;
 		row?.classList.toggle("kanban-view__swimlane-row--empty", count === 0);
+		row?.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count").forEach((columnCount) => {
+			const paths = this.sortScopeTaskPaths.get(this.getSortScopeKey(columnCount.dataset.column ?? "", swimLaneKey));
+			columnCount.textContent = `(${paths?.length ?? 0})`;
+		});
 	}
 
 	private async confirmLargeReorder(
