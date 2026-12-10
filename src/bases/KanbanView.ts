@@ -256,6 +256,20 @@ function normalizeKanbanCardLayout(value: unknown): TaskCardOptions["layout"] {
 	return value === "compact" ? "compact" : "default";
 }
 
+/**
+ * The swimlane label width is applied by board layout, not by rendering, so saving it
+ * must not change the render signature (a rebuild would also drop focus from the grip).
+ */
+function withoutLayoutOnlyViewOptions(view: Record<string, unknown>): Record<string, unknown> {
+	const { swimlaneLabelWidth: _width, ...rest } = view;
+	const data = rest.data;
+	if (isRecord(data) && !Array.isArray(data)) {
+		const { swimlaneLabelWidth: _dataWidth, ...dataRest } = data;
+		return { ...rest, data: dataRest };
+	}
+	return rest;
+}
+
 /** Boards narrower than this use the compact label column and squeezed task columns. */
 const NARROW_BOARD_MAX_WIDTH = 480;
 /** Extra space added after the longest label when fitting the label column to content. */
@@ -829,7 +843,7 @@ export class KanbanView extends BasesViewBase {
 				cardOptions: this.getCardOptions(),
 				// Each Bases view config links back to its query, which is not render data.
 				views: this.basesController?.query?.views?.map(
-					({ query: _query, ...view }) => view
+					({ query: _query, ...view }) => withoutLayoutOnlyViewOptions(view)
 				),
 				viewName: this.basesController?.viewName,
 				sort: this.config.getSort(),
