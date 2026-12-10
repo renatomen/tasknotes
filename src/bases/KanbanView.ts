@@ -9,6 +9,7 @@ import { KanbanDragPreview } from "./kanbanDragPreview";
 import { createKanbanCardScroller } from "./kanbanCardScroller";
 import { displayError } from "../i18n/runtime";
 import { configLabel } from "../i18n/configLabels";
+import { uiNumber } from "../i18n/formatters";
 import { uiText } from "../i18n/runtime";
 import { msg } from "@lingui/core/macro";
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- Legacy Bases view rendering narrows DOM references through lifecycle checks. */
@@ -1387,7 +1388,7 @@ export class KanbanView extends BasesViewBase {
 				count += paths.length;
 			}
 		}
-		countEl.textContent = `${count}`;
+		countEl.textContent = uiNumber(count);
 		row?.classList.toggle("kanban-view__swimlane-row--empty", count === 0);
 	}
 
@@ -1902,8 +1903,8 @@ export class KanbanView extends BasesViewBase {
 			this.renderGroupTitleWrapper(titleEl, swimLaneKey, true);
 			row.classList.toggle("kanban-view__swimlane-row--empty", totalTasks === 0);
 			labelCell.createDiv({
-				cls: "kanban-view__swimlane-count",
-				text: `${totalTasks}`,
+				cls: "kanban-view__count kanban-view__swimlane-count",
+				text: uiNumber(totalTasks),
 			});
 
 			// Render columns in this swimlane
@@ -2260,7 +2261,7 @@ export class KanbanView extends BasesViewBase {
 	private renderColumnCount(container: HTMLElement, groupKey: string, taskCount: number): void {
 		const count = formatKanbanColumnCount(taskCount, this.wipLimits[groupKey]);
 		const countEl = container.createSpan({
-			cls: "kanban-view__column-count",
+			cls: "kanban-view__count kanban-view__column-count",
 			text: count.text,
 		});
 
