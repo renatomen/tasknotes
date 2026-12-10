@@ -2,6 +2,7 @@ export const SWIMLANE_LABEL_DEFAULT_WIDTH = 96;
 export const SWIMLANE_LABEL_MIN_WIDTH = 72;
 const SWIMLANE_LABEL_MAX_WIDTH = 480;
 const SWIMLANE_LABEL_KEYBOARD_STEP = 8;
+const ARROW_KEY_DIRECTION: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 /** Set on the body during a drag so the grip's hover tooltip doesn't cover the board. */
 export const SWIMLANE_LABEL_RESIZING_BODY_CLASS = "tn-swimlane-label-resizing";
 
@@ -103,7 +104,7 @@ export function createSwimlaneLabelResizeGrip(
 		commitIfChanged(clampSwimlaneLabelWidth(options.measureContent()));
 	});
 	grip.addEventListener("keydown", (event: KeyboardEvent) => {
-		const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+		const direction = ARROW_KEY_DIRECTION[event.key];
 		if (!direction) return;
 		event.preventDefault();
 		event.stopPropagation();
