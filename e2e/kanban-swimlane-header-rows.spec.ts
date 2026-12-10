@@ -233,6 +233,14 @@ test('each column card count in the name bar sits above its column', async () =>
   expect(counts.filter(count => !count.inside)).toEqual([]);
 });
 
+test('a short swimlane name leaves every open column\'s card count in its bar uncovered', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  const open = await instance.page.locator(`${activeBoard} .kanban-view__column-header-cell:not(.kanban-view__column--collapsed)`)
+    .evaluateAll(cells => cells.map(cell => (cell as HTMLElement).dataset.columnKey));
+  const counts = await countsOverTheirColumns('Busy');
+  expect(counts.filter(count => open.includes(count.column) && count.onScreen && !count.shown)).toEqual([]);
+});
+
 const countsOffTheirHeaderCounts = async (lane: string) => {
   const offsets = await instance.page.locator(bar(lane)).evaluate(label => {
     const board = label.closest<HTMLElement>('.kanban-view__board')!;
@@ -263,7 +271,7 @@ test('hovering a column of the name bar shows that column\'s add button next to 
   const slot = instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-label-slot:has(> [data-count-column="open"])`);
   const add = slot.locator('.kanban-view__add-task-button');
   await expect(add).toHaveCSS('opacity', '0');
-  await slot.hover();
+  await slot.locator('[data-count-column="open"]').hover();
   await expect(add).toHaveCSS('opacity', '1');
   await expect(add).toHaveAttribute('aria-label', /open.*Busy/i);
 });
