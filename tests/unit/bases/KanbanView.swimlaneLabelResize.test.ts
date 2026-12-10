@@ -152,6 +152,15 @@ describe("Kanban swimlane label column width", () => {
 		expect(handle.tabIndex).toBe(0);
 	});
 
+	it("reports a width saved elsewhere, such as in another pane, on the grip", async () => {
+		const { view, board, store } = await swimlaneBoard({ swimlaneLabelWidth: 150 });
+		store.swimlaneLabelWidth = 200;
+		(view as any).readViewOptions();
+		(view as any).updateBoardLayout();
+		expect(labelWidth(board)).toBe("200px");
+		expect(grip(board).getAttribute("aria-valuenow")).toBe("200");
+	});
+
 	it("resizes the column live while dragging and saves the width once on release", async () => {
 		const { view, board, store } = await swimlaneBoard();
 		const handle = grip(board);

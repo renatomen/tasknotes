@@ -2350,6 +2350,9 @@ export class KanbanView extends BasesViewBase {
 		board.style.setProperty("--kanban-column-width", `${width}px`);
 		board.classList.toggle("kanban-view__board--narrow", narrow);
 		this.laidOutSwimlaneLabelWidth = this.swimlaneLabelWidth;
+		board
+			.querySelector(".kanban-view__swimlane-label-resize")
+			?.setAttribute("aria-valuenow", String(this.swimlaneLabelWidth));
 		if (swimlanes) {
 			for (const row of Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row"))) {
 				row.style.gridTemplateColumns = `var(--kanban-swimlane-label-width, ${labelWidth}px) ${tracks.join(" ")}`;
