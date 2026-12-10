@@ -22,6 +22,8 @@ export interface SwimlaneLabelResizeOptions {
 	preview: (width: number) => void;
 	/** Applies and saves the final width. */
 	commit: (width: number) => void;
+	/** Measures the width the widest row label needs without wrapping. */
+	measureContent: () => number;
 }
 
 /** Adds a drag grip on the right edge of the swimlane header corner cell. */
@@ -72,6 +74,13 @@ export function createSwimlaneLabelResizeGrip(
 	};
 	grip.addEventListener("pointerup", finish);
 	grip.addEventListener("pointercancel", finish);
+	grip.addEventListener("dblclick", (event: MouseEvent) => {
+		event.preventDefault();
+		event.stopPropagation();
+		const width = clampSwimlaneLabelWidth(options.measureContent());
+		showWidth(width);
+		options.commit(width);
+	});
 	grip.addEventListener("keydown", (event: KeyboardEvent) => {
 		const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
 		if (!direction) return;

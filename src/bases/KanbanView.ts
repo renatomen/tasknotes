@@ -2227,7 +2227,19 @@ export class KanbanView extends BasesViewBase {
 				apply(width);
 				this.saveSwimlaneLabelWidth();
 			},
+			measureContent: () => this.measureSwimlaneLabelContentWidth(),
 		});
+	}
+
+	/** Width the widest row label needs; briefly sets the label column to max-content to measure it. */
+	private measureSwimlaneLabelContentWidth(): number {
+		const board = this.boardEl;
+		if (!board) return this.swimlaneLabelWidth;
+		board.style.setProperty("--kanban-swimlane-label-width", "max-content");
+		const labels = board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-label[data-swimlane-key]");
+		const width = Math.max(0, ...Array.from(labels, (label) => Math.ceil(label.getBoundingClientRect().width)));
+		board.style.setProperty("--kanban-swimlane-label-width", `${this.swimlaneLabelWidth}px`);
+		return width;
 	}
 
 	private saveSwimlaneLabelWidth(): void {
