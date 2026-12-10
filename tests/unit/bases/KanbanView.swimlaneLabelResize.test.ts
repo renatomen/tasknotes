@@ -175,4 +175,24 @@ describe("Kanban swimlane label column width", () => {
 		grip(board).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
 		expect(store.swimlaneLabelWidth).toBe(96);
 	});
+
+	it("fits the column to the widest row label on double-click, up to the maximum", async () => {
+		const { board, store } = await swimlaneBoard();
+		const labels = Array.from(
+			board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-label[data-swimlane-key]")
+		);
+		const contentWidths = [172.4, 64];
+		labels.forEach((label, index) => {
+			label.getBoundingClientRect = () =>
+				({ width: labelWidth(board) === "max-content" ? contentWidths[index] : 96 }) as DOMRect;
+		});
+
+		grip(board).dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+		expect(labelWidth(board)).toBe("173px");
+		expect(store.swimlaneLabelWidth).toBe(173);
+
+		contentWidths[0] = 900;
+		grip(board).dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+		expect(store.swimlaneLabelWidth).toBe(480);
+	});
 });
