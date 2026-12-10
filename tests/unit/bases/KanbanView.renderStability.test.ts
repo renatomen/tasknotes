@@ -204,6 +204,21 @@ describe("Kanban render stability", () => {
 		expect(internals.renderFlat).toHaveBeenCalledTimes(1);
 	});
 
+	it("keeps keyboard focus on the swimlane label resize grip when the board rebuilds", async () => {
+		const { view, board, internals } = setupBoard();
+		internals.renderFlat = jest.fn(async () => {
+			board.createDiv({ cls: "kanban-view__swimlane-label-resize", attr: { tabindex: "0" } });
+		});
+		await view.render();
+		board.querySelector<HTMLElement>(".kanban-view__swimlane-label-resize")!.focus();
+
+		jest.spyOn(Date, "now").mockReturnValue(1_800_000_060_000);
+		await view.render();
+
+		expect(internals.renderFlat).toHaveBeenCalledTimes(2);
+		expect(document.activeElement).toBe(board.querySelector(".kanban-view__swimlane-label-resize"));
+	});
+
 	it("repaints after a drop even when the drop left the data unchanged", async () => {
 		const { view, internals } = setupBoard();
 		await view.render();

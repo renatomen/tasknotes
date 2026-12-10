@@ -723,8 +723,9 @@ export class KanbanView extends BasesViewBase {
 			// Only remember successful renders, so an interrupted/error render can retry.
 			this.lastRenderSignature = null;
 
-			// Saving a collapse toggle re-renders the board; keep keyboard focus on that toggle.
+			// Saving a collapse toggle or label width can re-render the board; keep keyboard focus there.
 			const focusedCollapseColumn = this.getFocusedCollapseColumn();
+			const resizeGripFocused = this.isSwimlaneLabelResizeGripFocused();
 			savedState = this.getEphemeralState();
 			this.renderingBoard = true;
 
@@ -793,6 +794,9 @@ export class KanbanView extends BasesViewBase {
 			this.activeNavigatorColumn = navigatorColumn;
 			this.updateColumnNavigator();
 			this.restoreCollapseButtonFocus(focusedCollapseColumn);
+			if (resizeGripFocused) {
+				this.boardEl.querySelector<HTMLElement>(".kanban-view__swimlane-label-resize")?.focus();
+			}
 		} catch (error: unknown) {
 			this.lastRenderSignature = null;
 			tasknotesLogger.error("[TaskNotes][KanbanView] Error rendering:", {
@@ -2211,6 +2215,11 @@ export class KanbanView extends BasesViewBase {
 			property: column.dataset.collapseProperty ?? "",
 			value: column.dataset.collapseValue ?? "",
 		};
+	}
+
+	private isSwimlaneLabelResizeGripFocused(): boolean {
+		const focused = this.boardEl?.ownerDocument.activeElement;
+		return !!focused?.matches(".kanban-view__swimlane-label-resize") && !!this.boardEl?.contains(focused);
 	}
 
 	private restoreCollapseButtonFocus(target: { property: string; value: string } | null): void {
