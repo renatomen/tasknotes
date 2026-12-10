@@ -171,7 +171,8 @@ const countsOverTheirColumns = (lane: string) => instance.page.locator(bar(lane)
     const box = count.getBoundingClientRect();
     const onScreen = box.left >= view.left && box.right <= view.right && box.top >= view.top && box.bottom <= view.bottom;
     const shown = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === count;
-    return { column, inside: box.width > 0 && box.left >= cell.left - 1 && box.right <= cell.right + 1, onScreen, shown };
+    const offCentre = Math.round(box.left + box.width / 2 - (cell.left + cell.width / 2));
+    return { column, inside: box.width > 0 && box.left >= cell.left - 1 && box.right <= cell.right + 1, onScreen, shown, offCentre };
   });
 });
 
@@ -211,16 +212,12 @@ test.describe('with a column collapsed', () => {
 
   test('the collapsed column still shows its card count, above that column', async () => {
     await instance.page.locator(`${activeBoard} .kanban-view__column-header-cell[data-column-key="done"]`).scrollIntoViewIfNeeded();
-    expect(await countsOverTheirColumns('Quiet')).toContainEqual({ column: 'done', inside: true, onScreen: true, shown: true });
+    expect(await countsOverTheirColumns('Quiet')).toContainEqual(expect.objectContaining({ column: 'done', inside: true, onScreen: true, shown: true }));
   });
 
   test('the collapsed column count sits in the middle of its narrow column', async () => {
-    const offCentre = await instance.page.locator(`${bar('Quiet')} .kanban-view__swimlane-column-count[data-count-column="done"]`).evaluate(count => {
-      const cell = count.closest('.kanban-view__swimlane-row')!.querySelector(':scope > .kanban-view__swimlane-column[data-column="done"]')!.getBoundingClientRect();
-      const box = count.getBoundingClientRect();
-      return Math.round(box.left + box.width / 2 - (cell.left + cell.width / 2));
-    });
-    expect(Math.abs(offCentre), 'px between the count centre and the column centre').toBeLessThanOrEqual(1);
+    const done = (await countsOverTheirColumns('Quiet')).find(count => count.column === 'done')!;
+    expect(Math.abs(done.offCentre), 'px between the count centre and the column centre').toBeLessThanOrEqual(1);
   });
 
   test('the name still stays at the left while the board scrolls sideways', async () => {
