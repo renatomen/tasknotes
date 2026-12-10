@@ -100,6 +100,17 @@ test('the name stays at the left while the board scrolls sideways', async () => 
   await expect(instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-title`)).toBeInViewport();
 });
 
+test('the drag grip shown on hover does not cover the swimlane count', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  await instance.page.locator(bar('Busy')).hover();
+  const coveredBy = await instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-count`).evaluate(count => {
+    const box = count.getBoundingClientRect();
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    return hit === count ? null : hit?.className ?? 'nothing';
+  });
+  expect(coveredBy).toBeNull();
+});
+
 test('the name stays below the column headers while its lane scrolls up', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 520 });
   await scrollBoard({ top: 200 });
