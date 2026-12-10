@@ -32,6 +32,10 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 
 -->
 
+## Added
+
+- Added a resizable swimlane label column to the Kanban view. Drag the grip on the right edge of the top-left header cell, or use the Left and Right arrow keys on it, to fit long swimlane names such as dates; double-click it to fit the longest label. The width is saved per view. See [Kanban View](https://tasknotes.dev/views/kanban-view/#swimlane-layout). No action needed if you don't use it: boards keep the current 96px column until resized.
+
 ## Fixed
 
 - (#2812) In embedded Task Lists, Auto layout puts wrapped properties below the title so dates and other properties leave room for the task name. Thanks to @alentangzy-jpg for reporting.
