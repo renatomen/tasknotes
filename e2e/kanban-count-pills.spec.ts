@@ -111,5 +111,14 @@ for (const theme of ['light', 'dark'] as const) {
       expect(notPills(totals)).toEqual([]);
       expect(new Set(totals.map(count => count.background))).toEqual(new Set([columns.find(count => count.text === '2')!.background]));
     });
+
+    test('swimlane bar column counts show as the same pills as the column counts', async () => {
+      await showView('Lanes');
+      await expect.poll(async () => (await pills('.kanban-view__swimlane-column-count')).filter(count => count.shown).length).toBeGreaterThan(0);
+      const laneCounts = await pills('.kanban-view__swimlane-column-count');
+      const columns = (await pills('.kanban-view__column-count')).filter(count => count.shown);
+      expect(notPills(laneCounts)).toEqual([]);
+      expect(new Set(laneCounts.map(count => count.background))).toEqual(new Set([columns.find(count => count.text === '2')!.background]));
+    });
   });
 }

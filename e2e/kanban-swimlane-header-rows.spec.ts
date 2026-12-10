@@ -188,8 +188,8 @@ const countsOffTheirHeaderCounts = async (lane: string) => {
   const offsets = await instance.page.locator(bar(lane)).evaluate(label => {
     const board = label.closest<HTMLElement>('.kanban-view__board')!;
     const box = (el: Element) => {
-      const { right, top, height } = el.getBoundingClientRect();
-      return { right, y: top + height / 2 };
+      const { left, width, top, height } = el.getBoundingClientRect();
+      return { x: left + width / 2, y: top + height / 2 };
     };
     const title = box(label.querySelector('.kanban-view__swimlane-title')!);
     const expandedHeaderCounts = board.querySelectorAll<HTMLElement>('.kanban-view__column-header-cell:not(.kanban-view__column--collapsed) .kanban-view__column-count');
@@ -197,14 +197,14 @@ const countsOffTheirHeaderCounts = async (lane: string) => {
       const column = headerCount.closest<HTMLElement>('[data-column-key]')!.dataset.columnKey;
       const own = box(label.querySelector(`.kanban-view__swimlane-column-count[data-count-column="${column}"]`)!);
       const header = box(headerCount);
-      return { column, fromHeaderCount: Math.round(own.right - header.right), fromTitleLine: Math.round(own.y - title.y) };
+      return { column, fromHeaderCount: Math.round(own.x - header.x), fromTitleLine: Math.round(own.y - title.y) };
     });
   });
   expect(offsets.length).toBeGreaterThan(1);
   return offsets.filter(count => Math.abs(count.fromHeaderCount) > 1 || Math.abs(count.fromTitleLine) > 1);
 };
 
-test('each column card count in the name bar sits on the name\'s line, right under the column header\'s count', async () => {
+test('each column card count in the name bar sits on the name\'s line, centred under the column header\'s count', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
   expect(await countsOffTheirHeaderCounts('Busy')).toEqual([]);
 });
@@ -316,7 +316,7 @@ test.describe('on phones', () => {
     await instance.page.evaluate(() => document.body.classList.remove('is-mobile'));
   });
 
-  test('each column card count still sits right under the column header\'s count', async () => {
+  test('each column card count still sits centred under the column header\'s count', async () => {
     await setObsidianViewport(instance.page, { width: 400, height: 800 });
     expect(await countsOffTheirHeaderCounts('Busy')).toEqual([]);
   });

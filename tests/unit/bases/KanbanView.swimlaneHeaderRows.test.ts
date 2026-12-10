@@ -121,20 +121,21 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 		expect(first.querySelectorAll(":scope > .kanban-view__swimlane-column")).toHaveLength(2);
 	});
 
-	it("shows the lane's card count in brackets, like the column counts", async () => {
+	it("shows the lane's card count as a pill, like the column counts", async () => {
 		const { bar } = await openBoard();
 
-		const count = () => bar("Waiting on the quarterly release review").querySelector(".kanban-view__swimlane-count")?.textContent;
-		expect(count()).toBe("(3)");
+		const count = bar("Waiting on the quarterly release review").querySelector(".kanban-view__swimlane-count");
+		expect(count?.textContent).toBe("3");
+		expect(count?.classList.contains("kanban-view__count")).toBe(true);
 	});
 
-	it("keeps the brackets when a card moves in or out of the lane", async () => {
+	it("keeps the bare number when a card moves in or out of the lane", async () => {
 		const { bar, internals } = await openBoard();
 
 		internals.sortScopeTaskPaths.set(internals.getSortScopeKey("open", "Later"), ["moved.md"]);
 		internals.updateSwimLaneCountDisplay("Later");
 
-		expect(bar("Later").querySelector(".kanban-view__swimlane-count")?.textContent).toBe("(1)");
+		expect(bar("Later").querySelector(".kanban-view__swimlane-count")?.textContent).toBe("1");
 	});
 
 	it("lets a touch drag drop on a column of a lane's bar", async () => {
@@ -154,15 +155,15 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 
 describe("Kanban swimlane bar column counts", () => {
 	const columnCounts = (bar: HTMLElement) =>
-		Array.from(bar.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")).map(
+		Array.from(bar.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count.kanban-view__count")).map(
 			count => [count.dataset.countColumn, count.textContent]
 		);
 
 	it("shows each column's card count in the lane's bar, in column order", async () => {
 		const { bar } = await openBoard();
 
-		expect(columnCounts(bar("Waiting on the quarterly release review"))).toEqual([["open", "(2)"], ["done", "(1)"]]);
-		expect(columnCounts(bar("Later"))).toEqual([["open", "(0)"], ["done", "(0)"]]);
+		expect(columnCounts(bar("Waiting on the quarterly release review"))).toEqual([["open", "2"], ["done", "1"]]);
+		expect(columnCounts(bar("Later"))).toEqual([["open", "0"], ["done", "0"]]);
 	});
 
 	it("places each column's count in that column's track of the bar", async () => {
@@ -238,7 +239,7 @@ describe("Kanban swimlane bar column counts", () => {
 		});
 
 		expect(patched).toBe(true);
-		expect(columnCounts(bar("Waiting on the quarterly release review"))).toEqual([["open", "(2)"], ["done", "(0)"]]);
-		expect(columnCounts(bar("Later"))).toEqual([["open", "(1)"], ["done", "(0)"]]);
+		expect(columnCounts(bar("Waiting on the quarterly release review"))).toEqual([["open", "2"], ["done", "0"]]);
+		expect(columnCounts(bar("Later"))).toEqual([["open", "1"], ["done", "0"]]);
 	});
 });
