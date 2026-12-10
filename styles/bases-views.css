@@ -478,6 +478,11 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     align-items: center;
 }
 
+/* Lets a dragged card reach the drop slots under the pinned name and count */
+.kanban-view__board--task-dragging .kanban-view__swimlane-label-content {
+    pointer-events: none;
+}
+
 /* Swimlane title */
 .kanban-view__swimlane-title {
     flex: 1 1 auto;
