@@ -237,35 +237,23 @@ test('each column card count in the name bar sits above its column', async () =>
   expect(counts.filter(count => !count.inside)).toEqual([]);
 });
 
-test('a short swimlane name leaves every open column\'s card count in its bar uncovered', async () => {
-  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
-  const open = await instance.page.locator(`${activeBoard} .kanban-view__column-header-cell:not(.kanban-view__column--collapsed)`)
-    .evaluateAll(cells => cells.map(cell => (cell as HTMLElement).dataset.columnKey));
-  const counts = await countsOverTheirColumns('Busy');
-  expect(counts.filter(count => open.includes(count.column) && count.onScreen && !count.shown)).toEqual([]);
-});
-
 const countsOffTheirHeaderCounts = async (lane: string) => {
   const offsets = await instance.page.locator(bar(lane)).evaluate(label => {
     const board = label.closest<HTMLElement>('.kanban-view__board')!;
-    const box = (el: Element) => {
-      const { right, top, height } = el.getBoundingClientRect();
-      return { right, y: top + height / 2 };
-    };
-    const title = box(label.querySelector('.kanban-view__swimlane-title')!);
+    const box = (el: Element) => el.getBoundingClientRect();
     const expandedHeaderCounts = board.querySelectorAll<HTMLElement>('.kanban-view__column-header-cell:not(.kanban-view__column--collapsed) .kanban-view__column-count');
     return Array.from(expandedHeaderCounts).map(headerCount => {
       const column = headerCount.closest<HTMLElement>('[data-column-key]')!.dataset.columnKey;
       const own = box(label.querySelector(`.kanban-view__swimlane-column-count[data-count-column="${column}"]`)!);
       const header = box(headerCount);
-      return { column, fromHeaderCount: Math.round(own.right - header.right), fromTitleLine: Math.round(own.y - title.y) };
+      return { column, fromHeaderCount: Math.round(own.right - header.right) };
     });
   });
   expect(offsets.length).toBeGreaterThan(1);
-  return offsets.filter(count => Math.abs(count.fromHeaderCount) > 1 || Math.abs(count.fromTitleLine) > 1);
+  return offsets.filter(count => Math.abs(count.fromHeaderCount) > 1);
 };
 
-test('each column card count in the name bar sits on the name\'s line, right under the column header\'s count', async () => {
+test('each column card count in the name bar sits right under the column header\'s count', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
   expect(await countsOffTheirHeaderCounts('Busy')).toEqual([]);
 });
@@ -274,56 +262,107 @@ test('hovering a column of the name bar shows that column\'s add button next to 
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
   const slot = instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-label-slot:has(> [data-count-column="open"])`);
   const add = slot.locator('.kanban-view__add-task-button');
+  await instance.page.mouse.move(0, 0);
   await expect(add).toHaveCSS('opacity', '0');
   await slot.locator('[data-count-column="open"]').hover();
   await expect(add).toHaveCSS('opacity', '1');
   await expect(add).toHaveAttribute('aria-label', /open.*Busy/i);
 });
 
-test('a long swimlane name covers the counts it runs over and leaves the others readable', async () => {
+test('a pinned swimlane name never hides the add buttons of the columns scrolled under it', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
-  const counts = await instance.page.locator(bar(longLane)).evaluate(async label => {
-    label.scrollIntoView({ block: 'center', inline: 'start' });
-    await new Promise(requestAnimationFrame);
-    const view = label.closest<HTMLElement>('.kanban-view__board')!.getBoundingClientRect();
-    const name = label.querySelector<HTMLElement>('.kanban-view__swimlane-label-content')!;
-    const nameEnd = name.getBoundingClientRect().right;
-    const onScreen = (box: DOMRect) => box.left >= view.left && box.right <= view.right;
-    return Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-column-count')).filter(count => onScreen(count.getBoundingClientRect())).map(count => {
-      const box = count.getBoundingClientRect();
-      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-      return { column: count.dataset.countColumn, besideName: box.left + box.width / 2 >= nameEnd, shown: hit === count, underName: !!hit && name.contains(hit) };
+  await toggleColumns(['none']);
+  try {
+    const hidden = await instance.page.locator(bar(longLane)).evaluate(async label => {
+      label.scrollIntoView({ block: 'center', inline: 'start' });
+      const name = label.querySelector('.kanban-view__swimlane-label-content')!.getBoundingClientRect();
+      const firstButton = Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-label-slot .kanban-view__add-task-button'))
+        .find(button => button.getBoundingClientRect().width > 0)!;
+      label.closest<HTMLElement>('.kanban-view__board')!.scrollLeft += firstButton.getBoundingClientRect().left - (name.left + name.width / 2);
+      await new Promise(requestAnimationFrame);
+      const nameEnd = label.querySelector('.kanban-view__swimlane-label-content')!.getBoundingClientRect().right;
+      const underName = Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-label-slot .kanban-view__add-task-button'))
+        .map(button => ({ button, box: button.getBoundingClientRect() }))
+        .filter(({ box }) => box.width > 0 && box.left < nameEnd);
+      return {
+        underName: underName.length,
+        hidden: underName
+          .filter(({ button, box }) => document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('button') !== button)
+          .map(({ button }) => button.getAttribute('aria-label')),
+        nameEnd,
+      };
     });
-  });
-  expect(counts.some(count => count.besideName)).toBe(true);
-  expect(counts.some(count => !count.besideName)).toBe(true);
-  expect(counts.filter(count => count.besideName ? !count.shown : !count.underName)).toEqual([]);
+    expect(hidden.underName, `name ends at ${hidden.nameEnd}`).toBeGreaterThan(0);
+    expect(hidden.hidden).toEqual([]);
+  } finally {
+    await toggleColumns(['none']);
+  }
 });
 
-test('a long swimlane name never hides the add buttons of the columns it runs over', async () => {
-  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
-  const hidden = await instance.page.locator(bar(longLane)).evaluate(async label => {
-    label.scrollIntoView({ block: 'center', inline: 'start' });
+const countsMeetingTheName = () => instance.page.locator(`${activeBoard} .kanban-view__swimlane-label`).evaluateAll(labels =>
+  labels.flatMap(label => {
     const name = label.querySelector('.kanban-view__swimlane-label-content')!.getBoundingClientRect();
-    const firstButton = Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-label-slot .kanban-view__add-task-button'))
-      .find(button => button.getBoundingClientRect().width > 0)!;
-    label.closest<HTMLElement>('.kanban-view__board')!.scrollLeft += firstButton.getBoundingClientRect().left - (name.left + name.width / 2);
-    await new Promise(requestAnimationFrame);
-    const nameEnd = label.querySelector('.kanban-view__swimlane-label-content')!.getBoundingClientRect().right;
-    const underName = Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-label-slot .kanban-view__add-task-button'))
-      .map(button => ({ button, box: button.getBoundingClientRect() }))
-      .filter(({ box }) => box.width > 0 && box.left < nameEnd);
-    return {
-      underName: underName.length,
-      hidden: underName
-        .filter(({ button, box }) => document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('button') !== button)
-        .map(({ button }) => button.getAttribute('aria-label')),
-      nameEnd,
-    };
-  });
-  expect(hidden.underName, `name ends at ${hidden.nameEnd}`).toBeGreaterThan(0);
-  expect(hidden.hidden).toEqual([]);
+    return Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-column-count'))
+      .map(count => ({ count, box: count.getBoundingClientRect() }))
+      .filter(({ box }) => box.width > 0 && box.left < name.right && box.right > name.left && box.top < name.bottom && box.bottom > name.top)
+      .map(({ count }) => `${(label as HTMLElement).dataset.swimlaneKey}: ${count.dataset.countColumn}`);
+  }));
+
+const countsOffTheNameRow = (lane: string) => instance.page.locator(bar(lane)).evaluate(label => {
+  const title = label.querySelector('.kanban-view__swimlane-title')!.getBoundingClientRect();
+  return Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-column-count'))
+    .filter(count => Math.abs(count.getBoundingClientRect().top + count.getBoundingClientRect().height / 2 - (title.top + title.height / 2)) > 2)
+    .map(count => count.dataset.countColumn);
 });
+
+const toggleColumns = async (columns: string[]) => {
+  for (const column of columns) {
+    const headers = instance.page.locator(`${activeBoard} .kanban-view__swimlane-row--header`);
+    const before = await headers.elementHandle();
+    await headers.locator(`.kanban-view__column-header-cell[data-column-key="${column}"] .kanban-view__column-collapse-button`)
+      .evaluate(button => (button as HTMLElement).click());
+    await instance.page.waitForFunction(header => !header?.isConnected, before);
+  }
+};
+
+for (const phone of [false, true]) {
+  test.describe(`counts and the swimlane name${phone ? ' on phones' : ''}`, () => {
+    test.beforeAll(async () => {
+      await instance.page.evaluate(phone => document.body.classList.toggle('is-mobile', phone), phone);
+      await setObsidianViewport(instance.page, phone ? { width: 400, height: 800 } : { width: 1100, height: 700 });
+    });
+
+    test.afterAll(async () => {
+      await instance.page.evaluate(() => document.body.classList.remove('is-mobile'));
+    });
+
+    test('with the first column collapsed, no count sits under a swimlane name or total', async () => {
+      await expect(instance.page.locator(`${activeBoard} .kanban-view__column-header-cell`).first()).toHaveClass(/kanban-view__column--collapsed/);
+      await expect.poll(countsMeetingTheName).toEqual([]);
+    });
+
+    test('with every column open, the counts share the name\'s row and none sits under a name or total', async () => {
+      await toggleColumns(['none']);
+      try {
+        await expect.poll(countsMeetingTheName).toEqual([]);
+        expect(await countsOffTheNameRow('Busy')).toEqual([]);
+        expect(await countsOffTheNameRow(longLane)).toEqual([]);
+      } finally {
+        await toggleColumns(['none']);
+      }
+    });
+
+    test('with every column collapsed, no count sits under a swimlane name or total', async () => {
+      const open = ['open', 'in-progress', 'done'];
+      await toggleColumns(open);
+      try {
+        await expect.poll(countsMeetingTheName).toEqual([]);
+      } finally {
+        await toggleColumns(open);
+      }
+    });
+  });
+}
 
 test.describe('with a column collapsed', () => {
   const toggleCollapsed = async (column: string) => {
