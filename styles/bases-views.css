@@ -568,6 +568,22 @@ body.is-mobile .kanban-view__swimlane-label {
     padding-inline-end: 0;
 }
 
+/* Counts that would sit under the pinned name move to a row of their own, in the same columns */
+.kanban-view__swimlane-label--counts-below {
+    grid-template-rows: auto var(--kanban-bar-control);
+}
+
+.kanban-view__swimlane-label--counts-below > .kanban-view__swimlane-label-slot {
+    grid-row: 1 / span 2;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: var(--kanban-bar-control);
+    align-content: end;
+    align-items: center;
+    gap: var(--tn-space-half);
+    padding-block-end: var(--kanban-swimlane-bar-padding);
+}
+
 /* Above the pinned name, which covers the counts it runs over but must not cover the add buttons */
 .tasknotes-plugin .kanban-view__swimlane-label-slot > .kanban-view__add-task-footer {
     position: relative;
