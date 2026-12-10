@@ -454,7 +454,8 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     color: var(--text-normal);
     padding: var(--tn-space-2);
     display: flex;
-    flex-direction: column;
+    /* Chevron, title and count share one line; a long title wraps beside the chevron */
+    flex-direction: row;
     gap: var(--tn-space-half);
     align-items: flex-start;
     justify-content: flex-start;
@@ -519,6 +520,7 @@ body.is-phone .kanban-view__swimlane-label-resize,
     display: flex;
     align-items: center;
     gap: 4px;
+    min-width: 0;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -541,7 +543,6 @@ body.is-phone .kanban-view__swimlane-label-resize,
 /* Collapsed swimlanes keep their cells as drop targets but hide the cards. */
 .kanban-view__swimlane-row.is-collapsed .kanban-view__swimlane-label {
     min-height: 0;
-    flex-direction: row;
     align-items: center;
 }
 
@@ -555,6 +556,8 @@ body.is-phone .kanban-view__swimlane-label-resize,
 
 /* Swimlane task count */
 .kanban-view__swimlane-count {
+    flex: none;
+    font-weight: var(--tn-font-weight-normal);
     font-size: var(--tn-ui-type-xs);
     color: var(--tn-text-muted);
     font-variant-numeric: tabular-nums;
@@ -634,7 +637,6 @@ body.is-phone .kanban-view__swimlane-label-resize,
 }
 
 .tasknotes-plugin .kanban-view__swimlane-row--empty .kanban-view__swimlane-label {
-    flex-direction: row;
     align-items: center;
     padding-block: var(--tn-space-1);
 }

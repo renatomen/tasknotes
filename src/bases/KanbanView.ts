@@ -1937,7 +1937,7 @@ export class KanbanView extends BasesViewBase {
 			const titleEl = labelCell.createDiv({ cls: "kanban-view__swimlane-title" });
 			this.renderGroupTitleWrapper(titleEl, swimLaneKey, true);
 			row.classList.toggle("kanban-view__swimlane-row--empty", totalTasks === 0);
-			labelCell.createDiv({
+			titleEl.createSpan({
 				cls: "kanban-view__swimlane-count",
 				text: formatSwimLaneCount(totalTasks),
 			});

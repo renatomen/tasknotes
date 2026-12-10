@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { KanbanView } from "../../../src/bases/KanbanView";
 import { StatusManager } from "../../../src/services/StatusManager";
 import type { StatusConfig } from "../../../src/types";
@@ -89,6 +91,15 @@ async function swimlaneBoard(store: Record<string, unknown> = {}, boardWidth = 1
 const labelFor = (board: HTMLElement, key: string) =>
 	board.querySelector<HTMLElement>(`.kanban-view__swimlane-label[data-swimlane-key="${key}"]`)!;
 
+function readCss(file: string): string {
+	return fs.readFileSync(path.resolve(__dirname, "../../../styles", file), "utf8");
+}
+
+function cssBlock(css: string, selector: string): string {
+	const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	return css.match(new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+}
+
 afterEach(() => {
 	document.body.innerHTML = "";
 });
@@ -100,10 +111,22 @@ describe("Kanban swimlane label header", () => {
 		expect(count?.textContent).toBe("(0)");
 	});
 
+	it("keeps the count with the title text, after it", async () => {
+		const { board } = await swimlaneBoard();
+		const title = labelFor(board, "Later").querySelector(".kanban-view__swimlane-title")!;
+		expect(title.lastElementChild?.classList.contains("kanban-view__swimlane-count")).toBe(true);
+	});
+
 	it("updates the bracketed count when tasks move between lanes", async () => {
 		const { view, board } = await swimlaneBoard();
 		(view as any).sortScopeTaskPaths.set("Later::open", ["a.md", "b.md"]);
 		(view as any).updateSwimLaneCountDisplay("Later");
 		expect(labelFor(board, "Later").querySelector(".kanban-view__swimlane-count")?.textContent).toBe("(2)");
+	});
+
+	it("lays the chevron and title out on one row when the lane is expanded", () => {
+		const block = cssBlock(readCss("bases-views.css"), ".kanban-view__swimlane-label");
+		expect(block).toContain("flex-direction: row;");
+		expect(block).toContain("align-items: flex-start;");
 	});
 });
