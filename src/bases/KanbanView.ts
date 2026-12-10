@@ -12,6 +12,7 @@ import {
 	normalizeSwimlaneLabelWidth,
 	SWIMLANE_LABEL_DEFAULT_WIDTH,
 	SWIMLANE_LABEL_MIN_WIDTH,
+	SWIMLANE_LABEL_RESIZING_BODY_CLASS,
 } from "./kanbanSwimlaneLabelWidth";
 import { displayError } from "../i18n/runtime";
 import { configLabel } from "../i18n/configLabels";
@@ -5236,7 +5237,11 @@ export class KanbanView extends BasesViewBase {
 	onunload(): void {
 		this.pendingRender = false;
 		this.structureDragActive = false;
-		this.containerEl.ownerDocument.body.classList.remove("tn-drag-active", "tn-drag-invalid");
+		this.containerEl.ownerDocument.body.classList.remove(
+			"tn-drag-active",
+			"tn-drag-invalid",
+			SWIMLANE_LABEL_RESIZING_BODY_CLASS
+		);
 		this.clearTouchDragState();
 		if (this.postDropTimer) {
 			window.clearTimeout(this.postDropTimer);

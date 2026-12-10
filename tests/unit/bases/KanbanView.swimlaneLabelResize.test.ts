@@ -167,6 +167,13 @@ describe("Kanban swimlane label column width", () => {
 		expect(document.body.classList.contains("tn-swimlane-label-resizing")).toBe(false);
 	});
 
+	it("restores tooltips if the view closes in the middle of a drag", async () => {
+		const { view, board } = await swimlaneBoard();
+		pointer(grip(board), "pointerdown", 100);
+		view.onunload();
+		expect(document.body.classList.contains("tn-swimlane-label-resizing")).toBe(false);
+	});
+
 	it("does not start a row drag or column drag from the grip", async () => {
 		const { board } = await swimlaneBoard();
 		const corner = grip(board).parentElement!;
