@@ -167,6 +167,25 @@ describe("Kanban swimlane label column width", () => {
 		pointer(grip(board), "pointerup", 100);
 	});
 
+	it("does not save when a press on the grip leaves the width unchanged", async () => {
+		const { view, board } = await swimlaneBoard();
+		pointer(grip(board), "pointerdown", 100);
+		pointer(grip(board), "pointerup", 100);
+		grip(board).dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+		expect((view as any).config.set).not.toHaveBeenCalled();
+	});
+
+	it("restores the starting width without saving when the drag is cancelled", async () => {
+		const { view, board } = await swimlaneBoard({ swimlaneLabelWidth: 120 });
+		pointer(grip(board), "pointerdown", 100);
+		pointer(grip(board), "pointermove", 300);
+		expect(labelWidth(board)).toBe("320px");
+		pointer(grip(board), "pointercancel", 300);
+		expect(labelWidth(board)).toBe("120px");
+		expect(grip(board).getAttribute("aria-valuenow")).toBe("120");
+		expect((view as any).config.set).not.toHaveBeenCalled();
+	});
+
 	it("resizes with the arrow keys", async () => {
 		const { board, store } = await swimlaneBoard();
 		grip(board).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
@@ -174,6 +193,12 @@ describe("Kanban swimlane label column width", () => {
 		expect(store.swimlaneLabelWidth).toBe(104);
 		grip(board).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
 		expect(store.swimlaneLabelWidth).toBe(96);
+	});
+
+	it("does not save an arrow key press at the edge of the range", async () => {
+		const { view, board } = await swimlaneBoard({ swimlaneLabelWidth: 480 });
+		grip(board).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+		expect((view as any).config.set).not.toHaveBeenCalled();
 	});
 
 	it("fits the column to the widest row label on double-click, up to the maximum", async () => {

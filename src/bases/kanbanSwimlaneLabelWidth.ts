@@ -20,10 +20,13 @@ export interface SwimlaneLabelResizeOptions {
 	getWidth: () => number;
 	/** Applies a width while the person is still adjusting it. */
 	preview: (width: number) => void;
-	/** Applies and saves the final width. */
+	/** Applies and saves the final width. Only called when the width changed. */
 	commit: (width: number) => void;
 	/** Measures the width the widest row label needs without wrapping. */
 	measureContent: () => number;
+	onDragStart?: () => void;
+	/** Called when a pointer resize ends, whether or not it saved a width. */
+	onDragEnd?: () => void;
 }
 
 /** Adds a drag grip on the right edge of the swimlane header corner cell. */
@@ -44,10 +47,14 @@ export function createSwimlaneLabelResizeGrip(
 	});
 	const showWidth = (width: number) => grip.setAttribute("aria-valuenow", String(width));
 	showWidth(options.getWidth());
+	const commitIfChanged = (width: number) => {
+		showWidth(width);
+		if (width !== options.getWidth()) options.commit(width);
+	};
 
 	let drag: { pointerId: number; startX: number; startWidth: number; width: number } | null = null;
-	const widthAt = (clientX: number) =>
-		drag ? clampSwimlaneLabelWidth(drag.startWidth + clientX - drag.startX) : options.getWidth();
+	const widthAt = (clientX: number, start: { startX: number; startWidth: number }) =>
+		clampSwimlaneLabelWidth(start.startWidth + clientX - start.startX);
 
 	grip.addEventListener("pointerdown", (event: PointerEvent) => {
 		event.preventDefault();
@@ -56,39 +63,47 @@ export function createSwimlaneLabelResizeGrip(
 		drag = { pointerId: event.pointerId, startX: event.clientX, startWidth, width: startWidth };
 		grip.setPointerCapture?.(event.pointerId);
 		grip.classList.add("is-resizing");
+		options.onDragStart?.();
 	});
 	grip.addEventListener("pointermove", (event: PointerEvent) => {
 		if (!drag) return;
-		drag.width = widthAt(event.clientX);
-		options.preview(drag.width);
-		showWidth(drag.width);
+		const width = widthAt(event.clientX, drag);
+		if (width === drag.width) return;
+		drag.width = width;
+		options.preview(width);
+		showWidth(width);
 	});
 	const finish = (event: PointerEvent) => {
 		if (!drag) return;
-		const width = event.type === "pointercancel" ? drag.startWidth : widthAt(event.clientX);
-		grip.releasePointerCapture?.(drag.pointerId);
-		grip.classList.remove("is-resizing");
+		const start = drag;
 		drag = null;
-		showWidth(width);
-		options.commit(width);
+		grip.releasePointerCapture?.(start.pointerId);
+		grip.classList.remove("is-resizing");
+		// Restore the starting width first, so a cancelled or no-op gesture leaves nothing behind.
+		options.preview(start.startWidth);
+		if (event.type === "pointerup") {
+			commitIfChanged(widthAt(event.clientX, start));
+		} else {
+			showWidth(start.startWidth);
+		}
+		options.onDragEnd?.();
 	};
 	grip.addEventListener("pointerup", finish);
 	grip.addEventListener("pointercancel", finish);
+	grip.addEventListener("lostpointercapture", finish);
 	grip.addEventListener("dblclick", (event: MouseEvent) => {
 		event.preventDefault();
 		event.stopPropagation();
-		const width = clampSwimlaneLabelWidth(options.measureContent());
-		showWidth(width);
-		options.commit(width);
+		commitIfChanged(clampSwimlaneLabelWidth(options.measureContent()));
 	});
 	grip.addEventListener("keydown", (event: KeyboardEvent) => {
 		const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
 		if (!direction) return;
 		event.preventDefault();
 		event.stopPropagation();
-		const width = clampSwimlaneLabelWidth(options.getWidth() + direction * SWIMLANE_LABEL_KEYBOARD_STEP);
-		showWidth(width);
-		options.commit(width);
+		commitIfChanged(
+			clampSwimlaneLabelWidth(options.getWidth() + direction * SWIMLANE_LABEL_KEYBOARD_STEP)
+		);
 	});
 	return grip;
 }
