@@ -1658,7 +1658,7 @@ export class KanbanView extends BasesViewBase {
 		// Set CSS variable for column width (allows responsive override)
 		this.boardEl.style.setProperty(
 			"--kanban-column-width",
-			`${this.getEffectiveColumnWidth(this.boardEl, false)}px`
+			`${this.getEffectiveColumnWidth(this.boardEl)}px`
 		);
 
 		// Render columns without swimlanes
@@ -1808,7 +1808,7 @@ export class KanbanView extends BasesViewBase {
 		// Set CSS variables for column width and swimlane max height
 		this.boardEl.style.setProperty(
 			"--kanban-column-width",
-			`${this.getEffectiveColumnWidth(this.boardEl, true)}px`
+			`${this.getEffectiveColumnWidth(this.boardEl)}px`
 		);
 		this.boardEl.style.setProperty(
 			"--kanban-swimlane-max-height",
@@ -1819,9 +1819,6 @@ export class KanbanView extends BasesViewBase {
 		const headerRow = this.boardEl.createDiv({
 			cls: "kanban-view__swimlane-row kanban-view__swimlane-row--header",
 		});
-
-		// Empty corner cell for swimlane label column
-		headerRow.createDiv({ cls: "kanban-view__swimlane-label" });
 
 		// Column headers
 		const columnTaskCounts = getKanbanColumnTaskCounts(swimLanes, columnKeys);
@@ -1994,7 +1991,7 @@ export class KanbanView extends BasesViewBase {
 		const doc = this.containerEl.ownerDocument;
 		const column = createElementInDocument(doc, "div");
 		column.className = "kanban-view__column";
-		column.style.width = this.getRenderedColumnWidth(false);
+		column.style.width = this.getRenderedColumnWidth();
 		column.setAttribute("data-group", groupKey);
 		column.dataset.empty = String(tasks.length === 0);
 		this.applyStatusColor(
@@ -2206,26 +2203,15 @@ export class KanbanView extends BasesViewBase {
 		setIcon(button, collapsed ? "chevron-right" : "chevron-left");
 	}
 
-	private getSwimlaneLabelWidth(board: HTMLElement | null, swimlanes: boolean): number {
-		if (!swimlanes) return 0;
-		return board && board.clientWidth > 0 && board.clientWidth < 480 ? 72 : 96;
-	}
-
-	private getEffectiveColumnWidth(
-		board: HTMLElement | null = this.boardEl,
-		swimlanes?: boolean
-	): number {
-		const isSwimlanes =
-			swimlanes ?? board?.classList.contains("kanban-view__board--swimlanes") ?? false;
+	private getEffectiveColumnWidth(board: HTMLElement | null = this.boardEl): number {
 		if (board && board.clientWidth > 0 && board.clientWidth < 480) {
-			const labelWidth = this.getSwimlaneLabelWidth(board, isSwimlanes);
-			return Math.max(0, Math.min(this.columnWidth, board.clientWidth - labelWidth - 16));
+			return Math.max(0, Math.min(this.columnWidth, board.clientWidth - 16));
 		}
 		return this.columnWidth;
 	}
 
-	private getRenderedColumnWidth(swimlanes?: boolean): string {
-		return `var(--kanban-column-width, ${this.getEffectiveColumnWidth(this.boardEl, swimlanes)}px)`;
+	private getRenderedColumnWidth(): string {
+		return `var(--kanban-column-width, ${this.getEffectiveColumnWidth(this.boardEl)}px)`;
 	}
 
 	private updateBoardLayout(): void {
@@ -2235,8 +2221,7 @@ export class KanbanView extends BasesViewBase {
 		const columns = Array.from(board.querySelectorAll<HTMLElement>(
 			swimlanes ? ".kanban-view__column-header-cell" : ".kanban-view__column"
 		));
-		const labelWidth = this.getSwimlaneLabelWidth(board, swimlanes);
-		const width = this.getEffectiveColumnWidth(board, swimlanes);
+		const width = this.getEffectiveColumnWidth(board);
 		const openTrack = `var(--kanban-column-width, ${width}px)`;
 		const tracks = columns.map(column => {
 			const collapsed = column.classList.contains("kanban-view__column--collapsed");
@@ -2244,11 +2229,10 @@ export class KanbanView extends BasesViewBase {
 			column.style.width = track;
 			return track;
 		});
-		board.style.setProperty("--kanban-swimlane-label-width", `${labelWidth}px`);
 		board.style.setProperty("--kanban-column-width", `${width}px`);
 		if (swimlanes) {
 			for (const row of Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row"))) {
-				row.style.gridTemplateColumns = `var(--kanban-swimlane-label-width, ${labelWidth}px) ${tracks.join(" ")}`;
+				row.style.gridTemplateColumns = tracks.join(" ");
 				Array.from(row.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column")).forEach((cell, index) => {
 					cell.classList.toggle("kanban-view__column--collapsed", columns[index]?.classList.contains("kanban-view__column--collapsed") ?? false);
 				});
