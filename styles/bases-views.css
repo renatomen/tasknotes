@@ -449,25 +449,29 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
 /* Swimlane name bar, on its own line above the lane's cells */
 .kanban-view__swimlane-label {
     grid-column: 1 / -1;
-    justify-self: start;
-    box-sizing: border-box;
-    width: var(--kanban-swimlane-bar-width, 100%);
     background: var(--background-secondary);
     color: var(--text-normal);
-    padding: var(--tn-space-2);
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: var(--tn-space-half);
-    align-items: center;
-    justify-content: flex-start;
+    --kanban-swimlane-bar-padding: var(--tn-space-2);
+    padding: var(--kanban-swimlane-bar-padding);
     border-right: none;
     position: sticky;
-    left: 0;
     top: calc(var(--kanban-swimlane-header-height, 0px) - var(--kanban-board-padding, 0px));
     z-index: 5;
     min-height: var(--tn-row-height);
-    overflow: hidden;
+    display: flex;
+    align-items: center;
+}
+
+/* The bar spans the swimlane's columns; only its content stays in view sideways */
+.kanban-view__swimlane-label-content {
+    position: sticky;
+    left: var(--kanban-swimlane-bar-padding);
+    width: max-content;
+    max-width: calc(var(--kanban-swimlane-bar-width, 100%) - 2 * var(--kanban-swimlane-bar-padding));
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tn-space-half);
+    align-items: center;
 }
 
 /* Swimlane title */
@@ -618,7 +622,7 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
 /* Responsive adjustments for swimlanes */
 @media (max-width: 1200px) {
     .kanban-view__swimlane-label {
-        padding: var(--tn-space-1);
+        --kanban-swimlane-bar-padding: var(--tn-space-1);
     }
 }
 

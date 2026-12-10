@@ -1880,7 +1880,8 @@ export class KanbanView extends BasesViewBase {
 				cls: "kanban-view__swimlane-label",
 				attr: { draggable: "true", "data-swimlane-key": swimLaneKey },
 			});
-			const labelDragHandle = labelCell.createSpan({
+			const labelContent = labelCell.createDiv({ cls: "kanban-view__swimlane-label-content" });
+			const labelDragHandle = labelContent.createSpan({
 				cls: "kanban-view__drag-handle kanban-view__swimlane-drag-handle",
 			});
 			labelDragHandle.setAttribute("aria-hidden", "true");
@@ -1892,13 +1893,13 @@ export class KanbanView extends BasesViewBase {
 				(sum, tasks) => sum + tasks.length,
 				0
 			);
-			this.renderSwimLaneToggle(row, labelCell, swimLaneKey, totalTasks);
+			this.renderSwimLaneToggle(row, labelContent, swimLaneKey, totalTasks);
 
 			// Add swimlane title and count
-			const titleEl = labelCell.createDiv({ cls: "kanban-view__swimlane-title" });
+			const titleEl = labelContent.createDiv({ cls: "kanban-view__swimlane-title" });
 			this.renderGroupTitleWrapper(titleEl, swimLaneKey, true);
 			row.classList.toggle("kanban-view__swimlane-row--empty", totalTasks === 0);
-			labelCell.createDiv({
+			labelContent.createDiv({
 				cls: "kanban-view__swimlane-count",
 				text: `(${totalTasks})`,
 			});

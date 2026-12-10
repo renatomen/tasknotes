@@ -77,7 +77,7 @@ test('the lane cells are not cut off below the name bar', async () => {
 
 test('the name stays at the left while the board scrolls sideways', async () => {
   const board = instance.page.locator(activeBoard);
-  const left = async () => (await instance.page.locator(bar('Busy')).boundingBox())!.x;
+  const left = async () => (await instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-label-content`).boundingBox())!.x;
   const before = await left();
   await board.evaluate(el => { el.scrollLeft = 500; });
   await expect.poll(() => board.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
@@ -98,6 +98,30 @@ test('the name stays below the column headers while its lane scrolls up', async 
   await board.evaluate(el => { el.scrollTop = 0; });
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
 });
+
+for (const width of [1100, 600]) {
+  test(`the name bar lines up with the swimlane's columns at rest and scrolled sideways (${width}px wide)`, async () => {
+    await setObsidianViewport(instance.page, { width, height: 700 });
+    const board = instance.page.locator(activeBoard);
+    const edges = () => board.evaluate(el => {
+      const row = el.querySelector<HTMLElement>('.kanban-view__swimlane-label[data-swimlane-key="Busy"]')!.parentElement!;
+      const visible = (box: DOMRect) => {
+        const view = el.getBoundingClientRect();
+        return [Math.round(Math.max(box.left, view.left)), Math.round(Math.min(box.right, view.right))];
+      };
+      const cells = Array.from(row.querySelectorAll(':scope > .kanban-view__swimlane-column')).map(cell => cell.getBoundingClientRect());
+      const columns = new DOMRect(cells[0].left, 0, cells[cells.length - 1].right - cells[0].left, 1);
+      return { bar: visible(row.querySelector('.kanban-view__swimlane-label')!.getBoundingClientRect()), columns: visible(columns) };
+    });
+    for (const scrollLeft of [0, 200, 100000]) {
+      await board.evaluate((el, left) => { el.scrollLeft = left; }, scrollLeft);
+      const { bar, columns } = await edges();
+      expect(bar).toEqual(columns);
+    }
+    await board.evaluate(el => { el.scrollLeft = 0; });
+    await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  });
+}
 
 test.describe('with a column collapsed', () => {
   const toggleCollapsed = async (column: string) => {
@@ -121,7 +145,7 @@ test.describe('with a column collapsed', () => {
 
   test('the name still stays at the left while the board scrolls sideways', async () => {
     const board = instance.page.locator(activeBoard);
-    const left = async () => (await instance.page.locator(bar('Busy')).boundingBox())!.x;
+    const left = async () => (await instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-label-content`).boundingBox())!.x;
     const before = await left();
     await board.evaluate(el => { el.scrollLeft = 400; });
     await expect.poll(() => board.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
