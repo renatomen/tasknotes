@@ -467,7 +467,7 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     position: sticky;
     inset-inline-start: var(--kanban-swimlane-bar-padding);
     width: max-content;
-    max-width: calc(var(--kanban-swimlane-bar-width, 100%) - 2 * var(--kanban-swimlane-bar-padding));
+    max-width: calc(var(--kanban-swimlane-board-width, 100%) - 2 * (var(--kanban-board-padding, 0px) + var(--kanban-swimlane-bar-padding)));
     display: flex;
     flex-wrap: wrap;
     gap: var(--tn-space-half);
