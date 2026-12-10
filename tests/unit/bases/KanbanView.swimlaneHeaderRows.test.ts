@@ -181,7 +181,7 @@ describe("Kanban swimlane bar column counts", () => {
 		const { bar } = await openBoard();
 
 		const tracks = Array.from(bar("Later").querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")).map(
-			count => count.style.gridColumn
+			count => count.parentElement!.style.gridColumn
 		);
 		expect(tracks).toEqual(["1", "2"]);
 	});
@@ -190,7 +190,7 @@ describe("Kanban swimlane bar column counts", () => {
 		const { board, bar } = await openBoard();
 		const collapsedCounts = () =>
 			Array.from(bar("Later").querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")).map(count =>
-				count.classList.contains("kanban-view__swimlane-column-count--collapsed")
+				count.parentElement!.classList.contains("kanban-view__swimlane-label-slot--collapsed")
 			);
 		const toggle = board.querySelector<HTMLButtonElement>(".kanban-view__column-collapse-button")!;
 
