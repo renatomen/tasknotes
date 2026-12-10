@@ -137,6 +137,14 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 		expect(bar("Later").querySelector(".kanban-view__swimlane-count")?.textContent).toBe("(1)");
 	});
 
+	it("lets a touch drag drop on a column of a lane's bar", async () => {
+		const { bar, internals } = await openBoard();
+		const doneSlot = bar("Later").querySelectorAll<HTMLElement>(".kanban-view__swimlane-label-slot")[1];
+		document.elementFromPoint = () => doneSlot;
+
+		expect(internals.findDropTargetAt(0, 0)).toMatchObject({ groupKey: "done", swimLaneKey: "Later" });
+	});
+
 	it("gives narrow boards the whole width for a task column", async () => {
 		const { board } = await openBoard({ boardWidth: 360, columnWidth: 400 });
 

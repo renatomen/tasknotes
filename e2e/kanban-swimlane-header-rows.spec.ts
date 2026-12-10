@@ -234,6 +234,11 @@ test.describe('with a swimlane collapsed', () => {
     await expect(instance.page.locator(quietRow)).toHaveClass(/is-collapsed/);
   });
 
+  test.afterAll(async () => {
+    await instance.page.locator(`${bar('Quiet')} .kanban-view__swimlane-toggle`).click();
+    await expect(instance.page.locator(quietRow)).not.toHaveClass(/is-collapsed/);
+  });
+
   test('the collapsed swimlane is only its name bar', async () => {
     const row = (await instance.page.locator(quietRow).boundingBox())!;
     const laneBar = (await instance.page.locator(bar('Quiet')).boundingBox())!;
@@ -255,9 +260,10 @@ test.describe('with a swimlane collapsed', () => {
         bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, dataTransfer: new DataTransfer(),
       }));
       fire(source, 'dragstart');
-      fire(target, 'dragover');
-      fire(target, 'drop');
+      const accepted = !fire(target, 'dragover');
+      if (accepted) fire(target, 'drop');
       fire(source, 'dragend');
+      if (!accepted) throw new Error(`the bar refused the drag over ${target.className}`);
     }, { point, sourcePath: `${folder}/Long one.md` });
     await expect.poll(() => page.evaluate(path => {
       const app = (window as any).app;
