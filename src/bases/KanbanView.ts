@@ -1396,7 +1396,7 @@ export class KanbanView extends BasesViewBase {
 			.forEach((columnCount) => {
 				const columnKey = columnCount.dataset.countColumn ?? "";
 				const paths = this.getVisibleSortScopePaths(columnKey, swimLaneKey);
-				columnCount.textContent = `(${paths?.length ?? 0})`;
+				columnCount.textContent = `(${uiNumber(paths?.length ?? 0)})`;
 			});
 	}
 
@@ -1915,7 +1915,7 @@ export class KanbanView extends BasesViewBase {
 			columnKeys.forEach((columnKey, index) => {
 				const columnCount = labelCell.createSpan({
 					cls: "kanban-view__swimlane-column-count",
-					text: `(${columns.get(columnKey)?.length ?? 0})`,
+					text: `(${uiNumber(columns.get(columnKey)?.length ?? 0)})`,
 					attr: { "data-count-column": columnKey },
 				});
 				columnCount.style.gridColumn = String(index + 1);
