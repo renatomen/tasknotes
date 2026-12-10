@@ -338,6 +338,8 @@ export class KanbanView extends BasesViewBase {
 	private swimLanePropertyId: string | null = null;
 	private columnWidth = 280;
 	private swimlaneLabelWidth = SWIMLANE_LABEL_DEFAULT_WIDTH;
+	/** The label width the board layout last used, so skipped renders re-layout only on change. */
+	private laidOutSwimlaneLabelWidth = SWIMLANE_LABEL_DEFAULT_WIDTH;
 	private maxSwimlaneHeight = 600;
 	private hideEmptyColumns = false;
 	private explodeListColumns = true; // Show items with list properties in multiple columns
@@ -689,8 +691,8 @@ export class KanbanView extends BasesViewBase {
 
 			const renderSignature = this.buildRenderSignature(dataItems, taskNotes, renderTasks);
 			if (renderSignature !== null && renderSignature === this.lastRenderSignature) {
-				// Layout-only options such as the swimlane label width apply without a rebuild.
-				this.updateBoardLayout();
+				// The swimlane label width is layout-only: apply a saved change without a rebuild.
+				if (this.laidOutSwimlaneLabelWidth !== this.swimlaneLabelWidth) this.updateBoardLayout();
 				return;
 			}
 			// Only remember successful renders, so an interrupted/error render can retry.
@@ -2307,6 +2309,7 @@ export class KanbanView extends BasesViewBase {
 		board.style.setProperty("--kanban-swimlane-label-width", `${labelWidth}px`);
 		board.style.setProperty("--kanban-column-width", `${width}px`);
 		board.classList.toggle("kanban-view__board--narrow", this.isNarrowBoard(board));
+		this.laidOutSwimlaneLabelWidth = this.swimlaneLabelWidth;
 		if (swimlanes) {
 			for (const row of Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row"))) {
 				row.style.gridTemplateColumns = `var(--kanban-swimlane-label-width, ${labelWidth}px) ${tracks.join(" ")}`;
