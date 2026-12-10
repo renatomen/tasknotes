@@ -500,6 +500,11 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     outline: none;
 }
 
+/* The grip's hover tooltip would cover the first lane while dragging */
+body.tn-swimlane-label-resizing .tooltip {
+    display: none;
+}
+
 /* Phones and narrow boards use a fixed compact label column */
 body.is-phone .kanban-view__swimlane-label-resize,
 .kanban-view__board--narrow .kanban-view__swimlane-label-resize {

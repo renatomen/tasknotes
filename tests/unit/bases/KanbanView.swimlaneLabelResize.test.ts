@@ -159,6 +159,14 @@ describe("Kanban swimlane label column width", () => {
 		expect(labelWidth(board)).toBe("196px");
 	});
 
+	it("hides hover tooltips only while dragging", async () => {
+		const { board } = await swimlaneBoard();
+		pointer(grip(board), "pointerdown", 100);
+		expect(document.body.classList.contains("tn-swimlane-label-resizing")).toBe(true);
+		pointer(grip(board), "pointerup", 140);
+		expect(document.body.classList.contains("tn-swimlane-label-resizing")).toBe(false);
+	});
+
 	it("does not start a row drag or column drag from the grip", async () => {
 		const { board } = await swimlaneBoard();
 		const corner = grip(board).parentElement!;

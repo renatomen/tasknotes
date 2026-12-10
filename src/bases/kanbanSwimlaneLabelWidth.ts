@@ -2,6 +2,8 @@ export const SWIMLANE_LABEL_DEFAULT_WIDTH = 96;
 export const SWIMLANE_LABEL_MIN_WIDTH = 72;
 export const SWIMLANE_LABEL_MAX_WIDTH = 480;
 const SWIMLANE_LABEL_KEYBOARD_STEP = 8;
+/** Set on the body during a drag so the grip's hover tooltip doesn't cover the board. */
+const RESIZING_BODY_CLASS = "tn-swimlane-label-resizing";
 
 export function clampSwimlaneLabelWidth(width: number): number {
 	return Math.round(Math.min(SWIMLANE_LABEL_MAX_WIDTH, Math.max(SWIMLANE_LABEL_MIN_WIDTH, width)));
@@ -62,6 +64,7 @@ export function createSwimlaneLabelResizeGrip(
 		drag = { pointerId: event.pointerId, startX: event.clientX, startWidth: options.getWidth() };
 		grip.setPointerCapture?.(event.pointerId);
 		grip.classList.add("is-resizing");
+		grip.ownerDocument.body.classList.add(RESIZING_BODY_CLASS);
 		options.onDragStart?.();
 	});
 	grip.addEventListener("pointermove", (event: PointerEvent) => {
@@ -76,6 +79,7 @@ export function createSwimlaneLabelResizeGrip(
 		drag = null;
 		grip.releasePointerCapture?.(start.pointerId);
 		grip.classList.remove("is-resizing");
+		grip.ownerDocument.body.classList.remove(RESIZING_BODY_CLASS);
 		// Restore the starting width first, so a cancelled or no-op gesture leaves nothing behind.
 		options.preview(start.startWidth);
 		if (event.type === "pointerup") {
