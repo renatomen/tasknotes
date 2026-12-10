@@ -1905,7 +1905,10 @@ export class KanbanView extends BasesViewBase {
 				text: `(${uiNumber(totalTasks)})`,
 			});
 			columnKeys.forEach((columnKey, index) => {
-				const slot = labelCell.createDiv({ cls: "kanban-view__swimlane-label-slot" });
+				const slot = labelCell.createDiv({
+					cls: "kanban-view__swimlane-label-slot",
+					attr: { "data-bar-column": columnKey },
+				});
 				slot.style.gridColumn = String(index + 1);
 				this.setupSwimLaneCellDragDrop(slot, columnKey, swimLaneKey);
 			});
@@ -3100,6 +3103,16 @@ export class KanbanView extends BasesViewBase {
 				taskPath,
 				above: y < rect.top + rect.height / 2,
 				cardsContainer: card.parentElement,
+			};
+		}
+
+		const barSlot = el.closest<HTMLElement>(".kanban-view__swimlane-label-slot");
+		if (barSlot) {
+			return {
+				type: "swimlane",
+				groupKey: barSlot.dataset.barColumn ?? null,
+				swimLaneKey: barSlot.closest<HTMLElement>("[data-swimlane-key]")?.dataset.swimlaneKey ?? null,
+				element: barSlot,
 			};
 		}
 
@@ -4945,7 +4958,7 @@ export class KanbanView extends BasesViewBase {
 				if (!this.draggedTaskPath || this.touchDragActive) return;
 				const restriction = this.getDropRestriction();
 				const target = (event.target as HTMLElement | null)?.closest<HTMLElement>(
-					".kanban-view__column, .kanban-view__swimlane-column"
+					".kanban-view__column, .kanban-view__swimlane-column, .kanban-view__swimlane-label-slot"
 				) ?? null;
 				if (event.dataTransfer) event.dataTransfer.dropEffect = target && !restriction ? "move" : "none";
 				if (target || restriction) event.preventDefault();
