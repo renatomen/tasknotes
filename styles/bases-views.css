@@ -517,13 +517,16 @@ body.is-phone .kanban-view__swimlane-label-resize,
     font-weight: var(--tn-font-weight-medium);
     color: var(--tn-text-normal);
     font-size: var(--tn-type-xs);
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    /* Inline flow, so the count follows the last line of a wrapped title */
+    display: block;
     min-width: 0;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.kanban-view__swimlane-title .kanban-view__column-icon {
+    margin-inline-end: 4px;
 }
 
 .kanban-view__swimlane-toggle {
@@ -543,7 +546,6 @@ body.is-phone .kanban-view__swimlane-label-resize,
 /* Collapsed swimlanes keep their cells as drop targets but hide the cards. */
 .kanban-view__swimlane-row.is-collapsed .kanban-view__swimlane-label {
     min-height: 0;
-    align-items: center;
 }
 
 .kanban-view__swimlane-row.is-collapsed .kanban-view__swimlane-column {
@@ -556,7 +558,8 @@ body.is-phone .kanban-view__swimlane-label-resize,
 
 /* Swimlane task count */
 .kanban-view__swimlane-count {
-    flex: none;
+    margin-inline-start: 4px;
+    white-space: nowrap;
     font-weight: var(--tn-font-weight-normal);
     font-size: var(--tn-ui-type-xs);
     color: var(--tn-text-muted);
