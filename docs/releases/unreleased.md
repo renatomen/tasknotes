@@ -31,3 +31,4 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 ```
 
 -->
+- Fixed Kanban swimlanes showing through a thin strip above the pinned column headers while scrolling.
