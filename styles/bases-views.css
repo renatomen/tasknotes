@@ -532,7 +532,6 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
 }
 
 /* Swimlane task count */
-.kanban-view__swimlane-count,
 .kanban-view__swimlane-column-count {
     font-size: var(--tn-ui-type-xs);
     color: var(--tn-text-muted);

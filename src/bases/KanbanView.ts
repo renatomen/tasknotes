@@ -1388,7 +1388,7 @@ export class KanbanView extends BasesViewBase {
 				count += paths.length;
 			}
 		}
-		countEl.textContent = `(${uiNumber(count)})`;
+		countEl.textContent = uiNumber(count);
 		row?.classList.toggle("kanban-view__swimlane-row--empty", count === 0);
 		row
 			?.querySelector(":scope > .kanban-view__swimlane-label")
@@ -1909,8 +1909,8 @@ export class KanbanView extends BasesViewBase {
 			this.renderGroupTitleWrapper(titleEl, swimLaneKey, true);
 			row.classList.toggle("kanban-view__swimlane-row--empty", totalTasks === 0);
 			labelContent.createDiv({
-				cls: "kanban-view__swimlane-count",
-				text: `(${uiNumber(totalTasks)})`,
+				cls: "kanban-view__count kanban-view__swimlane-count",
+				text: uiNumber(totalTasks),
 			});
 			columnKeys.forEach((columnKey, index) => {
 				const slot = labelCell.createDiv({
@@ -2277,7 +2277,7 @@ export class KanbanView extends BasesViewBase {
 	private renderColumnCount(container: HTMLElement, groupKey: string, taskCount: number): void {
 		const count = formatKanbanColumnCount(taskCount, this.wipLimits[groupKey]);
 		const countEl = container.createSpan({
-			cls: "kanban-view__column-count",
+			cls: "kanban-view__count kanban-view__column-count",
 			text: count.text,
 		});
 
