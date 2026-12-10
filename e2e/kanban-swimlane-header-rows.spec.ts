@@ -233,25 +233,29 @@ test('each column card count in the name bar sits above its column', async () =>
   expect(counts.filter(count => !count.inside)).toEqual([]);
 });
 
-test('each column card count in the name bar sits on the name\'s line, right under the column header\'s count', async () => {
-  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
-  const offsets = await instance.page.locator(bar('Busy')).evaluate(label => {
+const countsOffTheirHeaderCounts = async (lane: string) => {
+  const offsets = await instance.page.locator(bar(lane)).evaluate(label => {
     const board = label.closest<HTMLElement>('.kanban-view__board')!;
-    const centre = (el: Element) => {
-      const box = el.getBoundingClientRect();
-      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    const box = (el: Element) => {
+      const { right, top, height } = el.getBoundingClientRect();
+      return { right, y: top + height / 2 };
     };
-    const title = centre(label.querySelector('.kanban-view__swimlane-title')!);
+    const title = box(label.querySelector('.kanban-view__swimlane-title')!);
     const expandedHeaderCounts = board.querySelectorAll<HTMLElement>('.kanban-view__column-header-cell:not(.kanban-view__column--collapsed) .kanban-view__column-count');
     return Array.from(expandedHeaderCounts).map(headerCount => {
       const column = headerCount.closest<HTMLElement>('[data-column-key]')!.dataset.columnKey;
-      const own = centre(label.querySelector(`.kanban-view__swimlane-column-count[data-count-column="${column}"]`)!);
-      const header = centre(headerCount);
-      return { column, fromHeaderCount: Math.round(own.x - header.x), fromTitleLine: Math.round(own.y - title.y) };
+      const own = box(label.querySelector(`.kanban-view__swimlane-column-count[data-count-column="${column}"]`)!);
+      const header = box(headerCount);
+      return { column, fromHeaderCount: Math.round(own.right - header.right), fromTitleLine: Math.round(own.y - title.y) };
     });
   });
   expect(offsets.length).toBeGreaterThan(1);
-  expect(offsets.filter(count => Math.abs(count.fromHeaderCount) > 1 || Math.abs(count.fromTitleLine) > 1)).toEqual([]);
+  return offsets.filter(count => Math.abs(count.fromHeaderCount) > 1 || Math.abs(count.fromTitleLine) > 1);
+};
+
+test('each column card count in the name bar sits on the name\'s line, right under the column header\'s count', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  expect(await countsOffTheirHeaderCounts('Busy')).toEqual([]);
 });
 
 test('hovering a column of the name bar shows that column\'s add button next to its count', async () => {
@@ -347,6 +351,11 @@ test.describe('on phones', () => {
     const { spareBar } = await longNameLayout();
     expect(spareBar, 'px of the bar left unused beside the name').toBeLessThanOrEqual(24);
     expect(spareBar, 'px the name runs past the bar').toBeGreaterThanOrEqual(-1);
+  });
+
+  test('each column card count still sits right under the column header\'s count', async () => {
+    await setObsidianViewport(instance.page, { width: 400, height: 800 });
+    expect(await countsOffTheirHeaderCounts('Busy')).toEqual([]);
   });
 
   test('the name stays in view and below the column headers while the board scrolls both ways', async () => {
