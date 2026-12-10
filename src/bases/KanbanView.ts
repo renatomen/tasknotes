@@ -1390,10 +1390,14 @@ export class KanbanView extends BasesViewBase {
 		}
 		countEl.textContent = `(${uiNumber(count)})`;
 		row?.classList.toggle("kanban-view__swimlane-row--empty", count === 0);
-		row?.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count").forEach((columnCount) => {
-			const paths = this.sortScopeTaskPaths.get(this.getSortScopeKey(columnCount.dataset.column ?? "", swimLaneKey));
-			columnCount.textContent = `(${paths?.length ?? 0})`;
-		});
+		row
+			?.querySelector(":scope > .kanban-view__swimlane-label")
+			?.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")
+			.forEach((columnCount) => {
+				const columnKey = columnCount.dataset.countColumn ?? "";
+				const paths = this.getVisibleSortScopePaths(columnKey, swimLaneKey);
+				columnCount.textContent = `(${paths?.length ?? 0})`;
+			});
 	}
 
 	private async confirmLargeReorder(
@@ -1918,7 +1922,7 @@ export class KanbanView extends BasesViewBase {
 				slot.createSpan({
 					cls: "kanban-view__swimlane-column-count",
 					text: `(${columns.get(columnKey)?.length ?? 0})`,
-					attr: { "data-column": columnKey },
+					attr: { "data-count-column": columnKey },
 				});
 			});
 
