@@ -166,4 +166,13 @@ describe("Kanban swimlane label column width", () => {
 		expect(bubbled).not.toHaveBeenCalled();
 		pointer(grip(board), "pointerup", 100);
 	});
+
+	it("resizes with the arrow keys", async () => {
+		const { board, store } = await swimlaneBoard();
+		grip(board).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+		expect(labelWidth(board)).toBe("104px");
+		expect(store.swimlaneLabelWidth).toBe(104);
+		grip(board).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+		expect(store.swimlaneLabelWidth).toBe(96);
+	});
 });
