@@ -476,13 +476,19 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     max-width: calc(var(--kanban-swimlane-board-width, 100%) - 2 * var(--kanban-board-padding, 0px));
     padding-inline: var(--kanban-swimlane-bar-padding);
     display: flex;
-    flex-wrap: wrap;
     gap: var(--tn-space-half);
     align-items: center;
 }
 
+/* Lets a dragged card reach the drop slots under the pinned name and count */
+.kanban-view__board--task-dragging .kanban-view__swimlane-label-content {
+    pointer-events: none;
+}
+
 /* Swimlane title */
 .kanban-view__swimlane-title {
+    flex: 1 1 auto;
+    min-width: 0;
     font-weight: var(--tn-font-weight-medium);
     color: var(--tn-text-normal);
     font-size: var(--tn-type-xs);

@@ -1904,8 +1904,8 @@ export class KanbanView extends BasesViewBase {
 			);
 			this.renderSwimLaneToggle(row, labelContent, swimLaneKey, totalTasks);
 
-			// Count ahead of the title, so every lane's count lines up whatever the name's length
 			row.classList.toggle("kanban-view__swimlane-row--empty", totalTasks === 0);
+			// Count ahead of the title, so every lane's count lines up whatever the name's length
 			labelContent.createDiv({
 				cls: "kanban-view__count kanban-view__swimlane-count",
 				text: uiNumber(totalTasks),
