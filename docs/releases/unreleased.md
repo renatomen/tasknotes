@@ -31,9 +31,18 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 ```
 
 -->
-- Fixed Kanban swimlanes showing through a thin strip above the pinned column headers while scrolling.
+
+## Added
+
 - Kanban swimlane bars now show each column's task count for that swimlane, above the column, including collapsed columns. See [Kanban View](https://tasknotes.dev/views/kanban-view/).
+
+## Changed
+
 - Kanban swimlane names now sit in a bar above each swimlane instead of in a column on the left, so long names show in full and the task columns get the whole board width. The bar stays in view while scrolling sideways, and below the column headers while the swimlane's cards are on screen, on desktop and phones alike. The swimlane's task count shows in brackets, like the column counts. See [Kanban View](https://tasknotes.dev/views/kanban-view/).
+
+## Fixed
+
+- Fixed Kanban swimlanes showing through a thin strip above the pinned column headers while scrolling.
 - Fixed long Kanban swimlanes on phones cutting off cards past the swimlane height limit.
 - Fixed Kanban swimlane cells on phones leaving blank patches below columns with fewer cards.
 - Fixed collapsed Kanban columns on phones cutting off the column's status icon.
