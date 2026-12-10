@@ -525,11 +525,12 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     margin-block: calc(-1 * var(--kanban-swimlane-bar-padding));
     /* Laid out like the header cell's end, so each count sits right under the header's count */
     --kanban-bar-control: var(--tn-control-sm);
+    --kanban-bar-header-inset: var(--tn-space-2);
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: var(--tn-space-half);
-    padding-inline-end: calc(var(--tn-space-2) + var(--kanban-bar-control) + var(--tn-space-half));
+    padding-inline-end: calc(var(--kanban-bar-header-inset) + var(--tn-control-sm) + var(--tn-space-half));
 }
 
 .kanban-view__swimlane-row.is-collapsed .kanban-view__swimlane-label {
@@ -550,6 +551,7 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
 
 body.is-mobile .kanban-view__swimlane-label-slot {
     --kanban-bar-control: var(--tn-touch-target);
+    --kanban-bar-header-inset: var(--tn-space-half);
 }
 
 .kanban-view__swimlane-label-slot--collapsed {
@@ -563,7 +565,7 @@ body.is-mobile .kanban-view__swimlane-label-slot {
 }
 
 .tasknotes-plugin .kanban-view__swimlane-label-slot .kanban-view__add-task-button {
-    min-height: var(--tn-control-sm);
+    min-height: var(--kanban-bar-control);
 }
 
 .tasknotes-plugin .kanban-view__swimlane-label-slot--collapsed > .kanban-view__add-task-footer {
