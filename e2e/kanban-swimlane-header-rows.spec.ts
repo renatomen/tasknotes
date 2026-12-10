@@ -98,3 +98,21 @@ test('the name stays below the column headers while its lane scrolls up', async 
   await board.evaluate(el => { el.scrollTop = 0; });
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
 });
+
+test.describe('on phones', () => {
+  test.beforeAll(async () => {
+    await setObsidianViewport(instance.page, { width: 700, height: 800 });
+    await instance.page.evaluate(() => document.body.classList.add('is-mobile'));
+  });
+
+  test.afterAll(async () => {
+    await instance.page.evaluate(() => document.body.classList.remove('is-mobile'));
+    await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  });
+
+  test('a long swimlane name wraps instead of being cut short', async () => {
+    const title = instance.page.locator(`${bar(longLane)} .kanban-view__swimlane-title`);
+    await expect.poll(() => title.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await title.evaluate(el => getComputedStyle(el).whiteSpace)).not.toBe('nowrap');
+  });
+});
