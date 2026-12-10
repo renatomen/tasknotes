@@ -647,9 +647,6 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
 }
 
 .kanban-view__swimlane-label .kanban-view__swimlane-drag-handle {
-    position: absolute;
-    top: var(--tn-space-half);
-    right: var(--tn-space-half);
     opacity: 0;
 }
 
