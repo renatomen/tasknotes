@@ -99,6 +99,48 @@ test('the name stays below the column headers while its lane scrolls up', async 
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
 });
 
+test.describe('with a column collapsed', () => {
+  const toggleCollapsed = async (column: string) => {
+    const headers = instance.page.locator(`${activeBoard} .kanban-view__swimlane-row--header`);
+    const before = await headers.elementHandle();
+    await headers.locator(`.kanban-view__column-header-cell[data-column-key="${column}"] .kanban-view__column-collapse-button`)
+      .evaluate(button => (button as HTMLElement).click());
+    await instance.page.waitForFunction(header => !header?.isConnected, before);
+  };
+
+  test.beforeAll(async () => {
+    await setObsidianViewport(instance.page, { width: 900, height: 520 });
+    await toggleCollapsed('done');
+    await expect(instance.page.locator(`${activeBoard} .kanban-view__column-header-cell[data-column-key="done"]`)).toHaveClass(/kanban-view__column--collapsed/);
+  });
+
+  test.afterAll(async () => {
+    await toggleCollapsed('done');
+    await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  });
+
+  test('the name still stays at the left while the board scrolls sideways', async () => {
+    const board = instance.page.locator(activeBoard);
+    const left = async () => (await instance.page.locator(bar('Busy')).boundingBox())!.x;
+    const before = await left();
+    await board.evaluate(el => { el.scrollLeft = 400; });
+    await expect.poll(() => board.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    expect(await left()).toBeCloseTo(before, 0);
+    await board.evaluate(el => { el.scrollLeft = 0; });
+  });
+
+  test('the name still stays below the column headers while its lane scrolls up', async () => {
+    const board = instance.page.locator(activeBoard);
+    const header = instance.page.locator(`${activeBoard} .kanban-view__swimlane-row--header`);
+    await board.evaluate(el => { el.scrollTop = 200; });
+    await expect.poll(() => board.evaluate(el => el.scrollTop)).toBeGreaterThan(100);
+    const box = (await header.boundingBox())!;
+    const barTop = (await instance.page.locator(bar('Busy')).boundingBox())!.y;
+    expect(Math.abs(barTop - (box.y + box.height))).toBeLessThanOrEqual(2);
+    await board.evaluate(el => { el.scrollTop = 0; });
+  });
+});
+
 test.describe('on phones', () => {
   test.beforeAll(async () => {
     await setObsidianViewport(instance.page, { width: 700, height: 800 });
