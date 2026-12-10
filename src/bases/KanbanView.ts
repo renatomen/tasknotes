@@ -276,6 +276,11 @@ const NARROW_BOARD_MAX_WIDTH = 480;
 /** Extra space added after the longest label when fitting the label column to content. */
 const SWIMLANE_LABEL_FIT_PADDING = 8;
 
+/** Swimlane counts use the same bracketed form as column counts, e.g. "(4)". */
+function formatSwimLaneCount(taskCount: number): string {
+	return formatKanbanColumnCount(taskCount, null).text.trim();
+}
+
 export class KanbanView extends BasesViewBase {
 	type = "tasknotesKanban";
 
@@ -1419,7 +1424,7 @@ export class KanbanView extends BasesViewBase {
 				count += paths.length;
 			}
 		}
-		countEl.textContent = `${count}`;
+		countEl.textContent = formatSwimLaneCount(count);
 		row?.classList.toggle("kanban-view__swimlane-row--empty", count === 0);
 	}
 
@@ -1934,7 +1939,7 @@ export class KanbanView extends BasesViewBase {
 			row.classList.toggle("kanban-view__swimlane-row--empty", totalTasks === 0);
 			labelCell.createDiv({
 				cls: "kanban-view__swimlane-count",
-				text: `${totalTasks}`,
+				text: formatSwimLaneCount(totalTasks),
 			});
 
 			// Render columns in this swimlane
