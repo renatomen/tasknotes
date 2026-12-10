@@ -558,8 +558,6 @@ body.is-phone .kanban-view__swimlane-label-resize,
 
 /* Swimlane task count */
 .kanban-view__swimlane-count {
-    margin-inline-start: 4px;
-    white-space: nowrap;
     font-weight: var(--tn-font-weight-normal);
     font-size: var(--tn-ui-type-xs);
     color: var(--tn-text-muted);
