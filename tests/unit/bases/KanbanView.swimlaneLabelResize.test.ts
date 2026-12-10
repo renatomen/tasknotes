@@ -107,6 +107,7 @@ describe("Kanban swimlane label column width", () => {
 	it("starts from the default width when the view has no saved width", async () => {
 		const { board } = await swimlaneBoard();
 		expect(labelWidth(board)).toBe("96px");
+		expect(board.classList.contains("kanban-view__board--narrow")).toBe(false);
 	});
 
 	it("uses the width saved in the view, kept within the allowed range", async () => {
@@ -119,6 +120,7 @@ describe("Kanban swimlane label column width", () => {
 	it("keeps the compact width on narrow boards", async () => {
 		const { board } = await swimlaneBoard({ swimlaneLabelWidth: 240 }, 400);
 		expect(labelWidth(board)).toBe("72px");
+		expect(board.classList.contains("kanban-view__board--narrow")).toBe(true);
 	});
 
 	it("offers an accessible resize grip in the header corner", async () => {
