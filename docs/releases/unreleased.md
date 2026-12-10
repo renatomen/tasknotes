@@ -32,6 +32,10 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 
 -->
 
+## Changed
+
+- Kanban swimlane labels now keep the collapse chevron, the swimlane name and its task count on one line, and show the count in brackets like column counts, e.g. "(4)".
+
 ## Fixed
 
 - (#2812) In embedded Task Lists, Auto layout puts wrapped properties below the title so dates and other properties leave room for the task name. Thanks to @alentangzy-jpg for reporting.
