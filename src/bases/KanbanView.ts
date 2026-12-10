@@ -1904,6 +1904,11 @@ export class KanbanView extends BasesViewBase {
 				cls: "kanban-view__swimlane-count",
 				text: `(${uiNumber(totalTasks)})`,
 			});
+			columnKeys.forEach((columnKey, index) => {
+				const slot = labelCell.createDiv({ cls: "kanban-view__swimlane-label-slot" });
+				slot.style.gridColumn = String(index + 1);
+				this.setupSwimLaneCellDragDrop(slot, columnKey, swimLaneKey);
+			});
 
 			// Render columns in this swimlane
 			for (const columnKey of columnKeys) {
