@@ -511,7 +511,7 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
 .kanban-view__swimlane-title .kanban-view__column-icon {
     display: inline-flex;
     vertical-align: middle;
-    margin-inline-end: 4px;
+    margin-inline-end: var(--tn-space-1);
 }
 
 .kanban-view__swimlane-count {
