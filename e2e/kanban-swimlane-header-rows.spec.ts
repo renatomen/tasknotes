@@ -254,6 +254,16 @@ test('each column card count in the name bar sits on the name\'s line, right und
   expect(offsets.filter(count => Math.abs(count.fromHeaderCount) > 1 || Math.abs(count.fromTitleLine) > 1)).toEqual([]);
 });
 
+test('hovering a column of the name bar shows that column\'s add button next to its count', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  const slot = instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-label-slot:has(> [data-count-column="open"])`);
+  const add = slot.locator('.kanban-view__add-task-button');
+  await expect(add).toHaveCSS('opacity', '0');
+  await slot.hover();
+  await expect(add).toHaveCSS('opacity', '1');
+  await expect(add).toHaveAttribute('aria-label', /open.*Busy/);
+});
+
 test('a long swimlane name covers the counts it runs over and leaves the others readable', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
   const counts = await instance.page.locator(bar(longLane)).evaluate(async label => {

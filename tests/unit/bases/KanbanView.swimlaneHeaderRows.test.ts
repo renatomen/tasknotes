@@ -174,6 +174,25 @@ describe("Kanban swimlane bar column counts", () => {
 		expect(tracks).toEqual(["1", "2"]);
 	});
 
+	it("puts each lane's add buttons in its bar, beside that column's count, instead of at the foot of its cells", async () => {
+		const { bar, internals } = await openBoard();
+
+		const laneButtons = internals.createAddTaskButton.mock.calls
+			.filter(([, , , lane]: [HTMLElement, string, string, string | null]) => lane)
+			.map(([container, , column, lane]: [HTMLElement, string, string, string]) => [
+				lane,
+				column,
+				container.parentElement === bar(lane) &&
+					container.querySelector<HTMLElement>(".kanban-view__swimlane-column-count")?.dataset.countColumn === column,
+			]);
+		expect(laneButtons).toEqual([
+			["Waiting on the quarterly release review", "open", true],
+			["Waiting on the quarterly release review", "done", true],
+			["Later", "open", true],
+			["Later", "done", true],
+		]);
+	});
+
 	it("marks a column's counts as collapsed while that column is collapsed", async () => {
 		const { board, bar } = await openBoard();
 		const collapsedCounts = () =>
