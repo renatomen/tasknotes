@@ -7,6 +7,7 @@ import { createFileUndo, type FileUndoReceipt } from "../ui/taskMutationUndo";
 import { renderKanbanHeaderGlyph, resolveKanbanStatusColor } from "./kanbanStatusPresentation";
 import { KanbanDragPreview } from "./kanbanDragPreview";
 import { createKanbanCardScroller } from "./kanbanCardScroller";
+import { normalizeSwimlaneLabelWidth, SWIMLANE_LABEL_DEFAULT_WIDTH, SWIMLANE_LABEL_MIN_WIDTH } from "./kanbanSwimlaneLabelWidth";
 import { displayError } from "../i18n/runtime";
 import { configLabel } from "../i18n/configLabels";
 import { uiText } from "../i18n/runtime";
@@ -331,6 +332,7 @@ export class KanbanView extends BasesViewBase {
 	// View options (accessed via BasesViewConfig)
 	private swimLanePropertyId: string | null = null;
 	private columnWidth = 280;
+	private swimlaneLabelWidth = SWIMLANE_LABEL_DEFAULT_WIDTH;
 	private maxSwimlaneHeight = 600;
 	private hideEmptyColumns = false;
 	private explodeListColumns = true; // Show items with list properties in multiple columns
@@ -445,6 +447,7 @@ export class KanbanView extends BasesViewBase {
 			this.columnWidth =
 				Number.isFinite(rawColumnWidth) && rawColumnWidth > 0 ? rawColumnWidth : 280;
 			this.maxSwimlaneHeight = (get("maxSwimlaneHeight") as number) || 600;
+			this.swimlaneLabelWidth = normalizeSwimlaneLabelWidth(get("swimlaneLabelWidth"));
 			// A board in a note's relationships panel usually holds a handful of tasks, so unless the
 			// view says otherwise it shows only the columns that have tasks.
 			const hideEmptyColumns = get("hideEmptyColumns");
@@ -817,6 +820,7 @@ export class KanbanView extends BasesViewBase {
 				viewName: this.basesController?.viewName,
 				sort: this.config.getSort(),
 				columnWidth: this.columnWidth,
+				swimlaneLabelWidth: this.swimlaneLabelWidth,
 				collapsedColumns: this.collapsedColumns,
 				settings: this.plugin.settings,
 				// Relative dates and running time totals may change without a file update.
@@ -2208,7 +2212,9 @@ export class KanbanView extends BasesViewBase {
 
 	private getSwimlaneLabelWidth(board: HTMLElement | null, swimlanes: boolean): number {
 		if (!swimlanes) return 0;
-		return board && board.clientWidth > 0 && board.clientWidth < 480 ? 72 : 96;
+		return board && board.clientWidth > 0 && board.clientWidth < 480
+			? SWIMLANE_LABEL_MIN_WIDTH
+			: this.swimlaneLabelWidth;
 	}
 
 	private getEffectiveColumnWidth(
