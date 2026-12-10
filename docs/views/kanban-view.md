@@ -55,7 +55,7 @@ Each column includes:
 When a `swimLane` property is configured, the board displays a grid layout. The horizontal axis represents columns (groupBy values), and the vertical axis represents swimlanes.
 
 Each swimlane row includes:
-- A label cell showing the swimlane property value and total task count
+- A bar above the row showing the swimlane property value and its task count in brackets. The bar stays in view while you scroll the board sideways, and stays below the column headers while the row's cards are on screen
 - Multiple cells, each representing a column within that swimlane
 - Scrollable cells containing task cards
 - Add buttons inside cells that fill in both the column value and swimlane value
@@ -102,7 +102,7 @@ Collapsed columns are saved per view and grouping property in the `collapsedColu
 
 Drag column headers to reorder columns. The new order persists across sessions and is stored in the `columnOrder` configuration.
 
-In swimlane mode, drag a swimlane label to reorder rows. The new order persists across sessions and is stored in the `swimLaneOrder` configuration. Rows hidden by search or by **Hide Empty Swimlanes** keep their positions. As with a hand-written `swimLaneOrder`, saved rows stay visible as empty rows when **Hide Empty Swimlanes** is off. Row dragging needs a mouse; on touch devices, edit `swimLaneOrder` instead.
+In swimlane mode, drag a swimlane's name bar to reorder rows. The new order persists across sessions and is stored in the `swimLaneOrder` configuration. Rows hidden by search or by **Hide Empty Swimlanes** keep their positions. As with a hand-written `swimLaneOrder`, saved rows stay visible as empty rows when **Hide Empty Swimlanes** is off. Row dragging needs a mouse; on touch devices, edit `swimLaneOrder` instead.
 
 ### Drag-and-Drop Tasks
 
