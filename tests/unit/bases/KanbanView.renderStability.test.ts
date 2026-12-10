@@ -186,6 +186,24 @@ describe("Kanban render stability", () => {
 		expect(internals.renderFlat).toHaveBeenCalledTimes(3);
 	});
 
+	it("does not rebuild the board when only the swimlane label width is saved", async () => {
+		const { view, internals } = setupBoard();
+		const query: { views: Array<Record<string, unknown>> } = { views: [] };
+		const boardConfig = {
+			query,
+			type: "tasknotesKanban",
+			name: "Board",
+			data: { columnWidth: 280, swimlaneLabelWidth: 96 },
+		};
+		query.views.push(boardConfig);
+		internals.basesController = { query, viewName: "Board" };
+
+		await view.render();
+		boardConfig.data = { columnWidth: 280, swimlaneLabelWidth: 180 };
+		await view.render();
+		expect(internals.renderFlat).toHaveBeenCalledTimes(1);
+	});
+
 	it("repaints after a drop even when the drop left the data unchanged", async () => {
 		const { view, internals } = setupBoard();
 		await view.render();
