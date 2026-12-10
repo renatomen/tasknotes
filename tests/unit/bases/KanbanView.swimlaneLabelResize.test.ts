@@ -22,26 +22,44 @@ describe("Kanban swimlane label column width", () => {
 		expect(labelColumnWidth()).toBe(shown);
 	});
 
-	it("keeps the compact width on narrow boards", async () => {
-		const { board, labelColumnWidth } = await openSwimlaneBoard({
-			config: { swimlaneLabelWidth: 240 },
-			boardWidth: 400,
-		});
+	it("keeps the compact width on narrow boards until a width is saved", async () => {
+		const { board, labelColumnWidth } = await openSwimlaneBoard({ boardWidth: 400 });
 		expect(labelColumnWidth()).toBe("72px");
 		expect(board.classList.contains("kanban-view__board--narrow")).toBe(true);
 	});
 
-	it("keeps the compact width on phones, even on a wide landscape board", async () => {
+	it("uses a saved width on narrow boards, leaving room for a task column", async () => {
+		const narrowBoard = 400;
+		const minTaskColumn = 156;
+		const gutter = 16;
+		const fits = await openSwimlaneBoard({ config: { swimlaneLabelWidth: 150 }, boardWidth: narrowBoard });
+		expect(fits.labelColumnWidth()).toBe("150px");
+		const tooWide = await openSwimlaneBoard({ config: { swimlaneLabelWidth: 300 }, boardWidth: narrowBoard });
+		expect(tooWide.labelColumnWidth()).toBe(`${narrowBoard - minTaskColumn - gutter}px`);
+	});
+
+	it("uses the saved width on phones", async () => {
 		(Platform as { isPhone?: boolean }).isPhone = true;
 		try {
 			const { labelColumnWidth } = await openSwimlaneBoard({
 				config: { swimlaneLabelWidth: 240 },
 				boardWidth: 800,
 			});
-			expect(labelColumnWidth()).toBe("72px");
+			expect(labelColumnWidth()).toBe("240px");
 		} finally {
 			delete (Platform as { isPhone?: boolean }).isPhone;
 		}
+	});
+
+	it("resizes a narrow board from the compact width it shows, up to the room left for a task column", async () => {
+		const { pressKey, dragGrip, labelColumnWidth, config, grip } = await openSwimlaneBoard({ boardWidth: 400 });
+		pressKey("ArrowRight");
+		expect(config.swimlaneLabelWidth).toBe(80);
+		expect(labelColumnWidth()).toBe("80px");
+
+		dragGrip(100, 600);
+		expect(config.swimlaneLabelWidth).toBe(228);
+		expect(grip().getAttribute("aria-valuenow")).toBe("228");
 	});
 
 	it("offers an accessible resize grip in the header corner", async () => {

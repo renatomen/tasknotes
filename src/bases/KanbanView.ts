@@ -271,8 +271,11 @@ function withoutLayoutOnlyViewOptions(view: Record<string, unknown>): Record<str
 	return rest;
 }
 
-/** Boards narrower than this use the compact label column and squeezed task columns. */
+/** Boards narrower than this squeeze their task columns, and use the compact label column until a width is saved. */
 const NARROW_BOARD_MAX_WIDTH = 480;
+/** A saved label width never squeezes the first task column below this on a narrow board. */
+const NARROW_BOARD_MIN_COLUMN_WIDTH = 156;
+const BOARD_GUTTER = 16;
 /** Extra space added after the longest label when fitting the label column to content. */
 const SWIMLANE_LABEL_FIT_PADDING = 8;
 
@@ -363,6 +366,7 @@ export class KanbanView extends BasesViewBase {
 	private swimLanePropertyId: string | null = null;
 	private columnWidth = 280;
 	private swimlaneLabelWidth = SWIMLANE_LABEL_DEFAULT_WIDTH;
+	private hasSavedSwimlaneLabelWidth = false;
 	/** The label width the board layout last used, so skipped renders re-layout only on change. */
 	private laidOutSwimlaneLabelWidth = SWIMLANE_LABEL_DEFAULT_WIDTH;
 	private maxSwimlaneHeight = 600;
@@ -479,7 +483,9 @@ export class KanbanView extends BasesViewBase {
 			this.columnWidth =
 				Number.isFinite(rawColumnWidth) && rawColumnWidth > 0 ? rawColumnWidth : 280;
 			this.maxSwimlaneHeight = (get("maxSwimlaneHeight") as number) || 600;
-			this.swimlaneLabelWidth = normalizeSwimlaneLabelWidth(get("swimlaneLabelWidth"));
+			const savedLabelWidth = get("swimlaneLabelWidth");
+			this.swimlaneLabelWidth = normalizeSwimlaneLabelWidth(savedLabelWidth);
+			this.hasSavedSwimlaneLabelWidth = savedLabelWidth != null && savedLabelWidth !== "";
 			// A board in a note's relationships panel usually holds a handful of tasks, so unless the
 			// view says otherwise it shows only the columns that have tasks.
 			const hideEmptyColumns = get("hideEmptyColumns");
@@ -2256,16 +2262,18 @@ export class KanbanView extends BasesViewBase {
 	}
 
 	private renderSwimlaneLabelResizeGrip(corner: HTMLElement): void {
-		const apply = (width: number) => {
-			this.swimlaneLabelWidth = width;
+		const preview = (width: number) => {
 			this.boardEl?.style.setProperty("--kanban-swimlane-label-width", `${width}px`);
 		};
 		createSwimlaneLabelResizeGrip(corner, {
 			label: uiText(msg({ message: "Resize row labels", context: "bases/KanbanView: swimlane label column resize grip" })),
-			getWidth: () => this.swimlaneLabelWidth,
-			preview: apply,
+			getWidth: () => this.getSwimlaneLabelWidth(this.boardEl, true),
+			getMaxWidth: () => this.getSwimlaneLabelMaxWidth(this.boardEl),
+			preview,
 			commit: (width) => {
-				apply(width);
+				preview(width);
+				this.swimlaneLabelWidth = width;
+				this.hasSavedSwimlaneLabelWidth = true;
 				this.saveSwimlaneLabelWidth();
 			},
 			measureContent: () => this.measureSwimlaneLabelContentWidth(),
@@ -2281,10 +2289,11 @@ export class KanbanView extends BasesViewBase {
 	private measureSwimlaneLabelContentWidth(): number {
 		const board = this.boardEl;
 		if (!board) return this.swimlaneLabelWidth;
+		const shownWidth = this.getSwimlaneLabelWidth(board, true);
 		board.style.setProperty("--kanban-swimlane-label-width", "max-content");
 		const labels = board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-label[data-swimlane-key]");
 		const width = Math.max(0, ...Array.from(labels, (label) => Math.ceil(label.getBoundingClientRect().width)));
-		board.style.setProperty("--kanban-swimlane-label-width", `${this.swimlaneLabelWidth}px`);
+		board.style.setProperty("--kanban-swimlane-label-width", `${shownWidth}px`);
 		return width + SWIMLANE_LABEL_FIT_PADDING;
 	}
 
@@ -2306,10 +2315,13 @@ export class KanbanView extends BasesViewBase {
 
 	private getSwimlaneLabelWidth(board: HTMLElement | null, swimlanes: boolean): number {
 		if (!swimlanes) return 0;
-		// Phones hide the resize grip, so they always use the compact column, even in landscape.
-		return Platform.isPhone || this.isNarrowBoard(board)
-			? SWIMLANE_LABEL_MIN_WIDTH
-			: this.swimlaneLabelWidth;
+		if (!this.hasSavedSwimlaneLabelWidth && this.isNarrowBoard(board)) return SWIMLANE_LABEL_MIN_WIDTH;
+		return Math.min(this.swimlaneLabelWidth, this.getSwimlaneLabelMaxWidth(board));
+	}
+
+	private getSwimlaneLabelMaxWidth(board: HTMLElement | null): number {
+		if (!board || board.clientWidth <= 0 || !this.isNarrowBoard(board)) return Infinity;
+		return Math.max(SWIMLANE_LABEL_MIN_WIDTH, board.clientWidth - NARROW_BOARD_MIN_COLUMN_WIDTH - BOARD_GUTTER);
 	}
 
 	private getEffectiveColumnWidth(
@@ -2320,7 +2332,7 @@ export class KanbanView extends BasesViewBase {
 			swimlanes ?? board?.classList.contains("kanban-view__board--swimlanes") ?? false;
 		if (board && this.isNarrowBoard(board)) {
 			const labelWidth = this.getSwimlaneLabelWidth(board, isSwimlanes);
-			return Math.max(0, Math.min(this.columnWidth, board.clientWidth - labelWidth - 16));
+			return Math.max(0, Math.min(this.columnWidth, board.clientWidth - labelWidth - BOARD_GUTTER));
 		}
 		return this.columnWidth;
 	}
@@ -2352,7 +2364,7 @@ export class KanbanView extends BasesViewBase {
 		this.laidOutSwimlaneLabelWidth = this.swimlaneLabelWidth;
 		board
 			.querySelector(".kanban-view__swimlane-label-resize")
-			?.setAttribute("aria-valuenow", String(this.swimlaneLabelWidth));
+			?.setAttribute("aria-valuenow", String(labelWidth));
 		if (swimlanes) {
 			for (const row of Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row"))) {
 				row.style.gridTemplateColumns = `var(--kanban-swimlane-label-width, ${labelWidth}px) ${tracks.join(" ")}`;

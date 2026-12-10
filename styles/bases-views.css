@@ -506,12 +506,6 @@ body.tn-swimlane-label-resizing .tooltip {
     display: none;
 }
 
-/* Phones and narrow boards use a fixed compact label column */
-body.is-phone .kanban-view__swimlane-label-resize,
-.kanban-view__board--narrow .kanban-view__swimlane-label-resize {
-    display: none;
-}
-
 /* Swimlane title */
 .kanban-view__swimlane-title {
     font-weight: var(--tn-font-weight-medium);

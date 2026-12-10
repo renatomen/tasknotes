@@ -27,6 +27,8 @@ export interface SwimlaneLabelResizeOptions {
 	commit: (width: number) => void;
 	/** Measures the width the widest row label needs without wrapping. */
 	measureContent: () => number;
+	/** Upper limit for the current board, below the overall maximum. */
+	getMaxWidth?: () => number;
 	onDragStart?: () => void;
 	/** Called when a pointer resize ends, whether or not it saved a width. */
 	onDragEnd?: () => void;
@@ -48,6 +50,8 @@ export function createSwimlaneLabelResizeGrip(
 			tabindex: "0",
 		},
 	});
+	const clamp = (width: number) =>
+		Math.min(clampSwimlaneLabelWidth(width), Math.max(SWIMLANE_LABEL_MIN_WIDTH, options.getMaxWidth?.() ?? Infinity));
 	const showWidth = (width: number) => grip.setAttribute("aria-valuenow", String(width));
 	showWidth(options.getWidth());
 	const commitIfChanged = (width: number) => {
@@ -57,7 +61,7 @@ export function createSwimlaneLabelResizeGrip(
 
 	let drag: { pointerId: number; startX: number; startWidth: number; width: number } | null = null;
 	const widthAt = (clientX: number, start: { startX: number; startWidth: number }) =>
-		clampSwimlaneLabelWidth(start.startWidth + clientX - start.startX);
+		clamp(start.startWidth + clientX - start.startX);
 
 	grip.addEventListener("pointerdown", (event: PointerEvent) => {
 		if (event.button !== 0 || drag) return;
@@ -101,7 +105,7 @@ export function createSwimlaneLabelResizeGrip(
 	grip.addEventListener("dblclick", (event: MouseEvent) => {
 		event.preventDefault();
 		event.stopPropagation();
-		commitIfChanged(clampSwimlaneLabelWidth(options.measureContent()));
+		commitIfChanged(clamp(options.measureContent()));
 	});
 	grip.addEventListener("keydown", (event: KeyboardEvent) => {
 		const direction = ARROW_KEY_DIRECTION[event.key];
@@ -109,7 +113,7 @@ export function createSwimlaneLabelResizeGrip(
 		event.preventDefault();
 		event.stopPropagation();
 		commitIfChanged(
-			clampSwimlaneLabelWidth(options.getWidth() + direction * SWIMLANE_LABEL_KEYBOARD_STEP)
+			clamp(options.getWidth() + direction * SWIMLANE_LABEL_KEYBOARD_STEP)
 		);
 	});
 	return grip;
