@@ -143,3 +143,17 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 		expect(board.style.getPropertyValue("--kanban-column-width")).toBe("344px");
 	});
 });
+
+describe("Kanban swimlane bar column counts", () => {
+	const columnCounts = (bar: HTMLElement) =>
+		Array.from(bar.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")).map(
+			count => [count.dataset.column, count.textContent]
+		);
+
+	it("shows each column's card count in the lane's bar, in column order", async () => {
+		const { bar } = await openBoard();
+
+		expect(columnCounts(bar("Waiting on the quarterly release review"))).toEqual([["open", "(2)"], ["done", "(1)"]]);
+		expect(columnCounts(bar("Later"))).toEqual([["open", "(0)"], ["done", "(0)"]]);
+	});
+});

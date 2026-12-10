@@ -1904,6 +1904,14 @@ export class KanbanView extends BasesViewBase {
 				cls: "kanban-view__swimlane-count",
 				text: `(${uiNumber(totalTasks)})`,
 			});
+			columnKeys.forEach((columnKey, index) => {
+				const columnCount = labelCell.createSpan({
+					cls: "kanban-view__swimlane-column-count",
+					text: `(${columns.get(columnKey)?.length ?? 0})`,
+					attr: { "data-column": columnKey },
+				});
+				columnCount.style.gridColumn = String(index + 1);
+			});
 
 			// Render columns in this swimlane
 			for (const columnKey of columnKeys) {
