@@ -1911,6 +1911,11 @@ export class KanbanView extends BasesViewBase {
 				});
 				slot.style.gridColumn = String(index + 1);
 				this.setupSwimLaneCellDragDrop(slot, columnKey, swimLaneKey);
+				slot.createSpan({
+					cls: "kanban-view__swimlane-column-count",
+					text: `(${columns.get(columnKey)?.length ?? 0})`,
+					attr: { "data-column": columnKey },
+				});
 			});
 
 			// Render columns in this swimlane
