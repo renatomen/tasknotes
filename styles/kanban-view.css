@@ -749,6 +749,13 @@ body.is-mobile .tasknotes-plugin .kanban-view__swimlane-label {
     overflow: hidden;
 }
 
+/* Views can opt in to keeping swimlane names in view while scrolling sideways */
+body.is-mobile .tasknotes-plugin .kanban-view__board--sticky-swimlane-labels .kanban-view__swimlane-label {
+    position: sticky;
+    left: 0;
+    z-index: 5;
+}
+
 body.is-mobile .tasknotes-plugin .kanban-view__swimlane-title {
     max-width: 100%;
     overflow: hidden;

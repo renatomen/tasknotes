@@ -184,6 +184,12 @@ export async function registerBasesTaskList(plugin: TaskNotesPlugin): Promise<bo
 					},
 					{
 						type: "toggle",
+						key: "stickySwimLaneLabelsOnMobile",
+						displayName: uiText(msg({ message: "Sticky Swimlane Labels on Mobile", context: "bases/registration: registerBasesTaskList.attemptRegistration.options displayName" })),
+						default: false,
+					},
+					{
+						type: "toggle",
 						key: "enableSearch",
 						displayName: uiText(msg({ message: "Enable search box", context: "bases/registration: registerBasesTaskList.attemptRegistration.options displayName" })),
 						default: false,

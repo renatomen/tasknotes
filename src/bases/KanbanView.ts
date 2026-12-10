@@ -342,6 +342,7 @@ export class KanbanView extends BasesViewBase {
 	/** Full swimlane order at the last render, including rows that are not shown. */
 	private currentSwimLaneOrder: string[] = [];
 	private hideEmptySwimLanes = false;
+	private stickySwimLaneLabelsOnMobile = false;
 	// Collapse choices made in this session. Lanes without an entry start collapsed when empty.
 	private swimLaneCollapseOverrides = new Map<string, boolean>();
 	private cardLayout: TaskCardOptions["layout"] = "default";
@@ -472,6 +473,7 @@ export class KanbanView extends BasesViewBase {
 				get("swimLaneOrder") ?? get("swimLaneOrders")
 			);
 			this.hideEmptySwimLanes = get("hideEmptySwimLanes") === true;
+			this.stickySwimLaneLabelsOnMobile = get("stickySwimLaneLabelsOnMobile") === true;
 			this.cardLayout = normalizeKanbanCardLayout(get("cardLayout"));
 
 			// Read enableSearch toggle (default: false for backward compatibility)
@@ -1804,6 +1806,11 @@ export class KanbanView extends BasesViewBase {
 
 		// Add swimlanes class to board
 		this.boardEl.addClass("kanban-view__board--swimlanes");
+		// Mobile labels scroll with the board (#1621) unless the view opts in to pinning them.
+		this.boardEl.classList.toggle(
+			"kanban-view__board--sticky-swimlane-labels",
+			this.stickySwimLaneLabelsOnMobile
+		);
 
 		// Set CSS variables for column width and swimlane max height
 		this.boardEl.style.setProperty(
