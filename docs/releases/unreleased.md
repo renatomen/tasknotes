@@ -32,6 +32,10 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 
 -->
 
+## Added
+
+- Kanban swimlane bars now show each column's task count for that swimlane, lined up under the column header's count, including collapsed columns. The counts share the swimlane name's line, or move to a thin line just below it when one would sit under the name. Each open column's add button for the swimlane moves from the foot of its cell into the bar's name line. See [Kanban View](https://tasknotes.dev/views/kanban-view/).
+
 ## Changed
 
 - Kanban swimlane names now sit in a bar above each swimlane instead of in a column on the left, so long names have room and the task columns get the whole board width. The bar stays in view while scrolling sideways, and below the column headers while the swimlane's cards are on screen, on desktop and phones alike. A collapsed swimlane shrinks to just its bar, and cards dropped on the bar move into that swimlane. The swimlane's task count shows in brackets after its name, lined up from one swimlane to the next for names that fit a column; names stay on one line, and one too long for the bar is cut short with an ellipsis. See [Kanban View](https://tasknotes.dev/views/kanban-view/).
