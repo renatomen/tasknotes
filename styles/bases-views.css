@@ -424,7 +424,8 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     border-bottom: 1px solid var(--tn-hairline);
     border-radius: var(--tn-radius-none);
     min-width: max-content;
-    overflow: hidden;
+    /* clip, not hidden: a scroll container here would stop the name bar sticking to the board */
+    overflow: clip;
 }
 
 .kanban-view__swimlane-row:not(.kanban-view__swimlane-row--header) {
@@ -449,6 +450,9 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
 /* Swimlane name bar, on its own line above the lane's cells */
 .kanban-view__swimlane-label {
     grid-column: 1 / -1;
+    justify-self: start;
+    box-sizing: border-box;
+    width: var(--kanban-swimlane-bar-width, 100%);
     background: var(--background-secondary);
     color: var(--text-normal);
     padding: var(--tn-space-2);
@@ -461,6 +465,7 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     border-right: none;
     position: sticky;
     left: 0;
+    top: calc(var(--kanban-swimlane-header-height, 0px) - var(--kanban-board-padding, 0px));
     z-index: 5;
     min-height: var(--tn-row-height);
     overflow: hidden;
