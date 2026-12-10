@@ -479,7 +479,8 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     inset-inline-start: 0;
     box-sizing: border-box;
     /* One column wide, so every swimlane's count ends at the same place */
-    width: calc(var(--kanban-column-width, 280px) - var(--kanban-bar-first-count-space));
+    /* A floor, so narrow boards keep a readable name; counts it would cover move below it */
+    width: max(10em, calc(var(--kanban-column-width, 280px) - var(--kanban-bar-first-count-space)));
     max-width: calc(var(--kanban-swimlane-board-width, 100%) - 2 * var(--kanban-board-padding, 0px));
     padding-inline: var(--kanban-swimlane-bar-padding);
     display: flex;
@@ -561,18 +562,23 @@ body.is-mobile .kanban-view__swimlane-label {
 
 /* Counts that would sit under the pinned name move to a row of their own, in the same columns */
 .kanban-view__swimlane-label--counts-below {
-    grid-template-rows: auto var(--kanban-bar-control);
+    --kanban-bar-count-line: calc(1.5 * var(--tn-ui-type-xs) + 2px);
+    grid-template-rows: auto var(--kanban-bar-count-line);
 }
 
 .kanban-view__swimlane-label--counts-below > .kanban-view__swimlane-label-slot {
     grid-row: 1 / span 2;
     display: grid;
-    grid-template-rows: 1fr var(--kanban-bar-control);
+    grid-template-rows: 1fr var(--kanban-bar-count-line);
     grid-template-columns: auto auto;
     justify-content: end;
     align-items: center;
     gap: 0 var(--tn-space-half);
     padding-block: var(--kanban-swimlane-bar-padding);
+}
+
+.kanban-view__swimlane-label-slot--collapsed > .kanban-view__swimlane-column-count {
+    text-align: center;
 }
 
 .kanban-view__swimlane-label--counts-below > .kanban-view__swimlane-label-slot--collapsed {
@@ -588,7 +594,12 @@ body.is-mobile .kanban-view__swimlane-label {
     grid-area: 1 / 2;
 }
 
-/* Passes behind the pinned name, like the counts */
+/* Passes behind the pinned name, like the counts, unless it has keyboard focus */
+.tasknotes-plugin .kanban-view__swimlane-label-slot > .kanban-view__add-task-footer:focus-within {
+    position: relative;
+    z-index: 2;
+}
+
 .tasknotes-plugin .kanban-view__swimlane-label-slot > .kanban-view__add-task-footer {
     width: var(--kanban-bar-control);
     padding: 0;

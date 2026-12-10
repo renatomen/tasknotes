@@ -257,6 +257,43 @@ const collapseOnly = async (collapsed: string[]) => {
   }
 };
 
+test('a swimlane name keeps room to be read on a narrow board', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  const board = instance.page.locator(activeBoard);
+  await board.evaluate(element => { element.style.width = '220px'; });
+  try {
+    const narrowTitles = () => instance.page.locator(`${activeBoard} .kanban-view__swimlane-title`).evaluateAll(titles =>
+      titles.map(title => Math.round(title.getBoundingClientRect().width)).filter(width => width < 60));
+    await expect.poll(narrowTitles).toEqual([]);
+  } finally {
+    await board.evaluate(element => { element.style.width = ''; });
+  }
+});
+
+test('a focused add button scrolled under a pinned swimlane name comes out in front of it', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  await collapseOnly([]);
+  try {
+    const shown = await instance.page.locator(bar(longLane)).evaluate(async label => {
+      label.scrollIntoView({ block: 'center', inline: 'start' });
+      const name = label.querySelector<HTMLElement>('.kanban-view__swimlane-label-content')!.getBoundingClientRect();
+      const button = Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-label-slot .kanban-view__add-task-button'))
+        .find(candidate => candidate.getBoundingClientRect().left > name.right);
+      if (!button) return null;
+      label.closest<HTMLElement>('.kanban-view__board')!.scrollLeft += button.getBoundingClientRect().left - (name.left + name.width / 2);
+      button.focus({ preventScroll: true });
+      await new Promise(requestAnimationFrame);
+      const box = button.getBoundingClientRect();
+      return document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('button') === button;
+    });
+    expect(shown).toBe(true);
+  } finally {
+    await instance.page.locator(activeBoard).evaluate(board => { board.scrollLeft = 0; });
+    await instance.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await collapseOnly(fixtureCollapsed);
+  }
+});
+
 test('an add button scrolled under a pinned swimlane name passes behind it', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
   await collapseOnly([]);
@@ -356,6 +393,13 @@ for (const phone of [false, true]) {
 
         test('nothing covers a swimlane name', async () => {
           await expect.poll(namesCovered).toEqual([]);
+        });
+
+        test('a line of counts below the name is no taller than a count', async () => {
+          const rows = await instance.page.locator(`${activeBoard} .kanban-view__swimlane-label--counts-below`).evaluateAll(labels =>
+            labels.map(label => getComputedStyle(label).gridTemplateRows.split(' ').map(parseFloat)[1]));
+          const pill = await instance.page.locator(`${activeBoard} .kanban-view__swimlane-column-count`).first().evaluate(count => count.getBoundingClientRect().height);
+          expect(rows.filter(row => row > pill + 8)).toEqual([]);
         });
 
         test('the add buttons stay on the name\'s row', async () => {
