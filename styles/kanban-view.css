@@ -765,6 +765,11 @@ body.is-mobile .tasknotes-plugin .kanban-view__swimlane-title {
     white-space: nowrap;
 }
 
+/* The name is cut to one line on phones, so the count gets its own line */
+body.is-mobile .tasknotes-plugin .kanban-view__swimlane-count {
+    display: block;
+}
+
 body.is-mobile .tasknotes-plugin .kanban-view__swimlane-label,
 body.is-mobile .tasknotes-plugin .kanban-view__column-header-cell,
 body.is-mobile .tasknotes-plugin .kanban-view__swimlane-column {
