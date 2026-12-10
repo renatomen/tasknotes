@@ -453,6 +453,11 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     background: var(--background-secondary);
     color: var(--text-normal);
     --kanban-swimlane-bar-padding: var(--tn-space-2);
+    --kanban-bar-control: var(--tn-control-sm);
+    --kanban-bar-header-inset: var(--tn-space-2);
+    --kanban-bar-count-width: calc(2.5 * var(--tn-ui-type-xs));
+    /* The name stops short of the first column's count and add button */
+    --kanban-bar-first-count-space: calc(var(--kanban-bar-header-inset) + var(--tn-control-sm) + var(--kanban-bar-control) + var(--kanban-bar-count-width) + 3 * var(--tn-space-half));
     padding-block: var(--kanban-swimlane-bar-padding);
     position: sticky;
     top: calc(var(--kanban-swimlane-header-height, 0px) - var(--kanban-board-padding, 0px));
@@ -472,7 +477,8 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     position: sticky;
     inset-inline-start: 0;
     box-sizing: border-box;
-    width: max-content;
+    /* One column wide, so every swimlane's count ends at the same place */
+    width: calc(var(--kanban-column-width, 280px) - var(--kanban-bar-first-count-space));
     max-width: calc(var(--kanban-swimlane-board-width, 100%) - 2 * var(--kanban-board-padding, 0px));
     padding-inline: var(--kanban-swimlane-bar-padding);
     display: flex;
@@ -492,12 +498,14 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     font-weight: var(--tn-font-weight-medium);
     color: var(--tn-text-normal);
     font-size: var(--tn-type-xs);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    max-width: 100%;
     overflow: hidden;
+    white-space: nowrap;
     text-overflow: ellipsis;
+}
+
+.kanban-view__swimlane-title > .kanban-view__column-icon {
+    vertical-align: middle;
+    margin-inline-end: 4px;
 }
 
 .kanban-view__swimlane-toggle {
@@ -520,8 +528,6 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     align-self: stretch;
     margin-block: calc(-1 * var(--kanban-swimlane-bar-padding));
     /* Laid out like the header cell's end, so each count sits right under the header's count */
-    --kanban-bar-control: var(--tn-control-sm);
-    --kanban-bar-header-inset: var(--tn-space-2);
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -537,9 +543,14 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     display: none;
 }
 
-body.is-mobile .kanban-view__swimlane-label-slot {
+body.is-mobile .kanban-view__swimlane-label {
     --kanban-bar-control: var(--tn-touch-target);
     --kanban-bar-header-inset: var(--tn-space-half);
+}
+
+.kanban-view__swimlane-column-count {
+    min-width: var(--kanban-bar-count-width);
+    text-align: end;
 }
 
 .kanban-view__swimlane-label-slot--collapsed {
@@ -547,10 +558,37 @@ body.is-mobile .kanban-view__swimlane-label-slot {
     padding-inline-end: 0;
 }
 
-/* Above the pinned name, which covers the counts it runs over but must not cover the add buttons */
+/* Counts that would sit under the pinned name move to a row of their own, in the same columns */
+.kanban-view__swimlane-label--counts-below {
+    grid-template-rows: auto var(--kanban-bar-control);
+}
+
+.kanban-view__swimlane-label--counts-below > .kanban-view__swimlane-label-slot {
+    grid-row: 1 / span 2;
+    display: grid;
+    grid-template-rows: 1fr var(--kanban-bar-control);
+    grid-template-columns: auto auto;
+    justify-content: end;
+    align-items: center;
+    gap: 0 var(--tn-space-half);
+    padding-block: var(--kanban-swimlane-bar-padding);
+}
+
+.kanban-view__swimlane-label--counts-below > .kanban-view__swimlane-label-slot--collapsed {
+    grid-template-columns: auto;
+    justify-content: center;
+}
+
+.kanban-view__swimlane-label--counts-below > .kanban-view__swimlane-label-slot > .kanban-view__swimlane-column-count {
+    grid-area: 2 / 1;
+}
+
+.kanban-view__swimlane-label--counts-below > .kanban-view__swimlane-label-slot > .kanban-view__add-task-footer {
+    grid-area: 1 / 2;
+}
+
+/* Passes behind the pinned name, like the counts */
 .tasknotes-plugin .kanban-view__swimlane-label-slot > .kanban-view__add-task-footer {
-    position: relative;
-    z-index: 2;
     width: var(--kanban-bar-control);
     padding: 0;
     border-radius: var(--tn-radius-md);

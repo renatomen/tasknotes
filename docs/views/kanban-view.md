@@ -55,10 +55,10 @@ Each column includes:
 When a `swimLane` property is configured, the board displays a grid layout. The horizontal axis represents columns (groupBy values), and the vertical axis represents swimlanes.
 
 Each swimlane row includes:
-- A bar above the row showing the swimlane's task count, then the swimlane property value, so the counts line up from one swimlane to the next. On the same line, each column's task count sits above that column, lined up under the column header's count. The bar stays in view while you scroll the board sideways, and stays below the column headers while the row's cards are on screen. Its chevron collapses the swimlane down to the bar; drop a card on the bar, in the column you want, to move it into that collapsed swimlane
+- A bar above the row showing the swimlane property value and its task count. The name gets one column's width, so the counts line up from one swimlane to the next; a longer name is cut short with an ellipsis on desktop and wraps on phones. On the same line, each column's task count sits above that column, lined up under the column header's count; when a count would sit under the name, that swimlane's counts move to a thin line of their own just below it, still above their columns. The bar stays in view while you scroll the board sideways, and stays below the column headers while the row's cards are on screen. Its chevron collapses the swimlane down to the bar; drop a card on the bar, in the column you want, to move it into that collapsed swimlane
 - Multiple cells, each representing a column within that swimlane
 - Scrollable cells containing task cards
-- An add button beside each column's count in the bar (shown on hover with a mouse) that fills in both the column value and swimlane value
+- An add button on the bar's name line for each open column (shown on hover with a mouse) that fills in both the column value and swimlane value; it passes behind the swimlane name when you scroll sideways
 
 To pin swimlanes in a stable order, set the advanced `swimLaneOrder` option to a JSON object keyed by the swimlane property:
 

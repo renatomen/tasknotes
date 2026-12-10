@@ -763,6 +763,10 @@ body.is-mobile .tasknotes-plugin .kanban-view__swimlane-label {
     --kanban-swimlane-bar-padding: var(--tn-space-half);
 }
 
+body.is-mobile .tasknotes-plugin .kanban-view__swimlane-title {
+    white-space: normal;
+}
+
 body.is-mobile .tasknotes-plugin .kanban-view__column-header-cell,
 body.is-mobile .tasknotes-plugin .kanban-view__swimlane-column {
     padding: var(--tn-space-half);

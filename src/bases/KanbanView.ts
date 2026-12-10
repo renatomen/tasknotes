@@ -1904,14 +1904,14 @@ export class KanbanView extends BasesViewBase {
 			);
 			this.renderSwimLaneToggle(row, labelContent, swimLaneKey, totalTasks);
 
+			// Add swimlane title and count
+			const titleEl = labelContent.createDiv({ cls: "kanban-view__swimlane-title" });
+			this.renderGroupTitleWrapper(titleEl, swimLaneKey, true);
 			row.classList.toggle("kanban-view__swimlane-row--empty", totalTasks === 0);
-			// Count ahead of the title, so every lane's count lines up whatever the name's length
 			labelContent.createDiv({
 				cls: "kanban-view__count kanban-view__swimlane-count",
 				text: uiNumber(totalTasks),
 			});
-			const titleEl = labelContent.createDiv({ cls: "kanban-view__swimlane-title" });
-			this.renderGroupTitleWrapper(titleEl, swimLaneKey, true);
 			columnKeys.forEach((columnKey, index) => {
 				const slot = labelCell.createDiv({
 					cls: "kanban-view__swimlane-label-slot",
@@ -2272,6 +2272,22 @@ export class KanbanView extends BasesViewBase {
 			board.style.setProperty("--kanban-swimlane-header-height", `${headerHeight}px`);
 		}
 		board.classList.toggle("kanban-view__board--overflow", overflowing);
+		if (swimlanes) this.moveSwimLaneCountsOffTheirNames(board);
+	}
+
+	/** Gives a lane's bar a second row for its counts when any count would sit under the pinned name and total. */
+	private moveSwimLaneCountsOffTheirNames(board: HTMLElement): void {
+		const rtl = getComputedStyle(board).direction === "rtl";
+		const labels = Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row > .kanban-view__swimlane-label"));
+		const crowded = labels.map(label => {
+			const nameEnd = label.querySelector<HTMLElement>(":scope > .kanban-view__swimlane-label-content")?.offsetWidth ?? 0;
+			const bar = label.getBoundingClientRect();
+			return Array.from(label.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")).some(count => {
+				const box = count.getBoundingClientRect();
+				return box.width > 0 && (rtl ? bar.right - box.right : box.left - bar.left) < nameEnd;
+			});
+		});
+		labels.forEach((label, index) => label.classList.toggle("kanban-view__swimlane-label--counts-below", crowded[index]));
 	}
 
 	private renderColumnCount(container: HTMLElement, groupKey: string, taskCount: number): void {
