@@ -147,7 +147,7 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 describe("Kanban swimlane bar column counts", () => {
 	const columnCounts = (bar: HTMLElement) =>
 		Array.from(bar.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")).map(
-			count => [count.dataset.column, count.textContent]
+			count => [count.dataset.countColumn, count.textContent]
 		);
 
 	it("shows each column's card count in the lane's bar, in column order", async () => {
@@ -157,12 +157,47 @@ describe("Kanban swimlane bar column counts", () => {
 		expect(columnCounts(bar("Later"))).toEqual([["open", "(0)"], ["done", "(0)"]]);
 	});
 
-	it("updates a column's count in the bar when a card moves into the lane", async () => {
+	it("places each column's count in that column's track of the bar", async () => {
+		const { bar } = await openBoard();
+
+		const tracks = Array.from(bar("Later").querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")).map(
+			count => count.style.gridColumn
+		);
+		expect(tracks).toEqual(["1", "2"]);
+	});
+
+	it("updates both lanes' column counts when a card is dropped into another lane", async () => {
 		const { bar, internals } = await openBoard();
+		const moved = makeTask("c.md", "done");
+		internals.taskInfoCache.set(moved.path, moved);
+		internals.setCurrentVisibleTaskPaths([makeTask("a.md", "open"), makeTask("b.md", "open"), moved]);
 
-		internals.sortScopeTaskPaths.set(internals.getSortScopeKey("open", "Later"), ["moved.md"]);
-		internals.updateSwimLaneCountDisplay("Later");
+		const patched = internals.applySuccessfulKanbanDropLocally({
+			path: moved.path,
+			dropPlan: {
+				path: moved.path,
+				sourceColumn: "done",
+				sourceSwimlane: "Waiting on the quarterly release review",
+				needsGroupUpdate: true,
+				needsSwimlaneUpdate: true,
+				groupByFrontmatterKey: "status",
+				groupByTaskProp: "status",
+				swimlaneTaskProp: null,
+				changedTaskProp: "status",
+				oldPropValue: "done",
+				newPropValue: "open",
+				newGroupValue: "open",
+				newSwimLaneValue: "Later",
+				isGroupByListProperty: false,
+				isSwimlaneListProperty: false,
+			},
+			sortOrderPlan: null,
+			updatedTask: { ...moved, status: "open" },
+			optimisticReorderApplied: true,
+		});
 
+		expect(patched).toBe(true);
+		expect(columnCounts(bar("Waiting on the quarterly release review"))).toEqual([["open", "(2)"], ["done", "(0)"]]);
 		expect(columnCounts(bar("Later"))).toEqual([["open", "(1)"], ["done", "(0)"]]);
 	});
 });
