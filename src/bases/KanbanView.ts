@@ -689,6 +689,8 @@ export class KanbanView extends BasesViewBase {
 
 			const renderSignature = this.buildRenderSignature(dataItems, taskNotes, renderTasks);
 			if (renderSignature !== null && renderSignature === this.lastRenderSignature) {
+				// Layout-only options such as the swimlane label width apply without a rebuild.
+				this.updateBoardLayout();
 				return;
 			}
 			// Only remember successful renders, so an interrupted/error render can retry.
@@ -825,7 +827,6 @@ export class KanbanView extends BasesViewBase {
 				viewName: this.basesController?.viewName,
 				sort: this.config.getSort(),
 				columnWidth: this.columnWidth,
-				swimlaneLabelWidth: this.swimlaneLabelWidth,
 				collapsedColumns: this.collapsedColumns,
 				settings: this.plugin.settings,
 				// Relative dates and running time totals may change without a file update.
