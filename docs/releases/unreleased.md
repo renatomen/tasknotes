@@ -32,6 +32,10 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 
 -->
 
+## Added
+
+- Added a "Sticky Swimlane Labels on Mobile" Kanban view option that keeps swimlane names pinned on the left while scrolling sideways on mobile. See [Kanban View](https://tasknotes.dev/views/kanban-view/). No action needed if you don't enable it: mobile labels keep scrolling with the board.
+
 ## Fixed
 
 - Fixed Kanban swimlane labels scrolling out of view when scrolling a swimlane board sideways on desktop; the label column now stays pinned on the left as intended.
