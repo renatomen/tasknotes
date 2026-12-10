@@ -733,8 +733,13 @@ body.is-mobile .tasknotes-plugin .kanban-view__board--swimlanes {
 
 body.is-mobile .tasknotes-plugin .kanban-view__swimlane-row {
     grid-auto-columns: var(--kanban-column-width);
-    align-items: start;
     max-height: none;
+}
+
+body.is-mobile .tasknotes-plugin .kanban-view__swimlane-row > .kanban-view__swimlane-label {
+    width: var(--kanban-swimlane-label-width);
+    min-width: var(--kanban-swimlane-label-width);
+    max-width: var(--kanban-swimlane-label-width);
 }
 
 body.is-mobile .tasknotes-plugin .kanban-view__swimlane-label {
