@@ -2223,6 +2223,7 @@ export class KanbanView extends BasesViewBase {
 			swimlanes ? ".kanban-view__column-header-cell" : ".kanban-view__column"
 		));
 		const width = this.getEffectiveColumnWidth(board);
+		const boardWidth = board.clientWidth;
 		const openTrack = `var(--kanban-column-width, ${width}px)`;
 		const tracks = columns.map(column => {
 			const collapsed = column.classList.contains("kanban-view__column--collapsed");
@@ -2232,18 +2233,21 @@ export class KanbanView extends BasesViewBase {
 		});
 		board.style.setProperty("--kanban-column-width", `${width}px`);
 		if (swimlanes) {
-			board.style.setProperty("--kanban-swimlane-board-width", `${board.clientWidth}px`);
+			board.style.setProperty("--kanban-swimlane-board-width", `${boardWidth}px`);
 			for (const row of Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row"))) {
 				row.style.gridTemplateColumns = tracks.join(" ");
 				Array.from(row.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column")).forEach((cell, index) => {
 					cell.classList.toggle("kanban-view__column--collapsed", columns[index]?.classList.contains("kanban-view__column--collapsed") ?? false);
 				});
 			}
-			// Measured after the header row takes its new tracks, or a collapse reads its old height
-			const header = board.querySelector<HTMLElement>(".kanban-view__swimlane-row--header");
-			board.style.setProperty("--kanban-swimlane-header-height", `${header?.offsetHeight ?? 0}px`);
 		}
-		board.classList.toggle("kanban-view__board--overflow", board.scrollWidth > board.clientWidth + 1);
+		// Measured after the header row takes its new tracks, or a collapse reads its old height
+		const headerHeight = board.querySelector<HTMLElement>(".kanban-view__swimlane-row--header")?.offsetHeight;
+		const overflowing = board.scrollWidth > board.clientWidth + 1;
+		if (headerHeight !== undefined) {
+			board.style.setProperty("--kanban-swimlane-header-height", `${headerHeight}px`);
+		}
+		board.classList.toggle("kanban-view__board--overflow", overflowing);
 	}
 
 	private renderColumnCount(container: HTMLElement, groupKey: string, taskCount: number): void {
