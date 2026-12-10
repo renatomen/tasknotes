@@ -120,6 +120,12 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 		expect(first.querySelectorAll(":scope > .kanban-view__swimlane-column")).toHaveLength(2);
 	});
 
+	it("sizes the name bar to the visible part of the board, so it can stay in view while scrolling sideways", async () => {
+		const { board } = await openBoard({ boardWidth: 900 });
+
+		expect(board.style.getPropertyValue("--kanban-swimlane-bar-width")).toBe("900px");
+	});
+
 	it("gives narrow boards the whole width for a task column", async () => {
 		const { board } = await openBoard({ boardWidth: 360, columnWidth: 400 });
 
