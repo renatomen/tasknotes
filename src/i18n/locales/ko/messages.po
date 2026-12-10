@@ -10990,6 +10990,11 @@ msgctxt "settings.tasknotesApp.guide.description"
 msgid "Step-by-step instructions on tasknotes.dev."
 msgstr "tasknotes.dev의 단계별 안내."
 
+#: src/bases/registration.ts
+msgctxt "bases/registration: registerBasesTaskList.attemptRegistration.options displayName"
+msgid "Sticky Swimlane Labels on Mobile"
+msgstr "모바일에서 스윔레인 레이블 고정"
+
 #: src/views/PomodoroView.ts
 msgctxt "views.pomodoro.buttons.stop"
 msgid "Stop"

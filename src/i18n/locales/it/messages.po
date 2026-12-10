@@ -10991,6 +10991,11 @@ msgctxt "settings.tasknotesApp.guide.description"
 msgid "Step-by-step instructions on tasknotes.dev."
 msgstr "Istruzioni passo passo su tasknotes.dev."
 
+#: src/bases/registration.ts
+msgctxt "bases/registration: registerBasesTaskList.attemptRegistration.options displayName"
+msgid "Sticky Swimlane Labels on Mobile"
+msgstr "Etichette delle righe fisse su dispositivi mobili"
+
 #: src/views/PomodoroView.ts
 msgctxt "views.pomodoro.buttons.stop"
 msgid "Stop"
