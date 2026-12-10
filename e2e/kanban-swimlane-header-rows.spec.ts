@@ -4,7 +4,7 @@ import { launchObsidian, closeObsidian, setObsidianViewport, type ObsidianApp } 
 
 const folder = `SwimlaneHeaderRows-${Date.now()}`;
 const basePath = `${folder}/Board.base`;
-const longLane = 'Waiting on the quarterly release review with the finance team';
+const longLane = 'Waiting on the quarterly release review with the finance team and the external auditors';
 let instance: ObsidianApp;
 
 const activeBoard = '.workspace-leaf.mod-active .kanban-view__board';
@@ -69,17 +69,39 @@ const barGapBelowHeader = async (lane = 'Busy') => {
   return Math.abs(laneBar.y - (header.y + header.height));
 };
 
-test('a long swimlane name shows in full on one line', async () => {
+const swimlaneTotals = () => instance.page.locator(`${activeBoard} .kanban-view__swimlane-label`).evaluateAll(labels =>
+  labels.map(label => {
+    const total = label.querySelector('.kanban-view__swimlane-count')!.getBoundingClientRect();
+    const name = label.querySelector('.kanban-view__swimlane-title')!.getBoundingClientRect();
+    return { lane: (label as HTMLElement).dataset.swimlaneKey, end: total.right, rightOfName: total.left >= name.right - 1 };
+  }));
+
+const expectTotalsInOneColumnRightOfTheNames = async () => {
+  const totals = await swimlaneTotals();
+  expect(totals).toHaveLength(3);
+  expect(totals.filter(total => !total.rightOfName)).toEqual([]);
+  const ends = totals.map(total => total.end);
+  expect(Math.round(Math.max(...ends) - Math.min(...ends)), 'px between the swimlane totals\' end edges').toBeLessThanOrEqual(1);
+};
+
+test('every swimlane total sits right of its name, in one column, however long the name', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  await expectTotalsInOneColumnRightOfTheNames();
+});
+
+test('a long swimlane name is cut short with an ellipsis and keeps its full name for screen readers', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
   const title = instance.page.locator(`${bar(longLane)} .kanban-view__swimlane-title`);
-  const { scrollWidth, clientWidth, height, lineHeight } = await title.evaluate(el => ({
-    scrollWidth: el.scrollWidth,
-    clientWidth: el.clientWidth,
+  const { cut, ellipsis, height, lineHeight } = await title.evaluate(el => ({
+    cut: el.scrollWidth > el.clientWidth,
+    ellipsis: getComputedStyle(el).textOverflow,
     height: el.getBoundingClientRect().height,
     lineHeight: parseFloat(getComputedStyle(el).lineHeight) || 20,
   }));
-  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+  expect(cut).toBe(true);
+  expect(ellipsis).toBe('ellipsis');
   expect(height).toBeLessThan(lineHeight * 1.8);
+  await expect(title).toHaveAttribute('aria-label', longLane);
 });
 
 test('the lane cells are not cut off below the name bar', async () => {
@@ -199,6 +221,20 @@ test.describe('on phones', () => {
 
   test.afterAll(async () => {
     await instance.page.evaluate(() => document.body.classList.remove('is-mobile'));
+  });
+
+  test('every swimlane total still sits right of its name, in one column', async () => {
+    await setObsidianViewport(instance.page, { width: 400, height: 800 });
+    await expectTotalsInOneColumnRightOfTheNames();
+  });
+
+  test('a long swimlane name wraps beside its total, starting on the total\'s line', async () => {
+    await setObsidianViewport(instance.page, { width: 400, height: 800 });
+    const { titleTop, countTop } = await instance.page.locator(bar(longLane)).evaluate(label => ({
+      titleTop: label.querySelector('.kanban-view__swimlane-title')!.getBoundingClientRect().top,
+      countTop: label.querySelector('.kanban-view__swimlane-count')!.getBoundingClientRect().top,
+    }));
+    expect(titleTop).toBeLessThanOrEqual(countTop + 1);
   });
 
   test('a long swimlane name wraps instead of being cut short', async () => {
