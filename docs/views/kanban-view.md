@@ -61,7 +61,7 @@ Each swimlane row includes:
 - Scrollable cells containing task cards
 - Add buttons inside cells that fill in both the column value and swimlane value
 
-To widen or narrow the label column, drag the grip on the right edge of the empty top-left header cell, or focus it and press the Left and Right arrow keys. Double-click the grip to fit the column to the longest label. The width is saved with the view. On phones the label column keeps a fixed compact width.
+To widen or narrow the label column, drag the grip on the right edge of the empty top-left header cell, or focus it and press the Left and Right arrow keys. Double-click the grip to fit the column to the longest label. The width is saved with the view. On phones and on boards narrower than 480px the label column keeps a fixed compact width.
 
 To pin swimlanes in a stable order, set the advanced `swimLaneOrder` option to a JSON object keyed by the swimlane property:
 
