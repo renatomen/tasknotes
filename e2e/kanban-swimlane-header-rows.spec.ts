@@ -100,6 +100,27 @@ test('the name stays at the left while the board scrolls sideways', async () => 
   await expect(instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-title`)).toBeInViewport();
 });
 
+test('the name stays at the right while a right-to-left board scrolls sideways', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  await instance.page.evaluate(() => {
+    document.body.dir = 'rtl';
+    document.body.classList.add('mod-rtl');
+  });
+  try {
+    const before = await nameBox();
+    await scrollBoard({ left: -500 });
+    expect(await board().evaluate(el => el.scrollLeft)).toBeLessThan(0);
+    const after = await nameBox();
+    expect(after.x + after.width).toBeCloseTo(before.x + before.width, 0);
+    await expect(instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-title`)).toBeInViewport();
+  } finally {
+    await instance.page.evaluate(() => {
+      document.body.dir = '';
+      document.body.classList.remove('mod-rtl');
+    });
+  }
+});
+
 test('the drag grip shown on hover does not cover the swimlane count', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
   await instance.page.locator(bar('Busy')).hover();
