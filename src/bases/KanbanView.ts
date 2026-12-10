@@ -2263,8 +2263,8 @@ export class KanbanView extends BasesViewBase {
 				Array.from(row.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column")).forEach((cell, index) => {
 					cell.classList.toggle("kanban-view__column--collapsed", collapsed[index] ?? false);
 				});
-				Array.from(row.querySelectorAll<HTMLElement>(":scope > .kanban-view__swimlane-label > .kanban-view__swimlane-column-count")).forEach((count, index) => {
-					count.classList.toggle("kanban-view__swimlane-column-count--collapsed", collapsed[index] ?? false);
+				Array.from(row.querySelectorAll<HTMLElement>(":scope > .kanban-view__swimlane-label > .kanban-view__swimlane-label-slot")).forEach((slot, index) => {
+					slot.classList.toggle("kanban-view__swimlane-label-slot--collapsed", collapsed[index] ?? false);
 				});
 			}
 		}
