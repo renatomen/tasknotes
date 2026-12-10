@@ -465,7 +465,7 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
 /* The bar spans the swimlane's columns; only its content stays in view sideways */
 .kanban-view__swimlane-label-content {
     position: sticky;
-    left: var(--kanban-swimlane-bar-padding);
+    inset-inline-start: var(--kanban-swimlane-bar-padding);
     width: max-content;
     max-width: calc(var(--kanban-swimlane-bar-width, 100%) - 2 * var(--kanban-swimlane-bar-padding));
     display: flex;
