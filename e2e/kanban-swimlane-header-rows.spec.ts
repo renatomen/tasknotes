@@ -39,23 +39,38 @@ test.beforeAll(async () => {
       }],
     }),
   });
-  await instance.page.locator(`${activeBoard} .kanban-view__swimlane-column`).first().waitFor();
+  await expect(instance.page.locator(`${activeBoard} .kanban-view__swimlane-label`)).toHaveCount(3);
 });
 
 test.afterAll(async () => {
   if (!instance) return;
-  try {
-    await instance.page.evaluate(async folder => {
-      await (window as any).app.vault.adapter.rmdir(folder, true);
-    }, folder);
-  } finally {
-    await closeObsidian(instance);
-  }
+  await instance.page.evaluate(async folder => {
+    const app = (window as any).app;
+    const fixture = app.vault.getAbstractFileByPath(folder);
+    if (fixture) await app.vault.delete(fixture, true);
+  }, folder);
+  await closeObsidian(instance);
+});
+
+test.afterEach(async () => {
+  await instance.page.locator(activeBoard).evaluate(el => el.scrollTo({ top: 0, left: 0 }));
 });
 
 const bar = (lane: string) => `${activeBoard} .kanban-view__swimlane-label[data-swimlane-key="${lane}"]`;
+const board = () => instance.page.locator(activeBoard);
+const scrollBoard = async (position: { top?: number; left?: number }) => {
+  await board().evaluate((el, position) => el.scrollTo(position), position);
+  await instance.page.evaluate(() => new Promise(requestAnimationFrame));
+};
+const nameBox = async (lane = 'Busy') => (await instance.page.locator(`${bar(lane)} .kanban-view__swimlane-label-content`).boundingBox())!;
+const barGapBelowHeader = async (lane = 'Busy') => {
+  const header = (await instance.page.locator(`${activeBoard} .kanban-view__swimlane-row--header`).boundingBox())!;
+  const laneBar = (await instance.page.locator(bar(lane)).boundingBox())!;
+  return Math.abs(laneBar.y - (header.y + header.height));
+};
 
 test('a long swimlane name shows in full on one line', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
   const title = instance.page.locator(`${bar(longLane)} .kanban-view__swimlane-title`);
   const { scrollWidth, clientWidth, height, lineHeight } = await title.evaluate(el => ({
     scrollWidth: el.scrollWidth,
@@ -68,6 +83,7 @@ test('a long swimlane name shows in full on one line', async () => {
 });
 
 test('the lane cells are not cut off below the name bar', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
   const cut = await instance.page.locator(`${activeBoard} .kanban-view__swimlane-row`).evaluateAll(rows =>
     rows.flatMap(row => Array.from(row.querySelectorAll<HTMLElement>(':scope > .kanban-view__swimlane-column'))
       .filter(cell => cell.getBoundingClientRect().bottom > row.getBoundingClientRect().bottom + 1)
@@ -76,34 +92,25 @@ test('the lane cells are not cut off below the name bar', async () => {
 });
 
 test('the name stays at the left while the board scrolls sideways', async () => {
-  const board = instance.page.locator(activeBoard);
-  const left = async () => (await instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-label-content`).boundingBox())!.x;
-  const before = await left();
-  await board.evaluate(el => { el.scrollLeft = 500; });
-  await expect.poll(() => board.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-  expect(await left()).toBeCloseTo(before, 0);
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  const before = (await nameBox()).x;
+  await scrollBoard({ left: 500 });
+  expect(await board().evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  expect((await nameBox()).x).toBeCloseTo(before, 0);
   await expect(instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-title`)).toBeInViewport();
-  await board.evaluate(el => { el.scrollLeft = 0; });
 });
 
 test('the name stays below the column headers while its lane scrolls up', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 520 });
-  const board = instance.page.locator(activeBoard);
-  const header = instance.page.locator(`${activeBoard} .kanban-view__swimlane-row--header`);
-  await board.evaluate(el => { el.scrollTop = 200; });
-  await expect.poll(() => board.evaluate(el => el.scrollTop)).toBeGreaterThan(100);
-  const headerBottom = (await header.boundingBox())!.y + (await header.boundingBox())!.height;
-  const barTop = (await instance.page.locator(bar('Busy')).boundingBox())!.y;
-  expect(Math.abs(barTop - headerBottom)).toBeLessThanOrEqual(2);
-  await board.evaluate(el => { el.scrollTop = 0; });
-  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  await scrollBoard({ top: 200 });
+  expect(await board().evaluate(el => el.scrollTop)).toBeGreaterThan(100);
+  expect(await barGapBelowHeader()).toBeLessThanOrEqual(2);
 });
 
 for (const width of [1100, 600]) {
   test(`the name bar lines up with the swimlane's columns at rest and scrolled sideways (${width}px wide)`, async () => {
     await setObsidianViewport(instance.page, { width, height: 700 });
-    const board = instance.page.locator(activeBoard);
-    const edges = () => board.evaluate(el => {
+    const edges = () => board().evaluate(el => {
       const row = el.querySelector<HTMLElement>('.kanban-view__swimlane-label[data-swimlane-key="Busy"]')!.parentElement!;
       const visible = (box: DOMRect) => {
         const view = el.getBoundingClientRect();
@@ -113,13 +120,11 @@ for (const width of [1100, 600]) {
       const columns = new DOMRect(cells[0].left, 0, cells[cells.length - 1].right - cells[0].left, 1);
       return { bar: visible(row.querySelector('.kanban-view__swimlane-label')!.getBoundingClientRect()), columns: visible(columns) };
     });
-    for (const scrollLeft of [0, 200, 100000]) {
-      await board.evaluate((el, left) => { el.scrollLeft = left; }, scrollLeft);
+    for (const left of [0, 200, 100000]) {
+      await scrollBoard({ left });
       const { bar, columns } = await edges();
-      expect(bar).toEqual(columns);
+      expect(bar, `scrolled to ${left}`).toEqual(columns);
     }
-    await board.evaluate(el => { el.scrollLeft = 0; });
-    await setObsidianViewport(instance.page, { width: 1100, height: 700 });
   });
 }
 
@@ -140,45 +145,51 @@ test.describe('with a column collapsed', () => {
 
   test.afterAll(async () => {
     await toggleCollapsed('done');
-    await setObsidianViewport(instance.page, { width: 1100, height: 700 });
   });
 
   test('the name still stays at the left while the board scrolls sideways', async () => {
-    const board = instance.page.locator(activeBoard);
-    const left = async () => (await instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-label-content`).boundingBox())!.x;
-    const before = await left();
-    await board.evaluate(el => { el.scrollLeft = 400; });
-    await expect.poll(() => board.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-    expect(await left()).toBeCloseTo(before, 0);
-    await board.evaluate(el => { el.scrollLeft = 0; });
+    const before = (await nameBox()).x;
+    await scrollBoard({ left: 400 });
+    expect(await board().evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    expect((await nameBox()).x).toBeCloseTo(before, 0);
   });
 
   test('the name still stays below the column headers while its lane scrolls up', async () => {
-    const board = instance.page.locator(activeBoard);
-    const header = instance.page.locator(`${activeBoard} .kanban-view__swimlane-row--header`);
-    await board.evaluate(el => { el.scrollTop = 200; });
-    await expect.poll(() => board.evaluate(el => el.scrollTop)).toBeGreaterThan(100);
-    const box = (await header.boundingBox())!;
-    const barTop = (await instance.page.locator(bar('Busy')).boundingBox())!.y;
-    expect(Math.abs(barTop - (box.y + box.height))).toBeLessThanOrEqual(2);
-    await board.evaluate(el => { el.scrollTop = 0; });
+    await scrollBoard({ top: 200 });
+    expect(await board().evaluate(el => el.scrollTop)).toBeGreaterThan(100);
+    expect(await barGapBelowHeader()).toBeLessThanOrEqual(2);
   });
 });
 
 test.describe('on phones', () => {
   test.beforeAll(async () => {
-    await setObsidianViewport(instance.page, { width: 700, height: 800 });
     await instance.page.evaluate(() => document.body.classList.add('is-mobile'));
   });
 
   test.afterAll(async () => {
     await instance.page.evaluate(() => document.body.classList.remove('is-mobile'));
-    await setObsidianViewport(instance.page, { width: 1100, height: 700 });
   });
 
   test('a long swimlane name wraps instead of being cut short', async () => {
+    await setObsidianViewport(instance.page, { width: 400, height: 800 });
     const title = instance.page.locator(`${bar(longLane)} .kanban-view__swimlane-title`);
-    await expect.poll(() => title.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-    expect(await title.evaluate(el => getComputedStyle(el).whiteSpace)).not.toBe('nowrap');
+    const { overflows, height, lineHeight, right, boardRight } = await title.evaluate(el => ({
+      overflows: el.scrollWidth > el.clientWidth,
+      height: el.getBoundingClientRect().height,
+      lineHeight: parseFloat(getComputedStyle(el).lineHeight) || 20,
+      right: el.getBoundingClientRect().right,
+      boardRight: el.closest('.kanban-view__board')!.getBoundingClientRect().right,
+    }));
+    expect(overflows).toBe(false);
+    expect(height, `title ${height}px tall, line ${lineHeight}px, board right ${boardRight}`).toBeGreaterThan(lineHeight * 1.5);
+    expect(right).toBeLessThanOrEqual(boardRight);
+  });
+
+  test('the name stays in view and below the column headers while the board scrolls both ways', async () => {
+    await setObsidianViewport(instance.page, { width: 700, height: 800 });
+    const before = (await nameBox()).x;
+    await scrollBoard({ left: 300, top: 200 });
+    expect((await nameBox()).x).toBeCloseTo(before, 0);
+    expect(await barGapBelowHeader()).toBeLessThanOrEqual(2);
   });
 });
