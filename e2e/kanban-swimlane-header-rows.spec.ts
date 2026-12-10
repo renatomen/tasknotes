@@ -233,11 +233,45 @@ test('each column card count in the name bar sits above its column', async () =>
   expect(counts.filter(count => !count.inside)).toEqual([]);
 });
 
-test('a long swimlane name leaves every column count in its bar readable', async () => {
+test('each column card count in the name bar sits on the name\'s line, right under the column header\'s count', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
-  const counts = await countsOverTheirColumns(longLane);
-  expect(counts.some(count => count.onScreen)).toBe(true);
-  expect(counts.filter(count => count.onScreen && !count.shown)).toEqual([]);
+  const offsets = await instance.page.locator(bar('Busy')).evaluate(label => {
+    const board = label.closest<HTMLElement>('.kanban-view__board')!;
+    const centre = (el: Element) => {
+      const box = el.getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    };
+    const title = centre(label.querySelector('.kanban-view__swimlane-title')!);
+    const expandedHeaderCounts = board.querySelectorAll<HTMLElement>('.kanban-view__column-header-cell:not(.kanban-view__column--collapsed) .kanban-view__column-count');
+    return Array.from(expandedHeaderCounts).map(headerCount => {
+      const column = headerCount.closest<HTMLElement>('[data-column-key]')!.dataset.columnKey;
+      const own = centre(label.querySelector(`.kanban-view__swimlane-column-count[data-count-column="${column}"]`)!);
+      const header = centre(headerCount);
+      return { column, fromHeaderCount: Math.round(own.x - header.x), fromTitleLine: Math.round(own.y - title.y) };
+    });
+  });
+  expect(offsets.length).toBeGreaterThan(1);
+  expect(offsets.filter(count => Math.abs(count.fromHeaderCount) > 1 || Math.abs(count.fromTitleLine) > 1)).toEqual([]);
+});
+
+test('a long swimlane name covers the counts it runs over and leaves the others readable', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  const counts = await instance.page.locator(bar(longLane)).evaluate(async label => {
+    label.scrollIntoView({ block: 'center', inline: 'start' });
+    await new Promise(requestAnimationFrame);
+    const view = label.closest<HTMLElement>('.kanban-view__board')!.getBoundingClientRect();
+    const name = label.querySelector<HTMLElement>('.kanban-view__swimlane-label-content')!;
+    const nameEnd = name.getBoundingClientRect().right;
+    const onScreen = (box: DOMRect) => box.left >= view.left && box.right <= view.right;
+    return Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-column-count')).filter(count => onScreen(count.getBoundingClientRect())).map(count => {
+      const box = count.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return { column: count.dataset.countColumn, besideName: box.left + box.width / 2 >= nameEnd, shown: hit === count, underName: !!hit && name.contains(hit) };
+    });
+  });
+  expect(counts.some(count => count.besideName)).toBe(true);
+  expect(counts.some(count => !count.besideName)).toBe(true);
+  expect(counts.filter(count => count.besideName ? !count.shown : !count.underName)).toEqual([]);
 });
 
 test.describe('with a column collapsed', () => {
