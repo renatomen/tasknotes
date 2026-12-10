@@ -289,6 +289,31 @@ test('a long swimlane name covers the counts it runs over and leaves the others 
   expect(counts.filter(count => count.besideName ? !count.shown : !count.underName)).toEqual([]);
 });
 
+test('a long swimlane name never hides the add buttons of the columns it runs over', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  const hidden = await instance.page.locator(bar(longLane)).evaluate(async label => {
+    label.scrollIntoView({ block: 'center', inline: 'start' });
+    const name = label.querySelector('.kanban-view__swimlane-label-content')!.getBoundingClientRect();
+    const firstButton = Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-label-slot .kanban-view__add-task-button'))
+      .find(button => button.getBoundingClientRect().width > 0)!;
+    label.closest<HTMLElement>('.kanban-view__board')!.scrollLeft += firstButton.getBoundingClientRect().left - (name.left + name.width / 2);
+    await new Promise(requestAnimationFrame);
+    const nameEnd = label.querySelector('.kanban-view__swimlane-label-content')!.getBoundingClientRect().right;
+    const underName = Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-label-slot .kanban-view__add-task-button'))
+      .map(button => ({ button, box: button.getBoundingClientRect() }))
+      .filter(({ box }) => box.width > 0 && box.left < nameEnd);
+    return {
+      underName: underName.length,
+      hidden: underName
+        .filter(({ button, box }) => document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('button') !== button)
+        .map(({ button }) => button.getAttribute('aria-label')),
+      nameEnd,
+    };
+  });
+  expect(hidden.underName, `name ends at ${hidden.nameEnd}`).toBeGreaterThan(0);
+  expect(hidden.hidden).toEqual([]);
+});
+
 test.describe('with a column collapsed', () => {
   const toggleCollapsed = async (column: string) => {
     const headers = instance.page.locator(`${activeBoard} .kanban-view__swimlane-row--header`);
