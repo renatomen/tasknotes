@@ -526,7 +526,7 @@ body.is-phone .kanban-view__swimlane-label-resize,
 }
 
 .kanban-view__swimlane-title .kanban-view__column-icon {
-    margin-inline-end: 4px;
+    margin-inline-end: var(--tn-space-1);
 }
 
 .kanban-view__swimlane-toggle {
