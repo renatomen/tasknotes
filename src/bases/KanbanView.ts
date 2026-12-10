@@ -258,6 +258,8 @@ function normalizeKanbanCardLayout(value: unknown): TaskCardOptions["layout"] {
 
 /** Boards narrower than this use the compact label column and squeezed task columns. */
 const NARROW_BOARD_MAX_WIDTH = 480;
+/** Extra space added after the longest label when fitting the label column to content. */
+const SWIMLANE_LABEL_FIT_PADDING = 8;
 
 export class KanbanView extends BasesViewBase {
 	type = "tasknotesKanban";
@@ -2251,7 +2253,8 @@ export class KanbanView extends BasesViewBase {
 		const labels = board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-label[data-swimlane-key]");
 		const width = Math.max(0, ...Array.from(labels, (label) => Math.ceil(label.getBoundingClientRect().width)));
 		board.style.setProperty("--kanban-swimlane-label-width", `${this.swimlaneLabelWidth}px`);
-		return width;
+		// A little breathing room so the longest label doesn't touch the first column.
+		return width + SWIMLANE_LABEL_FIT_PADDING;
 	}
 
 	private saveSwimlaneLabelWidth(): void {

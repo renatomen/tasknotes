@@ -227,7 +227,7 @@ describe("Kanban swimlane label column width", () => {
 		expect(document.activeElement).toBe(grip(board));
 	});
 
-	it("fits the column to the widest row label on double-click, up to the maximum", async () => {
+	it("fits the column to the widest row label plus a little room on double-click, up to the maximum", async () => {
 		const { board, store } = await swimlaneBoard();
 		const labels = Array.from(
 			board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-label[data-swimlane-key]")
@@ -239,8 +239,8 @@ describe("Kanban swimlane label column width", () => {
 		});
 
 		grip(board).dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
-		expect(labelWidth(board)).toBe("173px");
-		expect(store.swimlaneLabelWidth).toBe(173);
+		expect(labelWidth(board)).toBe("181px");
+		expect(store.swimlaneLabelWidth).toBe(181);
 
 		contentWidths[0] = 900;
 		grip(board).dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
