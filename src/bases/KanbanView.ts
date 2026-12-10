@@ -2260,11 +2260,14 @@ export class KanbanView extends BasesViewBase {
 		}
 	}
 
+	/** Narrow boards use a fixed compact label column and squeeze the task columns to fit. */
+	private isNarrowBoard(board: HTMLElement | null): boolean {
+		return !!board && board.clientWidth > 0 && board.clientWidth < 480;
+	}
+
 	private getSwimlaneLabelWidth(board: HTMLElement | null, swimlanes: boolean): number {
 		if (!swimlanes) return 0;
-		return board && board.clientWidth > 0 && board.clientWidth < 480
-			? SWIMLANE_LABEL_MIN_WIDTH
-			: this.swimlaneLabelWidth;
+		return this.isNarrowBoard(board) ? SWIMLANE_LABEL_MIN_WIDTH : this.swimlaneLabelWidth;
 	}
 
 	private getEffectiveColumnWidth(
@@ -2273,7 +2276,7 @@ export class KanbanView extends BasesViewBase {
 	): number {
 		const isSwimlanes =
 			swimlanes ?? board?.classList.contains("kanban-view__board--swimlanes") ?? false;
-		if (board && board.clientWidth > 0 && board.clientWidth < 480) {
+		if (board && this.isNarrowBoard(board)) {
 			const labelWidth = this.getSwimlaneLabelWidth(board, isSwimlanes);
 			return Math.max(0, Math.min(this.columnWidth, board.clientWidth - labelWidth - 16));
 		}
@@ -2302,6 +2305,7 @@ export class KanbanView extends BasesViewBase {
 		});
 		board.style.setProperty("--kanban-swimlane-label-width", `${labelWidth}px`);
 		board.style.setProperty("--kanban-column-width", `${width}px`);
+		board.classList.toggle("kanban-view__board--narrow", this.isNarrowBoard(board));
 		if (swimlanes) {
 			for (const row of Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row"))) {
 				row.style.gridTemplateColumns = `var(--kanban-swimlane-label-width, ${labelWidth}px) ${tracks.join(" ")}`;
