@@ -32,6 +32,10 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 
 -->
 
+## Changed
+
+- Kanban swimlane names now sit in a bar above each swimlane instead of in a column on the left, so long names have room and the task columns get the whole board width. The bar stays in view while scrolling sideways, and below the column headers while the swimlane's cards are on screen, on desktop and phones alike. A collapsed swimlane shrinks to just its bar, and cards dropped on the bar move into that swimlane. The swimlane's task count shows in brackets after its name, lined up from one swimlane to the next for names that fit a column; names stay on one line, and one too long for the bar is cut short with an ellipsis. See [Kanban View](https://tasknotes.dev/views/kanban-view/).
+
 ## Fixed
 
 - (#2812) In embedded Task Lists, Auto layout puts wrapped properties below the title so dates and other properties leave room for the task name. Thanks to @alentangzy-jpg for reporting.
