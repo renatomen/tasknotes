@@ -186,6 +186,18 @@ describe("Kanban swimlane label column width", () => {
 		expect((view as any).config.set).not.toHaveBeenCalled();
 	});
 
+	it("defers data refreshes until the resize drag ends", async () => {
+		const { view, board } = await swimlaneBoard();
+		const refresh = jest.fn();
+		(view as any).debouncedRefresh = refresh;
+		pointer(grip(board), "pointerdown", 100);
+		view.onDataUpdated();
+		expect(refresh).not.toHaveBeenCalled();
+		expect(grip(board).isConnected).toBe(true);
+		pointer(grip(board), "pointerup", 140);
+		expect(refresh).toHaveBeenCalledTimes(1);
+	});
+
 	it("resizes with the arrow keys", async () => {
 		const { board, store } = await swimlaneBoard();
 		grip(board).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));

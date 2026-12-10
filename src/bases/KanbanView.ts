@@ -2229,6 +2229,11 @@ export class KanbanView extends BasesViewBase {
 				this.saveSwimlaneLabelWidth();
 			},
 			measureContent: () => this.measureSwimlaneLabelContentWidth(),
+			// Like a column or row drag, a resize defers data refreshes that would rebuild the grip.
+			onDragStart: () => {
+				this.structureDragActive = true;
+			},
+			onDragEnd: () => this.endStructureDrag(),
 		});
 	}
 
