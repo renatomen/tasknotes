@@ -520,20 +520,18 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
 }
 
 /* Swimlane task count */
-.kanban-view__swimlane-count {
+.kanban-view__swimlane-count,
+.kanban-view__swimlane-column-count {
     font-size: var(--tn-ui-type-xs);
     color: var(--tn-text-muted);
     font-variant-numeric: tabular-nums;
 }
 
+/* Per-column counts get the bar's second line, so the pinned name never covers them */
 .kanban-view__swimlane-column-count {
-    /* A line of their own, so a long or pinned name never covers them */
     grid-row: 2;
     justify-self: end;
     padding-inline: var(--kanban-swimlane-bar-padding);
-    font-size: var(--tn-ui-type-xs);
-    color: var(--tn-text-muted);
-    font-variant-numeric: tabular-nums;
 }
 
 /* Column header cell in header row */
