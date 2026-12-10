@@ -466,6 +466,44 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     overflow: hidden;
 }
 
+/* Drag grip on the corner cell's right edge resizes the swimlane label column */
+.kanban-view__swimlane-label-resize {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 6px;
+    cursor: col-resize;
+    touch-action: none;
+    z-index: 1;
+}
+
+.kanban-view__swimlane-label-resize::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 2px;
+    background: transparent;
+    transition: background-color var(--tn-transition-fast);
+}
+
+.kanban-view__swimlane-label-resize:hover::after,
+.kanban-view__swimlane-label-resize:focus-visible::after,
+.kanban-view__swimlane-label-resize.is-resizing::after {
+    background: var(--interactive-accent);
+}
+
+.kanban-view__swimlane-label-resize:focus-visible {
+    outline: none;
+}
+
+/* Phone boards use a fixed compact label column */
+body.is-phone .kanban-view__swimlane-label-resize {
+    display: none;
+}
+
 /* Swimlane title */
 .kanban-view__swimlane-title {
     font-weight: var(--tn-font-weight-medium);

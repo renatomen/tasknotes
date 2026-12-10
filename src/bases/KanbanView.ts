@@ -7,7 +7,12 @@ import { createFileUndo, type FileUndoReceipt } from "../ui/taskMutationUndo";
 import { renderKanbanHeaderGlyph, resolveKanbanStatusColor } from "./kanbanStatusPresentation";
 import { KanbanDragPreview } from "./kanbanDragPreview";
 import { createKanbanCardScroller } from "./kanbanCardScroller";
-import { normalizeSwimlaneLabelWidth, SWIMLANE_LABEL_DEFAULT_WIDTH, SWIMLANE_LABEL_MIN_WIDTH } from "./kanbanSwimlaneLabelWidth";
+import {
+	createSwimlaneLabelResizeGrip,
+	normalizeSwimlaneLabelWidth,
+	SWIMLANE_LABEL_DEFAULT_WIDTH,
+	SWIMLANE_LABEL_MIN_WIDTH,
+} from "./kanbanSwimlaneLabelWidth";
 import { displayError } from "../i18n/runtime";
 import { configLabel } from "../i18n/configLabels";
 import { uiText } from "../i18n/runtime";
@@ -1824,8 +1829,8 @@ export class KanbanView extends BasesViewBase {
 			cls: "kanban-view__swimlane-row kanban-view__swimlane-row--header",
 		});
 
-		// Empty corner cell for swimlane label column
-		headerRow.createDiv({ cls: "kanban-view__swimlane-label" });
+		// Corner cell above the swimlane labels holds the column resize grip
+		this.renderSwimlaneLabelResizeGrip(headerRow.createDiv({ cls: "kanban-view__swimlane-label" }));
 
 		// Column headers
 		const columnTaskCounts = getKanbanColumnTaskCounts(swimLanes, columnKeys);
@@ -2208,6 +2213,34 @@ export class KanbanView extends BasesViewBase {
 			: this.getRenderedColumnWidth();
 		button.setAttribute("aria-expanded", String(!collapsed));
 		setIcon(button, collapsed ? "chevron-right" : "chevron-left");
+	}
+
+	private renderSwimlaneLabelResizeGrip(corner: HTMLElement): void {
+		const apply = (width: number) => {
+			this.swimlaneLabelWidth = width;
+			this.boardEl?.style.setProperty("--kanban-swimlane-label-width", `${width}px`);
+		};
+		createSwimlaneLabelResizeGrip(corner, {
+			label: uiText(msg({ message: "Resize row labels", context: "bases/KanbanView: swimlane label column resize grip" })),
+			getWidth: () => this.swimlaneLabelWidth,
+			preview: apply,
+			commit: (width) => {
+				apply(width);
+				this.saveSwimlaneLabelWidth();
+			},
+		});
+	}
+
+	private saveSwimlaneLabelWidth(): void {
+		try {
+			this.config.set("swimlaneLabelWidth", this.swimlaneLabelWidth);
+		} catch (error) {
+			tasknotesLogger.error("[KanbanView] Failed to save swimlane label width:", {
+				category: "persistence",
+				operation: "save-swimlane-label-width",
+				error: error,
+			});
+		}
 	}
 
 	private getSwimlaneLabelWidth(board: HTMLElement | null, swimlanes: boolean): number {

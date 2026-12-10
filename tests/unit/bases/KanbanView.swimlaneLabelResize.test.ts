@@ -89,6 +89,15 @@ async function swimlaneBoard(store: Record<string, unknown> = {}, boardWidth = 1
 const labelWidth = (board: HTMLElement) =>
 	board.style.getPropertyValue("--kanban-swimlane-label-width");
 
+const grip = (board: HTMLElement) =>
+	board.querySelector<HTMLElement>(".kanban-view__swimlane-label-resize")!;
+
+function pointer(target: EventTarget, type: string, clientX: number) {
+	const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX });
+	Object.defineProperty(event, "pointerId", { value: 1 });
+	target.dispatchEvent(event);
+}
+
 afterEach(() => {
 	document.body.empty?.();
 	document.body.innerHTML = "";
@@ -110,5 +119,51 @@ describe("Kanban swimlane label column width", () => {
 	it("keeps the compact width on narrow boards", async () => {
 		const { board } = await swimlaneBoard({ swimlaneLabelWidth: 240 }, 400);
 		expect(labelWidth(board)).toBe("72px");
+	});
+
+	it("offers an accessible resize grip in the header corner", async () => {
+		const { board } = await swimlaneBoard({ swimlaneLabelWidth: 150 });
+		const handle = grip(board);
+		expect(handle.parentElement?.matches(".kanban-view__swimlane-row--header > .kanban-view__swimlane-label")).toBe(true);
+		expect(handle.getAttribute("role")).toBe("separator");
+		expect(handle.getAttribute("aria-orientation")).toBe("vertical");
+		expect(handle.getAttribute("aria-label")).toBe("Resize row labels");
+		expect(handle.getAttribute("aria-valuenow")).toBe("150");
+		expect(handle.getAttribute("aria-valuemin")).toBe("72");
+		expect(handle.getAttribute("aria-valuemax")).toBe("480");
+		expect(handle.tabIndex).toBe(0);
+	});
+
+	it("resizes the column live while dragging and saves the width once on release", async () => {
+		const { view, board, store } = await swimlaneBoard();
+		const handle = grip(board);
+
+		pointer(handle, "pointerdown", 100);
+		pointer(handle, "pointermove", 160);
+		expect(labelWidth(board)).toBe("156px");
+		expect((view as any).config.set).not.toHaveBeenCalled();
+
+		pointer(handle, "pointermove", 1000);
+		expect(labelWidth(board)).toBe("480px");
+		pointer(handle, "pointermove", 200);
+		pointer(handle, "pointerup", 200);
+
+		expect(labelWidth(board)).toBe("196px");
+		expect(store.swimlaneLabelWidth).toBe(196);
+		expect((view as any).config.set).toHaveBeenCalledTimes(1);
+		expect(handle.getAttribute("aria-valuenow")).toBe("196");
+
+		pointer(handle, "pointermove", 400);
+		expect(labelWidth(board)).toBe("196px");
+	});
+
+	it("does not start a row drag or column drag from the grip", async () => {
+		const { board } = await swimlaneBoard();
+		const corner = grip(board).parentElement!;
+		const bubbled = jest.fn();
+		corner.addEventListener("pointerdown", bubbled);
+		pointer(grip(board), "pointerdown", 100);
+		expect(bubbled).not.toHaveBeenCalled();
+		pointer(grip(board), "pointerup", 100);
 	});
 });
