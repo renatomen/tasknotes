@@ -452,6 +452,12 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     background: var(--background-secondary);
     color: var(--text-normal);
     --kanban-swimlane-bar-padding: var(--tn-space-2);
+    --kanban-bar-control: var(--tn-control-sm);
+    --kanban-bar-header-inset: var(--tn-space-2);
+    --kanban-bar-count-width: calc(2.5 * var(--tn-ui-type-xs));
+    /* The name stops short of the first column's count and add button */
+    --kanban-bar-slot-end: calc(var(--kanban-bar-header-inset) + var(--tn-control-sm) + var(--tn-space-half));
+    --kanban-bar-first-count-space: calc(var(--kanban-bar-slot-end) + var(--kanban-bar-control) + var(--kanban-bar-count-width) + 2 * var(--tn-space-half));
     padding-block: var(--kanban-swimlane-bar-padding);
     position: sticky;
     top: calc(var(--kanban-swimlane-header-height, 0px) - var(--kanban-board-padding, 0px));
@@ -524,13 +530,11 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     align-self: stretch;
     margin-block: calc(-1 * var(--kanban-swimlane-bar-padding));
     /* Laid out like the header cell's end, so each count sits right under the header's count */
-    --kanban-bar-control: var(--tn-control-sm);
-    --kanban-bar-header-inset: var(--tn-space-2);
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: var(--tn-space-half);
-    padding-inline-end: calc(var(--kanban-bar-header-inset) + var(--tn-control-sm) + var(--tn-space-half));
+    padding-inline-end: var(--kanban-bar-slot-end);
 }
 
 .kanban-view__swimlane-row.is-collapsed .kanban-view__swimlane-label {
@@ -549,9 +553,14 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     font-variant-numeric: tabular-nums;
 }
 
-body.is-mobile .kanban-view__swimlane-label-slot {
+body.is-mobile .kanban-view__swimlane-label {
     --kanban-bar-control: var(--tn-touch-target);
     --kanban-bar-header-inset: var(--tn-space-half);
+}
+
+.kanban-view__swimlane-column-count {
+    min-width: var(--kanban-bar-count-width);
+    text-align: end;
 }
 
 .kanban-view__swimlane-label-slot--collapsed {
