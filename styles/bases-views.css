@@ -485,7 +485,8 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     right: 0;
     bottom: 0;
     width: 2px;
-    background: transparent;
+    /* A faint resting edge hints that the column can be resized */
+    background: var(--background-modifier-border);
     transition: background-color var(--tn-transition-fast);
 }
 
