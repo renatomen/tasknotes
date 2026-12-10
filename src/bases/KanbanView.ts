@@ -2277,7 +2277,7 @@ export class KanbanView extends BasesViewBase {
 		});
 	}
 
-	/** Width the widest row label needs; briefly sets the label column to max-content to measure it. */
+	/** Width the widest row label needs without wrapping. */
 	private measureSwimlaneLabelContentWidth(): number {
 		const board = this.boardEl;
 		if (!board) return this.swimlaneLabelWidth;
