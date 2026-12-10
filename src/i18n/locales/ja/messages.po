@@ -9794,6 +9794,11 @@ msgctxt "settings.features.recurring.resetStatusName"
 msgid "Reset status after each occurrence"
 msgstr "各回の後にステータスをリセット"
 
+#: src/bases/KanbanView.ts
+msgctxt "bases/KanbanView: swimlane label column resize grip"
+msgid "Resize row labels"
+msgstr "行ラベルの幅を変更"
+
 #: src/settings/native/tasknotesApp.ts
 msgctxt "settings.tasknotesApp.migrationRecovery.restoreBackup.name"
 msgid "Restore v0.2 backup"
