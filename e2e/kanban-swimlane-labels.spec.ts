@@ -124,3 +124,20 @@ test('on phones the count sits on its own line below the name', async () => {
   const last = box.nameLines[box.nameLines.length - 1];
   expect(box.count.top).toBeGreaterThanOrEqual(last.bottom - 1);
 });
+
+test('on phones the resize grip is offered and widens the label column by dragging', async () => {
+  await openBoard(96);
+  await instance.page.evaluate(() => document.body.classList.add('is-mobile'));
+  const grip = instance.page.locator('.kanban-view__swimlane-label-resize');
+  await expect(grip).toBeVisible();
+  const box = (await grip.boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(16);
+
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await instance.page.mouse.move(x, y);
+  await instance.page.mouse.down();
+  await instance.page.mouse.move(x + 60, y, { steps: 5 });
+  await instance.page.mouse.up();
+  await expect.poll(() => lane(longLane).evaluate(label => Math.round(label.getBoundingClientRect().width))).toBe(156);
+});
