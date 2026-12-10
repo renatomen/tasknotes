@@ -224,3 +224,46 @@ test.describe('on phones', () => {
     expect(await barGapBelowHeader()).toBeLessThanOrEqual(2);
   });
 });
+
+test.describe('with a swimlane collapsed', () => {
+  const quietRow = `${activeBoard} .kanban-view__swimlane-row:has(> .kanban-view__swimlane-label[data-swimlane-key="Quiet"])`;
+
+  test.beforeAll(async () => {
+    await setObsidianViewport(instance.page, { width: 1400, height: 700 });
+    await instance.page.locator(`${bar('Quiet')} .kanban-view__swimlane-toggle`).click();
+    await expect(instance.page.locator(quietRow)).toHaveClass(/is-collapsed/);
+  });
+
+  test('the collapsed swimlane is only its name bar', async () => {
+    const row = (await instance.page.locator(quietRow).boundingBox())!;
+    const laneBar = (await instance.page.locator(bar('Quiet')).boundingBox())!;
+    expect(row.y + row.height - (laneBar.y + laneBar.height), 'space below the bar, including the 1px lane separator').toBeLessThanOrEqual(1);
+  });
+
+  test('a card dropped on a column of the collapsed bar moves into that swimlane and column', async () => {
+    const { page } = instance;
+    await expect(page.locator(`${activeBoard} .kanban-view__card-wrapper[data-task-path="${folder}/Long one.md"]`)).toBeAttached();
+    await page.locator(bar('Quiet')).scrollIntoViewIfNeeded();
+    const header = (await page.locator(`${activeBoard} .kanban-view__column-header-cell[data-column-key="open"]`).boundingBox())!;
+    const laneBar = (await page.locator(bar('Quiet')).boundingBox())!;
+    const point = { x: header.x + header.width - 20, y: laneBar.y + laneBar.height / 2 };
+    await page.locator(activeBoard).evaluate((boardEl, { point, sourcePath }) => {
+      const source = boardEl.querySelector<HTMLElement>(`.kanban-view__card-wrapper[data-task-path="${sourcePath}"]`)!;
+      const target = document.elementFromPoint(point.x, point.y);
+      if (!target) throw new Error(`nothing at ${point.x},${point.y} in a ${innerWidth}x${innerHeight} window`);
+      const fire = (el: Element, type: string) => el.dispatchEvent(new DragEvent(type, {
+        bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, dataTransfer: new DataTransfer(),
+      }));
+      fire(source, 'dragstart');
+      fire(target, 'dragover');
+      fire(target, 'drop');
+      fire(source, 'dragend');
+    }, { point, sourcePath: `${folder}/Long one.md` });
+    await expect.poll(() => page.evaluate(path => {
+      const app = (window as any).app;
+      const plugin = app.plugins.plugins.tasknotes;
+      const fm = app.metadataCache.getCache(path)?.frontmatter ?? {};
+      return `${fm[plugin.fieldMapper.toUserField('status')]} / ${fm.lane}`;
+    }, `${folder}/Long one.md`)).toBe('open / Quiet');
+  });
+});
