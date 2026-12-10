@@ -204,6 +204,20 @@ describe("Kanban render stability", () => {
 		expect(internals.renderFlat).toHaveBeenCalledTimes(1);
 	});
 
+	it("lays out a newly saved swimlane label width on a render that skips the rebuild", async () => {
+		const { view, internals } = setupBoard();
+		await view.render();
+		const layout = jest.spyOn(internals, "updateBoardLayout");
+
+		await view.render();
+		expect(layout).not.toHaveBeenCalled();
+
+		internals.swimlaneLabelWidth = 180;
+		await view.render();
+		expect(layout).toHaveBeenCalledTimes(1);
+		expect(internals.renderFlat).toHaveBeenCalledTimes(1);
+	});
+
 	it("keeps keyboard focus on the swimlane label resize grip when the board rebuilds", async () => {
 		const { view, board, internals } = setupBoard();
 		internals.renderFlat = jest.fn(async () => {
