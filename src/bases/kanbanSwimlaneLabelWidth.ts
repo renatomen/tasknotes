@@ -87,6 +87,7 @@ export function createSwimlaneLabelResizeGrip(
 	};
 	grip.addEventListener("pointerup", finish);
 	grip.addEventListener("pointercancel", finish);
+	// Fallback for capture lost without pointerup or pointercancel; finish() ignores it after either.
 	grip.addEventListener("lostpointercapture", finish);
 	grip.addEventListener("dblclick", (event: MouseEvent) => {
 		event.preventDefault();
