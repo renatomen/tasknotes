@@ -8,6 +8,7 @@ import { renderKanbanHeaderGlyph, resolveKanbanStatusColor } from "./kanbanStatu
 import { KanbanDragPreview } from "./kanbanDragPreview";
 import { createKanbanCardScroller } from "./kanbanCardScroller";
 import { displayError } from "../i18n/runtime";
+import { uiNumber } from "../i18n/formatters";
 import { configLabel } from "../i18n/configLabels";
 import { uiText } from "../i18n/runtime";
 import { msg } from "@lingui/core/macro";
@@ -1387,7 +1388,7 @@ export class KanbanView extends BasesViewBase {
 				count += paths.length;
 			}
 		}
-		countEl.textContent = `(${count})`;
+		countEl.textContent = `(${uiNumber(count)})`;
 		row?.classList.toggle("kanban-view__swimlane-row--empty", count === 0);
 	}
 
@@ -1901,7 +1902,7 @@ export class KanbanView extends BasesViewBase {
 			row.classList.toggle("kanban-view__swimlane-row--empty", totalTasks === 0);
 			labelContent.createDiv({
 				cls: "kanban-view__swimlane-count",
-				text: `(${totalTasks})`,
+				text: `(${uiNumber(totalTasks)})`,
 			});
 
 			// Render columns in this swimlane
