@@ -453,7 +453,6 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     color: var(--text-normal);
     --kanban-swimlane-bar-padding: var(--tn-space-2);
     padding: var(--kanban-swimlane-bar-padding);
-    border-right: none;
     position: sticky;
     top: calc(var(--kanban-swimlane-header-height, 0px) - var(--kanban-board-padding, 0px));
     z-index: 5;
