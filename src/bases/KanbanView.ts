@@ -1924,6 +1924,7 @@ export class KanbanView extends BasesViewBase {
 					text: formatKanbanSwimLaneCount(columns.get(columnKey)?.length ?? 0),
 					attr: { "data-count-column": columnKey },
 				});
+				this.createAddTaskButton(slot, groupByPropertyId, columnKey, swimLaneKey);
 			});
 
 			// Render columns in this swimlane
@@ -1998,8 +1999,6 @@ export class KanbanView extends BasesViewBase {
 				if (tasks.length === 0) {
 					this.renderEmptyCellHint(tasksContainer, columnKey, swimLaneKey);
 				}
-
-				this.createAddTaskButton(cell, groupByPropertyId, columnKey, swimLaneKey);
 			}
 		}
 	}
