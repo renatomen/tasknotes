@@ -281,31 +281,54 @@ test.describe('with a swimlane collapsed', () => {
     expect(row.y + row.height - (laneBar.y + laneBar.height), 'space below the bar, including the 1px lane separator').toBeLessThanOrEqual(1);
   });
 
-  test('a card dropped on a column of the collapsed bar moves into that swimlane and column', async () => {
+  const dropOnQuietBar = async (sourcePath: string, at: (board: HTMLElement) => { x: number; y: number }) => {
     const { page } = instance;
-    await expect(page.locator(`${activeBoard} .kanban-view__card-wrapper[data-task-path="${folder}/Long one.md"]`)).toBeAttached();
+    await expect(page.locator(`${activeBoard} .kanban-view__card-wrapper[data-task-path="${sourcePath}"]`)).toBeAttached();
     await page.locator(bar('Quiet')).scrollIntoViewIfNeeded();
-    const header = (await page.locator(`${activeBoard} .kanban-view__column-header-cell[data-column-key="open"]`).boundingBox())!;
-    const laneBar = (await page.locator(bar('Quiet')).boundingBox())!;
-    const point = { x: header.x + header.width - 20, y: laneBar.y + laneBar.height / 2 };
-    await page.locator(activeBoard).evaluate((boardEl, { point, sourcePath }) => {
+    await page.locator(activeBoard).evaluate((boardEl, { at, sourcePath }) => {
       const source = boardEl.querySelector<HTMLElement>(`.kanban-view__card-wrapper[data-task-path="${sourcePath}"]`)!;
-      const target = document.elementFromPoint(point.x, point.y);
-      if (!target) throw new Error(`nothing at ${point.x},${point.y} in a ${innerWidth}x${innerHeight} window`);
-      const fire = (el: Element, type: string) => el.dispatchEvent(new DragEvent(type, {
+      const fire = (el: Element, type: string, point = { x: 0, y: 0 }) => el.dispatchEvent(new DragEvent(type, {
         bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, dataTransfer: new DataTransfer(),
       }));
       fire(source, 'dragstart');
-      const accepted = !fire(target, 'dragover');
-      if (accepted) fire(target, 'drop');
+      const point = new Function('board', `return (${at})(board)`)(boardEl);
+      const target = document.elementFromPoint(point.x, point.y);
+      if (!target) throw new Error(`nothing at ${point.x},${point.y} in a ${innerWidth}x${innerHeight} window`);
+      const accepted = !fire(target, 'dragover', point);
+      if (accepted) fire(target, 'drop', point);
       fire(source, 'dragend');
       if (!accepted) throw new Error(`the bar refused the drag over ${target.className}`);
-    }, { point, sourcePath: `${folder}/Long one.md` });
-    await expect.poll(() => page.evaluate(path => {
-      const app = (window as any).app;
-      const plugin = app.plugins.plugins.tasknotes;
-      const fm = app.metadataCache.getCache(path)?.frontmatter ?? {};
-      return `${fm[plugin.fieldMapper.toUserField('status')]} / ${fm.lane}`;
-    }, `${folder}/Long one.md`)).toBe('open / Quiet');
+    }, { at: at.toString(), sourcePath });
+  };
+
+  const statusAndLane = (path: string) => instance.page.evaluate(path => {
+    const app = (window as any).app;
+    const plugin = app.plugins.plugins.tasknotes;
+    const fm = app.metadataCache.getCache(path)?.frontmatter ?? {};
+    return `${fm[plugin.fieldMapper.toUserField('status')]} / ${fm.lane}`;
+  }, path);
+
+  test('a card dropped on a column of the collapsed bar moves into that swimlane and column', async () => {
+    await dropOnQuietBar(`${folder}/Long one.md`, board => {
+      const header = board.querySelector('.kanban-view__column-header-cell[data-column-key="open"]')!.getBoundingClientRect();
+      const laneBar = board.querySelector('.kanban-view__swimlane-label[data-swimlane-key="Quiet"]')!.getBoundingClientRect();
+      return { x: header.right - 20, y: laneBar.top + laneBar.height / 2 };
+    });
+    await expect.poll(() => statusAndLane(`${folder}/Long one.md`)).toBe('open / Quiet');
+  });
+
+  test('a card dropped on the collapsed bar\'s count moves into the column under the count', async () => {
+    const column = await instance.page.locator(activeBoard).evaluate(board => {
+      const count = board.querySelector('.kanban-view__swimlane-label[data-swimlane-key="Quiet"] .kanban-view__swimlane-count')!.getBoundingClientRect();
+      const x = count.left + count.width / 2;
+      return Array.from(board.querySelectorAll<HTMLElement>('.kanban-view__column-header-cell'))
+        .find(cell => cell.getBoundingClientRect().left <= x && x < cell.getBoundingClientRect().right)?.dataset.columnKey;
+    });
+    expect(column).toBeTruthy();
+    await dropOnQuietBar(`${folder}/Done one.md`, board => {
+      const count = board.querySelector('.kanban-view__swimlane-label[data-swimlane-key="Quiet"] .kanban-view__swimlane-count')!.getBoundingClientRect();
+      return { x: count.left + count.width / 2, y: count.top + count.height / 2 };
+    });
+    await expect.poll(() => statusAndLane(`${folder}/Done one.md`)).toBe(`${column} / Quiet`);
   });
 });
