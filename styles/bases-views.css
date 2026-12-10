@@ -595,7 +595,6 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
 }
 
 .tasknotes-plugin .kanban-view__swimlane-row--empty .kanban-view__swimlane-label {
-    align-items: center;
     padding-block: var(--tn-space-1);
 }
 
