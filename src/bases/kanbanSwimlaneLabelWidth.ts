@@ -1,11 +1,11 @@
 export const SWIMLANE_LABEL_DEFAULT_WIDTH = 96;
 export const SWIMLANE_LABEL_MIN_WIDTH = 72;
-export const SWIMLANE_LABEL_MAX_WIDTH = 480;
+const SWIMLANE_LABEL_MAX_WIDTH = 480;
 const SWIMLANE_LABEL_KEYBOARD_STEP = 8;
 /** Set on the body during a drag so the grip's hover tooltip doesn't cover the board. */
 export const SWIMLANE_LABEL_RESIZING_BODY_CLASS = "tn-swimlane-label-resizing";
 
-export function clampSwimlaneLabelWidth(width: number): number {
+function clampSwimlaneLabelWidth(width: number): number {
 	return Math.round(Math.min(SWIMLANE_LABEL_MAX_WIDTH, Math.max(SWIMLANE_LABEL_MIN_WIDTH, width)));
 }
 
