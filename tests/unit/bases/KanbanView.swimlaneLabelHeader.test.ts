@@ -165,4 +165,12 @@ describe("Kanban swimlane label header", () => {
 		);
 		expect(block).not.toContain("align-items: center;");
 	});
+
+	it("shows the count on its own line on phones, where the name is cut to one line", () => {
+		const block = cssBlock(
+			readCss("kanban-view.css"),
+			"body.is-mobile .tasknotes-plugin .kanban-view__swimlane-count"
+		);
+		expect(block).toContain("display: block;");
+	});
 });
