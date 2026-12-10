@@ -166,6 +166,20 @@ describe("Kanban swimlane bar column counts", () => {
 		expect(tracks).toEqual(["1", "2"]);
 	});
 
+	it("marks a column's counts as collapsed while that column is collapsed", async () => {
+		const { board, bar } = await openBoard();
+		const collapsedCounts = () =>
+			Array.from(bar("Later").querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")).map(count =>
+				count.classList.contains("kanban-view__swimlane-column-count--collapsed")
+			);
+		const toggle = board.querySelector<HTMLButtonElement>(".kanban-view__column-collapse-button")!;
+
+		toggle.click();
+		expect(collapsedCounts()).toEqual([true, false]);
+		toggle.click();
+		expect(collapsedCounts()).toEqual([false, false]);
+	});
+
 	it("updates both lanes' column counts when a card is dropped into another lane", async () => {
 		const { bar, internals } = await openBoard();
 		const moved = makeTask("c.md", "done");
