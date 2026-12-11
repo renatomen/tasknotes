@@ -115,7 +115,7 @@ Dropping a recurring task on a status marked **Completed** completes the occurre
 When grouping by a list property (contexts, tags, projects) with "Show items in multiple columns" enabled, dragging a task between columns modifies the list rather than replacing it. The source column's value is removed and the target column's value is added. For example, dragging a task from the "work" column to the "home" column changes `contexts: [work, call]` to `contexts: [call, home]`.
 Drag operations write directly to task metadata, so consistent grouping values reduce ambiguity.
 
-The add button at the bottom of a column or swimlane cell keeps deterministic view filter defaults and fills in the grouped values for that location.
+The add button at the bottom of a column, or on a swimlane bar's name line, keeps deterministic view filter defaults and fills in the grouped values for that location.
 
 ### Manual Reordering Within Columns
 
