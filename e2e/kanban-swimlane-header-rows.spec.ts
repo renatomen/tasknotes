@@ -374,15 +374,17 @@ const addButtonsOffTheNameRow = () => instance.page.locator(`${activeBoard} .kan
       .map(() => (label as HTMLElement).dataset.swimlaneKey);
   }));
 
-const countsOffTheNameRow = (lane: string) => instance.page.locator(bar(lane)).evaluate(label => {
-  const title = label.querySelector('.kanban-view__swimlane-title')!.getBoundingClientRect();
-  return Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-column-count'))
-    .filter(count => {
-      const box = count.getBoundingClientRect();
-      return Math.abs(box.top + box.height / 2 - (title.top + title.height / 2)) > 2;
-    })
-    .map(count => count.dataset.countColumn);
-});
+const countsOffTheNameRowWithRoomOnIt = () => instance.page.locator(`${activeBoard} .kanban-view__swimlane-label`).evaluateAll(labels =>
+  labels.flatMap(label => {
+    const title = label.querySelector('.kanban-view__swimlane-title')!.getBoundingClientRect();
+    const name = label.querySelector('.kanban-view__swimlane-label-content')!.getBoundingClientRect();
+    const counts = Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-column-count'))
+      .map(count => count.getBoundingClientRect())
+      .filter(box => box.width > 0);
+    const offTheRow = counts.some(box => Math.abs(box.top + box.height / 2 - (title.top + title.height / 2)) > 2);
+    const roomOnTheRow = counts.every(box => box.left >= name.right || box.right <= name.left);
+    return offTheRow && roomOnTheRow ? [(label as HTMLElement).dataset.swimlaneKey] : [];
+  }));
 
 
 for (const phone of [false, true]) {
@@ -431,12 +433,9 @@ for (const phone of [false, true]) {
           await expect.poll(addButtonsOffTheNameRow).toEqual([]);
         });
 
-        if (collapsed.length === 0) {
-          test('the counts share the name\'s row', async () => {
-            await expect.poll(() => countsOffTheNameRow('Busy')).toEqual([]);
-            await expect.poll(() => countsOffTheNameRow(longLane)).toEqual([]);
-          });
-        }
+        test('the counts stay on the name\'s row unless one would meet the name', async () => {
+          await expect.poll(countsOffTheNameRowWithRoomOnIt).toEqual([]);
+        });
       });
     }
   });
