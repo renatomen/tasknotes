@@ -2232,7 +2232,6 @@ export class KanbanView extends BasesViewBase {
 			swimlanes ? ".kanban-view__column-header-cell" : ".kanban-view__column"
 		));
 		const width = this.getEffectiveColumnWidth(board);
-		const boardWidth = board.clientWidth;
 		const openTrack = `var(--kanban-column-width, ${width}px)`;
 		const tracks = columns.map(column => {
 			const collapsed = column.classList.contains("kanban-view__column--collapsed");
@@ -2242,7 +2241,9 @@ export class KanbanView extends BasesViewBase {
 		});
 		board.style.setProperty("--kanban-column-width", `${width}px`);
 		if (swimlanes) {
-			board.style.setProperty("--kanban-swimlane-board-width", `${boardWidth}px`);
+			const boardStyle = getComputedStyle(board);
+			const contentWidth = board.clientWidth - parseFloat(boardStyle.paddingLeft) - parseFloat(boardStyle.paddingRight);
+			board.style.setProperty("--kanban-swimlane-board-width", `${contentWidth}px`);
 			for (const row of Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row"))) {
 				row.style.gridTemplateColumns = tracks.join(" ");
 				Array.from(row.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column")).forEach((cell, index) => {

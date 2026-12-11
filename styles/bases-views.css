@@ -469,7 +469,7 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     position: sticky;
     inset-inline-start: 0;
     box-sizing: border-box;
-    --kanban-swimlane-name-room: min(calc(var(--kanban-swimlane-board-width, 100%) - 2 * var(--kanban-board-padding, 0px)), var(--kanban-swimlane-tracks-width, 100%));
+    --kanban-swimlane-name-room: min(var(--kanban-swimlane-board-width, 100%), var(--kanban-swimlane-tracks-width, 100%));
     /* At least a column wide, so the counts of names that fit one line up */
     width: max-content;
     min-width: min(var(--kanban-column-width, 280px), var(--kanban-swimlane-name-room));
