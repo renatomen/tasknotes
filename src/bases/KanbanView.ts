@@ -1398,6 +1398,7 @@ export class KanbanView extends BasesViewBase {
 				const paths = this.getVisibleSortScopePaths(columnKey, swimLaneKey);
 				columnCount.textContent = uiNumber(paths?.length ?? 0);
 			});
+		if (this.boardEl) this.moveSwimLaneCountsOffTheirNames(this.boardEl);
 	}
 
 	private async confirmLargeReorder(
@@ -2264,7 +2265,7 @@ export class KanbanView extends BasesViewBase {
 					slot.classList.toggle("kanban-view__swimlane-label-slot--collapsed", collapsed[index] ?? false);
 				});
 			}
-			this.fitSwimLaneNamesToTheLongest(board);
+			board.style.setProperty("--kanban-swimlane-tracks-width", `${columns.reduce((sum, column) => sum + column.offsetWidth, 0)}px`);
 		}
 		// Measured after the header row takes its new tracks, or a collapse reads its old height
 		const headerHeight = board.querySelector<HTMLElement>(".kanban-view__swimlane-row--header")?.offsetHeight;
@@ -2281,7 +2282,7 @@ export class KanbanView extends BasesViewBase {
 		const rtl = getComputedStyle(board).direction === "rtl";
 		const labels = Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row > .kanban-view__swimlane-label"));
 		const crowded = labels.map(label => {
-			const nameEnd = label.querySelector<HTMLElement>(":scope > .kanban-view__swimlane-label-content")?.offsetWidth ?? 0;
+			const nameEnd = label.querySelector<HTMLElement>(":scope > .kanban-view__swimlane-label-content")?.getBoundingClientRect().width ?? 0;
 			const bar = label.getBoundingClientRect();
 			return Array.from(label.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")).some(count => {
 				const box = count.getBoundingClientRect();
@@ -2289,15 +2290,6 @@ export class KanbanView extends BasesViewBase {
 			});
 		});
 		labels.forEach((label, index) => label.classList.toggle("kanban-view__swimlane-label--counts-below", crowded[index]));
-	}
-
-	/** Gives every swimlane name the room the longest one needs, so the totals line up without cutting names short needlessly. */
-	private fitSwimLaneNamesToTheLongest(board: HTMLElement): void {
-		board.classList.add("kanban-view__board--measuring-names");
-		const names = Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-label-content"));
-		const longest = Math.max(0, ...names.map(name => name.getBoundingClientRect().width));
-		board.classList.remove("kanban-view__board--measuring-names");
-		board.style.setProperty("--kanban-swimlane-name-width", `${Math.ceil(longest)}px`);
 	}
 
 	private renderColumnCount(container: HTMLElement, groupKey: string, taskCount: number): void {

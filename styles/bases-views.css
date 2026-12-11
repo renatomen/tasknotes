@@ -457,6 +457,8 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     --kanban-bar-header-inset: var(--tn-space-2);
     --kanban-bar-count-width: calc(2.5 * var(--tn-ui-type-xs));
     --kanban-bar-slot-end: calc(var(--kanban-bar-header-inset) + var(--tn-control-sm) + var(--tn-space-half));
+    /* The name stops short of the first column's count and add button */
+    --kanban-bar-first-count-space: calc(var(--kanban-bar-slot-end) + var(--kanban-bar-control) + var(--kanban-bar-count-width) + 2 * var(--tn-space-half));
     padding-block: var(--kanban-swimlane-bar-padding);
     position: sticky;
     top: calc(var(--kanban-swimlane-header-height, 0px) - var(--kanban-board-padding, 0px));
@@ -476,18 +478,15 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     position: sticky;
     inset-inline-start: 0;
     box-sizing: border-box;
-    /* As wide as the longest name, so every swimlane's count ends at the same place */
-    width: var(--kanban-swimlane-name-width, var(--kanban-column-width, 280px));
-    max-width: calc(var(--kanban-swimlane-board-width, 100%) - 2 * var(--kanban-board-padding, 0px));
+    --kanban-swimlane-name-room: min(calc(var(--kanban-swimlane-board-width, 100%) - 2 * var(--kanban-board-padding, 0px)), var(--kanban-swimlane-tracks-width, 100%));
+    /* A column wide, short of its count and add button, so the counts of names that fit line up */
+    width: max-content;
+    min-width: min(max(10em, calc(var(--kanban-column-width, 280px) - var(--kanban-bar-first-count-space))), var(--kanban-swimlane-name-room));
+    max-width: var(--kanban-swimlane-name-room);
     padding-inline: var(--kanban-swimlane-bar-padding);
     display: flex;
     gap: var(--tn-space-half);
     align-items: center;
-}
-
-.kanban-view__board--measuring-names .kanban-view__swimlane-label-content {
-    width: max-content;
-    max-width: none;
 }
 
 /* Lets a dragged card reach the drop slots under the pinned name and count */
