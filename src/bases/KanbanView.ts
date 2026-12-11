@@ -1398,6 +1398,7 @@ export class KanbanView extends BasesViewBase {
 				const paths = this.getVisibleSortScopePaths(columnKey, swimLaneKey);
 				columnCount.textContent = formatKanbanSwimLaneCount(paths?.length ?? 0);
 			});
+		if (this.boardEl) this.moveSwimLaneCountsOffTheirNames(this.boardEl);
 	}
 
 	private async confirmLargeReorder(
@@ -2282,7 +2283,7 @@ export class KanbanView extends BasesViewBase {
 		const rtl = getComputedStyle(board).direction === "rtl";
 		const labels = Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row > .kanban-view__swimlane-label"));
 		const crowded = labels.map(label => {
-			const nameEnd = label.querySelector<HTMLElement>(":scope > .kanban-view__swimlane-label-content")?.offsetWidth ?? 0;
+			const nameEnd = label.querySelector<HTMLElement>(":scope > .kanban-view__swimlane-label-content")?.getBoundingClientRect().width ?? 0;
 			const bar = label.getBoundingClientRect();
 			return Array.from(label.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")).some(count => {
 				const box = count.getBoundingClientRect();
