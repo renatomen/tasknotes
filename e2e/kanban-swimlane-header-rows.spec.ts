@@ -19,7 +19,7 @@ test.beforeAll(async () => {
     await app.vault.createFolder(folder);
     const note = (name: string, state: string, lane: string) =>
       app.vault.create(`${folder}/${name}.md`, `---\n${status}: ${state}\nlane: ${lane}\ntags: [${plugin.settings.taskTag}]\n---\n`);
-    for (let i = 0; i < 16; i++) await note(`Busy ${i}`, 'open', 'Busy');
+    for (let i = 0; i < 24; i++) await note(`Busy ${i}`, 'open', 'Busy');
     await note('Long one', 'in-progress', longLane);
     await note('Done one', 'done', 'Quiet');
     await app.vault.create(basePath, content);
@@ -137,6 +137,9 @@ test('the lane cells are not cut off below the name bar', async () => {
     const cells = rows.flatMap(row => Array.from(row.querySelectorAll<HTMLElement>(':scope > .kanban-view__swimlane-column'))
       .map(cell => ({ cell, rowBottom: row.getBoundingClientRect().bottom })));
     if (cells.length === 0) return ['no lane cells on the board'];
+    const busyReachesItsCap = rows.some(row => row.querySelector('[data-swimlane="Busy"]')
+      && row.getBoundingClientRect().height >= parseFloat(getComputedStyle(row).maxHeight) - 1);
+    if (!busyReachesItsCap) return ['the Busy lane does not reach its height cap'];
     return cells.filter(({ cell, rowBottom }) => cell.getBoundingClientRect().bottom > rowBottom + 1)
       .map(({ cell }) => cell.dataset.swimlane);
   })).toEqual([]);
@@ -268,6 +271,7 @@ test.describe('on phones', () => {
     await setObsidianViewport(instance.page, { width: 700, height: 800 });
     const before = (await nameBox()).x;
     await scrollBoard({ left: 300, top: 200 });
+    expect(await board().evaluate(el => ({ sideways: el.scrollLeft > 0, down: el.scrollTop > 100 }))).toEqual({ sideways: true, down: true });
     expect((await nameBox()).x).toBeCloseTo(before, 0);
     await expect.poll(() => barGapBelowHeader()).toBeLessThanOrEqual(2);
   });
