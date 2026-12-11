@@ -352,7 +352,8 @@ describe("Kanban swimlane counts when lane and column names contain '::'", () =>
 
 		expect(moveFromCToD(internals, "L", leaving, [staying])).toBe(true);
 
-		const columnC = header().querySelector('.kanban-view__column-header-cell[data-column-key="C"] .kanban-view__column-count');
-		expect(columnC!.textContent!.trim()).toBe("(0)");
+		const headerCount = (column: string) =>
+			header().querySelector(`.kanban-view__column-header-cell[data-column-key="${column}"] .kanban-view__column-count`)!.textContent!.trim();
+		expect(["B::C", "C", "D"].map(headerCount)).toEqual(["(1)", "(0)", "(1)"]);
 	});
 });
