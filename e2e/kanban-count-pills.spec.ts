@@ -65,14 +65,17 @@ let originalTheme = '';
 
 test.afterAll(async () => {
   if (!instance) return;
-  await instance.page.evaluate(async ({ folder, originalTheme }) => {
-    document.body.classList.remove('theme-dark', 'theme-light');
-    if (originalTheme) document.body.classList.add(originalTheme);
-    const app = (window as any).app;
-    const fixture = app.vault.getAbstractFileByPath(folder);
-    if (fixture) await app.vault.delete(fixture, true);
-  }, { folder, originalTheme });
-  await closeObsidian(instance);
+  try {
+    await instance.page.evaluate(async ({ folder, originalTheme }) => {
+      document.body.classList.remove('theme-dark', 'theme-light');
+      if (originalTheme) document.body.classList.add(originalTheme);
+      const app = (window as any).app;
+      const fixture = app.vault.getAbstractFileByPath(folder);
+      if (fixture) await app.vault.delete(fixture, true);
+    }, { folder, originalTheme });
+  } finally {
+    await closeObsidian(instance);
+  }
 });
 
 for (const theme of ['light', 'dark'] as const) {
