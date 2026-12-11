@@ -506,7 +506,16 @@ for (const phone of [false, true]) {
 
         if (collapsed.length === 0) {
           test('a short-named swimlane keeps its counts on the name\'s row', async () => {
-            await expect(instance.page.locator(bar('Busy'))).not.toHaveClass(/kanban-view__swimlane-label--counts-below/);
+            await expect.poll(() => instance.page.locator(bar('Busy')).evaluate(label => {
+              const title = label.querySelector('.kanban-view__swimlane-title')!.getBoundingClientRect();
+              const counts = Array.from(label.querySelectorAll('.kanban-view__swimlane-column-count'))
+                .map(count => count.getBoundingClientRect())
+                .filter(box => box.width > 0);
+              return {
+                hasCounts: counts.length > 0,
+                offTheRow: counts.filter(box => Math.abs(box.top + box.height / 2 - (title.top + title.height / 2)) > 2).length,
+              };
+            })).toEqual({ hasCounts: true, offTheRow: 0 });
           });
 
           test('each column card count on the name\'s row sits right under the column header\'s count', async () => {
