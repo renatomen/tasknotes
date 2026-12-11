@@ -425,6 +425,7 @@ for (const phone of [false, true]) {
         test('a line of counts below the name is no taller than a count', async () => {
           const rows = await instance.page.locator(`${activeBoard} .kanban-view__swimlane-label--counts-below`).evaluateAll(labels =>
             labels.map(label => getComputedStyle(label).gridTemplateRows.split(' ').map(parseFloat)[1]));
+          if (collapsed.includes('none')) expect(rows.length, 'swimlanes with their counts below the name').toBeGreaterThan(0);
           const pill = await instance.page.locator(`${activeBoard} .kanban-view__swimlane-column-count`).first().evaluate(count => count.getBoundingClientRect().height);
           expect(rows.filter(row => row > pill + 8)).toEqual([]);
         });
