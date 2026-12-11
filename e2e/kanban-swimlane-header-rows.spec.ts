@@ -469,6 +469,10 @@ for (const phone of [false, true]) {
           test('a short-named swimlane keeps its counts on the name\'s row', async () => {
             await expect(instance.page.locator(bar('Busy'))).not.toHaveClass(/kanban-view__swimlane-label--counts-below/);
           });
+
+          test('each column card count on the name\'s row sits right under the column header\'s count', async () => {
+            expect(await countsOffTheirHeaderCounts('Busy')).toEqual([]);
+          });
         }
       });
     }
