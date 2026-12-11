@@ -862,7 +862,10 @@ export class KanbanView extends BasesViewBase {
 	}
 
 	private getSortScopeKey(groupKey: string, swimLaneKey: string | null = null): string {
-		return swimLaneKey === null ? groupKey : `${swimLaneKey}::${groupKey}`;
+		// Quoted so a "::" inside a lane or column name cannot pass for the separator
+		return swimLaneKey === null
+			? groupKey
+			: `${JSON.stringify(swimLaneKey)}::${JSON.stringify(groupKey)}`;
 	}
 
 	private getColumnScrollerKey(groupKey: string, swimLaneKey: string | null = null): string {
@@ -1359,7 +1362,7 @@ export class KanbanView extends BasesViewBase {
 			return this.getVisibleSortScopePaths(groupKey, null)?.length ?? 0;
 		}
 
-		const suffix = `::${groupKey}`;
+		const suffix = `::${JSON.stringify(groupKey)}`;
 		let count = 0;
 		for (const [scopeKey, paths] of this.sortScopeTaskPaths) {
 			if (scopeKey.endsWith(suffix)) {
@@ -1381,7 +1384,7 @@ export class KanbanView extends BasesViewBase {
 			return;
 		}
 
-		const prefix = `${swimLaneKey}::`;
+		const prefix = `${JSON.stringify(swimLaneKey)}::`;
 		let count = 0;
 		for (const [scopeKey, paths] of this.sortScopeTaskPaths) {
 			if (scopeKey.startsWith(prefix)) {
