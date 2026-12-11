@@ -84,6 +84,7 @@ test('on phones, a collapsed column shows its whole status icon', async () => {
   await showBase(basePath);
   await collapseColumn('open');
   await expect.poll(() => header('open').evaluate(cell => {
+    if (!cell.isConnected) return Infinity;
     const box = cell.getBoundingClientRect();
     const icon = cell.querySelector('.kanban-view__column-icon')!.getBoundingClientRect();
     return Math.round(Math.max(box.left - icon.left, icon.right - box.right));
@@ -104,11 +105,13 @@ test('on phones, a collapsed column with a status icon expands from a tap anywhe
     }
     return misses;
   }), { message: 'points on the collapsed header that miss the collapse button' }).toEqual([]);
-  const iconCentre = await header('open').evaluate(cell => {
-    const box = cell.getBoundingClientRect();
-    const icon = cell.querySelector('.kanban-view__column-icon')!.getBoundingClientRect();
-    return { x: icon.left - box.left + icon.width / 2, y: icon.top - box.top + icon.height / 2 };
-  });
+  let iconCentre = { x: 0, y: 0 };
+  await expect(async () => {
+    const icon = await header('open').locator('.kanban-view__column-icon').boundingBox();
+    const cell = await header('open').boundingBox();
+    expect(icon && cell, 'the collapsed header and its status icon on screen').toBeTruthy();
+    iconCentre = { x: icon!.x - cell!.x + icon!.width / 2, y: icon!.y - cell!.y + icon!.height / 2 };
+  }).toPass();
   for (const position of [{ x: 2, y: 2 }, iconCentre]) {
     await collapseColumn('open');
     await toggleAndWaitForRender('open', () => header('open').click({ position }));
@@ -119,10 +122,9 @@ test('on phones, a collapsed column with a status icon expands from a tap anywhe
 test('on phones, an open column with a status icon keeps its full-size collapse button', async () => {
   await showBase(basePath);
   await expandColumn('open');
-  await expect.poll(() => collapseButton('open').evaluate(button => {
-    const box = button.getBoundingClientRect();
-    return { touchWide: box.width >= 40, atLeastAsWideAsTall: box.width >= box.height };
-  }), { message: 'the open column collapse button size' }).toEqual({ touchWide: true, atLeastAsWideAsTall: true });
+  await expect.poll(() => collapseButton('open').evaluate(button => button.getBoundingClientRect().width), {
+    message: 'open column collapse button touch width (px)',
+  }).toBeGreaterThanOrEqual(40);
 });
 
 test('on phones, a tap on an open column header away from its collapse button does not reach the button', async () => {

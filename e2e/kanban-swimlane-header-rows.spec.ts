@@ -350,6 +350,29 @@ test('an add button scrolled under a pinned swimlane name passes behind it', asy
   }
 });
 
+test('a board scrolled to its end stays there when the counts below the swimlane names are measured again', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  await collapseOnly(fixtureCollapsed);
+  await expect.poll(() => instance.page.locator(`${activeBoard} .kanban-view__swimlane-label--counts-below`).count(),
+    'swimlanes with their counts below the name').toBeGreaterThan(0);
+  // Less overflow than one line of counts, so a pass that drops the lines while measuring loses the whole scroll
+  const overflowBy = (px: number) => board().evaluate(async (el, px) => {
+    el.style.flex = 'none';
+    el.style.height = `${el.getBoundingClientRect().height + el.scrollHeight - el.clientHeight - px}px`;
+    for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame);
+    return el.scrollHeight - el.clientHeight;
+  }, px);
+  try {
+    expect(await overflowBy(8), 'px the board overflows').toBe(8);
+    await scrollBoard({ top: 8 });
+    expect(await board().evaluate(el => el.scrollTop), 'scrolled to the end').toBe(8);
+    await overflowBy(9);
+    expect(await board().evaluate(el => el.scrollTop), 'scroll position after the board resized').toBe(8);
+  } finally {
+    await board().evaluate(el => { el.style.flex = ''; el.style.height = ''; });
+  }
+});
+
 const countsMeetingTheName = () => instance.page.locator(`${activeBoard} .kanban-view__swimlane-label`).evaluateAll(labels =>
   labels.flatMap(label => {
     const name = label.querySelector('.kanban-view__swimlane-label-content')!.getBoundingClientRect();
@@ -377,7 +400,7 @@ const namesCovered = async () => {
         .map(hit => `${(label as HTMLElement).dataset.swimlaneKey}: ${hit?.className}`);
     }));
   }
-  await board().evaluate(el => el.scrollTo({ top: 0, left: 0 }));
+  await scrollBoard({ top: 0, left: 0 });
   return covered;
 };
 
@@ -405,7 +428,7 @@ const countsOffTheNameRowWithRoomOnIt = () => instance.page.locator(`${activeBoa
       .filter(box => box.width > 0)
       .every(box => box.left >= nameOnTheRow.right || box.right <= nameOnTheRow.left);
     label.classList.toggle('kanban-view__swimlane-label--counts-below', below);
-    return offTheRow && roomOnTheRow ? [(label as HTMLElement).dataset.swimlaneKey] : [];
+    return offTheRow && (roomOnTheRow || !below) ? [(label as HTMLElement).dataset.swimlaneKey] : [];
   }));
 
 
@@ -486,7 +509,16 @@ for (const phone of [false, true]) {
 
         if (collapsed.length === 0) {
           test('a short-named swimlane keeps its counts on the name\'s row', async () => {
-            await expect(instance.page.locator(bar('Busy'))).not.toHaveClass(/kanban-view__swimlane-label--counts-below/);
+            await expect.poll(() => instance.page.locator(bar('Busy')).evaluate(label => {
+              const title = label.querySelector('.kanban-view__swimlane-title')!.getBoundingClientRect();
+              const counts = Array.from(label.querySelectorAll('.kanban-view__swimlane-column-count'))
+                .map(count => count.getBoundingClientRect())
+                .filter(box => box.width > 0);
+              return {
+                hasCounts: counts.length > 0,
+                offTheRow: counts.filter(box => Math.abs(box.top + box.height / 2 - (title.top + title.height / 2)) > 2).length,
+              };
+            })).toEqual({ hasCounts: true, offTheRow: 0 });
           });
 
           test('each column card count on the name\'s row sits right under the column header\'s count', async () => {
@@ -600,13 +632,16 @@ test.describe('with a swimlane collapsed', () => {
         bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, dataTransfer: new DataTransfer(),
       }));
       fire(source, 'dragstart');
-      const point = new Function('board', `return (${at})(board)`)(boardEl);
-      const target = document.elementFromPoint(point.x, point.y);
-      if (!target) throw new Error(`nothing at ${point.x},${point.y} in a ${innerWidth}x${innerHeight} window`);
-      const accepted = !fire(target, 'dragover', point);
-      if (accepted) fire(target, 'drop', point);
-      fire(source, 'dragend');
-      if (!accepted) throw new Error(`the bar refused the drag over ${target.className}`);
+      try {
+        const point = new Function('board', `return (${at})(board)`)(boardEl);
+        const target = document.elementFromPoint(point.x, point.y);
+        if (!target) throw new Error(`nothing at ${point.x},${point.y} in a ${innerWidth}x${innerHeight} window`);
+        const accepted = !fire(target, 'dragover', point);
+        if (accepted) fire(target, 'drop', point);
+        if (!accepted) throw new Error(`the bar refused the drag over ${target.className}`);
+      } finally {
+        fire(source, 'dragend');
+      }
     }, { at: at.toString(), sourcePath });
   };
 
