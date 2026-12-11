@@ -18,7 +18,25 @@ function makeTask(path: string, status: string): TaskInfo {
 	return { path, title: path, status, priority: "normal", archived: false } as TaskInfo;
 }
 
-async function openBoard({ boardWidth = 1200, columnWidth = 280 } = {}) {
+const defaultLanes = () =>
+	new Map([
+		[
+			"Waiting on the quarterly release review",
+			new Map([
+				["open", [makeTask("a.md", "open"), makeTask("b.md", "open")]],
+				["done", [makeTask("c.md", "done")]],
+			]),
+		],
+		["Later", new Map([["open", []], ["done", []]])],
+	]);
+
+async function openBoard({
+	boardWidth = 1200,
+	columnWidth = 280,
+	lanes = defaultLanes(),
+	columns = ["open", "done"],
+	realDropHandlers = false,
+} = {}) {
 	const plugin = {
 		app: {
 			metadataCache: { getFirstLinkpathDest: () => null, getFileCache: () => undefined },
@@ -61,24 +79,10 @@ async function openBoard({ boardWidth = 1200, columnWidth = 280 } = {}) {
 	internals.getVisibleProperties = () => [];
 	internals.setupColumnHeaderDragHandlers = jest.fn();
 	internals.setupSwimLaneLabelDragHandlers = jest.fn();
-	internals.setupSwimLaneCellDragDrop = jest.fn();
+	if (!realDropHandlers) internals.setupSwimLaneCellDragDrop = jest.fn();
 	internals.renderEmptyCellHint = jest.fn();
 	internals.createAddTaskButton = jest.fn();
-	await internals.renderSwimLaneTable(
-		new Map([
-			[
-				"Waiting on the quarterly release review",
-				new Map([
-					["open", [makeTask("a.md", "open"), makeTask("b.md", "open")]],
-					["done", [makeTask("c.md", "done")]],
-				]),
-			],
-			["Later", new Map([["open", []], ["done", []]])],
-		]),
-		["open", "done"],
-		new Map(),
-		"status"
-	);
+	await internals.renderSwimLaneTable(lanes, columns, new Map(), "status");
 	internals.updateBoardLayout();
 
 	return {
@@ -142,12 +146,22 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 	});
 
 	it("takes drops on each column of a lane's bar into that column and lane", async () => {
-		const { bar, internals } = await openBoard();
+		const { bar, internals } = await openBoard({ realDropHandlers: true });
+		internals.handleTaskDrop = jest.fn();
+		internals.performOptimisticReorder = jest.fn(() => false);
 		const slots = Array.from(bar("Later").querySelectorAll<HTMLElement>(".kanban-view__swimlane-label-slot"));
 
+		for (const slot of slots) {
+			internals.draggedTaskPath = "a.md";
+			slot.dispatchEvent(new Event("drop", { bubbles: true }));
+			await new Promise(resolve => setTimeout(resolve, 0));
+		}
+
 		expect(slots.map(slot => slot.style.gridColumn)).toEqual(["1", "2"]);
-		expect(internals.setupSwimLaneCellDragDrop).toHaveBeenCalledWith(slots[0], "open", "Later");
-		expect(internals.setupSwimLaneCellDragDrop).toHaveBeenCalledWith(slots[1], "done", "Later");
+		expect(internals.handleTaskDrop.mock.calls.map(([path, column, lane]: string[]) => [path, column, lane])).toEqual([
+			["a.md", "open", "Later"],
+			["a.md", "done", "Later"],
+		]);
 	});
 
 	it("lets a touch drag drop on a column of a lane's bar", async () => {
@@ -253,5 +267,90 @@ describe("Kanban swimlane bar column counts", () => {
 		expect(patched).toBe(true);
 		expect(columnCounts(bar("Waiting on the quarterly release review"))).toEqual([["open", "2"], ["done", "0"]]);
 		expect(columnCounts(bar("Later"))).toEqual([["open", "1"], ["done", "0"]]);
+	});
+});
+
+describe("Kanban swimlane counts when lane and column names contain '::'", () => {
+	// Lane "A" with column "B::C" and lane "A::B" with column "C" both read as "A::B::C" when joined with "::".
+	const movedCard = makeTask("a2.md", "C");
+	const openCollidingBoard = () =>
+		openBoard({
+			columns: ["B::C", "C", "D"],
+			lanes: new Map([
+				["A", new Map([["B::C", [makeTask("a1.md", "B::C")]], ["C", [movedCard]], ["D", []]])],
+				[
+					"A::B",
+					new Map([
+						["B::C", []],
+						["C", [makeTask("b1.md", "C"), makeTask("b2.md", "C"), makeTask("b3.md", "C")]],
+						["D", []],
+					]),
+				],
+			]),
+		});
+	const moveFromCToD = (internals: any, lane: string, card: TaskInfo, otherCards: TaskInfo[]) => {
+		internals.taskInfoCache.set(card.path, card);
+		internals.setCurrentVisibleTaskPaths([...otherCards, card]);
+		return internals.applySuccessfulKanbanDropLocally({
+			path: card.path,
+			dropPlan: {
+				path: card.path,
+				sourceColumn: "C",
+				sourceSwimlane: lane,
+				needsGroupUpdate: true,
+				needsSwimlaneUpdate: false,
+				groupByFrontmatterKey: "status",
+				groupByTaskProp: "status",
+				swimlaneTaskProp: null,
+				changedTaskProp: "status",
+				oldPropValue: "C",
+				newPropValue: "D",
+				newGroupValue: "D",
+				newSwimLaneValue: lane,
+				isGroupByListProperty: false,
+				isSwimlaneListProperty: false,
+			},
+			sortOrderPlan: null,
+			updatedTask: { ...card, status: "D" },
+			optimisticReorderApplied: true,
+		});
+	};
+	const dropWithinLaneA = (internals: any) => moveFromCToD(internals, "A", movedCard, [makeTask("a1.md", "B::C")]);
+	const columnCounts = (bar: HTMLElement) =>
+		Array.from(bar.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")).map(
+			count => [count.dataset.countColumn, count.textContent]
+		);
+
+	it("keeps each lane's column counts to its own cards after a card moves", async () => {
+		const { bar, internals } = await openCollidingBoard();
+
+		expect(dropWithinLaneA(internals)).toBe(true);
+
+		expect(columnCounts(bar("A"))).toEqual([["B::C", "1"], ["C", "0"], ["D", "1"]]);
+		expect(columnCounts(bar("A::B"))).toEqual([["B::C", "0"], ["C", "3"], ["D", "0"]]);
+	});
+
+	it("keeps each lane's total to its own cards after a card moves", async () => {
+		const { bar, internals } = await openCollidingBoard();
+
+		expect(dropWithinLaneA(internals)).toBe(true);
+
+		expect(bar("A").querySelector(".kanban-view__swimlane-count")!.textContent).toBe("2");
+	});
+
+	it("keeps a column header count to that column's cards after a card moves", async () => {
+		// Column "B::C" ends with "::C", so a suffix match on "::C" would count its card in column "C".
+		const leaving = makeTask("c1.md", "C");
+		const staying = makeTask("x1.md", "B::C");
+		const { header, internals } = await openBoard({
+			columns: ["B::C", "C", "D"],
+			lanes: new Map([["L", new Map([["B::C", [staying]], ["C", [leaving]], ["D", []]])]]),
+		});
+
+		expect(moveFromCToD(internals, "L", leaving, [staying])).toBe(true);
+
+		const headerCount = (column: string) =>
+			header().querySelector(`.kanban-view__column-header-cell[data-column-key="${column}"] .kanban-view__column-count`)!.textContent!.trim();
+		expect(["B::C", "C", "D"].map(headerCount)).toEqual(["1", "0", "1"]);
 	});
 });
