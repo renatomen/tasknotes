@@ -100,7 +100,9 @@ const longNameLayout = () => instance.page.locator(bar(longLane)).evaluate(label
   const title = label.querySelector<HTMLElement>('.kanban-view__swimlane-title')!;
   const total = label.querySelector('.kanban-view__swimlane-count')!.getBoundingClientRect();
   const name = label.querySelector('.kanban-view__swimlane-label-content')!.getBoundingClientRect();
-  const board = label.closest('.kanban-view__board')!.getBoundingClientRect();
+  const boardEl = label.closest<HTMLElement>('.kanban-view__board')!;
+  const board = boardEl.getBoundingClientRect();
+  const contentRight = board.left + boardEl.clientLeft + boardEl.clientWidth - parseFloat(getComputedStyle(boardEl).paddingRight);
   const box = title.getBoundingClientRect();
   const style = getComputedStyle(title);
   return {
@@ -109,6 +111,7 @@ const longNameLayout = () => instance.page.locator(bar(longLane)).evaluate(label
     oneLine: box.height < (parseFloat(style.lineHeight) || 20) * 1.5,
     totalOnNameRow: Math.abs(total.top + total.height / 2 - (box.top + box.height / 2)) <= 2,
     totalAfterName: total.left >= box.right - 1,
+    totalInsideBoard: total.right <= contentRight + 1,
     spareBar: Math.round(board.right - name.right),
   };
 });
@@ -119,9 +122,9 @@ test('a long swimlane name that fits the bar shows in full, on one line, with it
 });
 
 test('a swimlane name too long for the bar is cut short with an ellipsis and keeps its full name for screen readers', async () => {
-  await setObsidianViewport(instance.page, { width: 700, height: 700 });
+  await setObsidianViewport(instance.page, { width: 560, height: 700 });
   try {
-    await expect.poll(longNameLayout).toMatchObject({ cut: true, ellipsis: true, oneLine: true, totalOnNameRow: true, totalAfterName: true });
+    await expect.poll(longNameLayout).toMatchObject({ cut: true, ellipsis: true, oneLine: true, totalOnNameRow: true, totalAfterName: true, totalInsideBoard: true });
     await expect(instance.page.locator(`${bar(longLane)} .kanban-view__swimlane-title`)).toHaveAttribute('aria-label', longLane);
   } finally {
     await setObsidianViewport(instance.page, { width: 1100, height: 700 });
