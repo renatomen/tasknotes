@@ -425,7 +425,7 @@ const countsOffTheNameRowWithRoomOnIt = () => instance.page.locator(`${activeBoa
       .filter(box => box.width > 0)
       .every(box => box.left >= nameOnTheRow.right || box.right <= nameOnTheRow.left);
     label.classList.toggle('kanban-view__swimlane-label--counts-below', below);
-    return offTheRow && roomOnTheRow ? [(label as HTMLElement).dataset.swimlaneKey] : [];
+    return offTheRow && (roomOnTheRow || !below) ? [(label as HTMLElement).dataset.swimlaneKey] : [];
   }));
 
 
