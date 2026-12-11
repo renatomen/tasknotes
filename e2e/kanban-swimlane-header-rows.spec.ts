@@ -356,17 +356,27 @@ const countsMeetingTheName = () => instance.page.locator(`${activeBoard} .kanban
       .map(({ count }) => `${(label as HTMLElement).dataset.swimlaneKey}: ${count.dataset.countColumn}`);
   }));
 
-const namesCovered = () => instance.page.locator(`${activeBoard} .kanban-view__swimlane-label`).evaluateAll(labels =>
-  labels.flatMap(label => {
-    const content = label.querySelector<HTMLElement>('.kanban-view__swimlane-label-content')!;
-    const { left, right, top, bottom } = label.querySelector('.kanban-view__swimlane-title')!.getBoundingClientRect();
-    if (top < 0 || bottom > window.innerHeight) return [];
-    const middle = (top + bottom) / 2;
-    return [left + 2, (left + right) / 2, right - 2]
-      .map(x => document.elementFromPoint(x, middle))
-      .filter(hit => !hit || !content.contains(hit))
-      .map(hit => `${(label as HTMLElement).dataset.swimlaneKey}: ${hit?.className}`);
-  }));
+const namesCovered = async () => {
+  const lanes = await instance.page.locator(`${activeBoard} .kanban-view__swimlane-label`)
+    .evaluateAll(labels => labels.map(label => (label as HTMLElement).dataset.swimlaneKey!));
+  const covered = lanes.length === 0 ? ['no swimlane names on the board'] : [];
+  for (const lane of lanes) {
+    await instance.page.locator(bar(lane)).evaluate(label => label.scrollIntoView({ block: 'center', inline: 'nearest' }));
+    await instance.page.evaluate(() => new Promise(requestAnimationFrame));
+    covered.push(...await instance.page.locator(bar(lane)).evaluate(label => {
+      const content = label.querySelector<HTMLElement>('.kanban-view__swimlane-label-content')!;
+      const { left, right, top, bottom } = label.querySelector('.kanban-view__swimlane-title')!.getBoundingClientRect();
+      if (top < 0 || bottom > window.innerHeight) return [`${(label as HTMLElement).dataset.swimlaneKey}: not on screen`];
+      const middle = (top + bottom) / 2;
+      return [left + 2, (left + right) / 2, right - 2]
+        .map(x => document.elementFromPoint(x, middle))
+        .filter(hit => !hit || !content.contains(hit))
+        .map(hit => `${(label as HTMLElement).dataset.swimlaneKey}: ${hit?.className}`);
+    }));
+  }
+  await board().evaluate(el => el.scrollTo({ top: 0, left: 0 }));
+  return covered;
+};
 
 const addButtonsOffTheNameRow = () => instance.page.locator(`${activeBoard} .kanban-view__swimlane-label`).evaluateAll(labels =>
   labels.flatMap(label => {
@@ -380,12 +390,18 @@ const addButtonsOffTheNameRow = () => instance.page.locator(`${activeBoard} .kan
 const countsOffTheNameRowWithRoomOnIt = () => instance.page.locator(`${activeBoard} .kanban-view__swimlane-label`).evaluateAll(labels =>
   labels.flatMap(label => {
     const title = label.querySelector('.kanban-view__swimlane-title')!.getBoundingClientRect();
-    const name = label.querySelector('.kanban-view__swimlane-label-content')!.getBoundingClientRect();
     const counts = Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-column-count'))
       .map(count => count.getBoundingClientRect())
       .filter(box => box.width > 0);
     const offTheRow = counts.some(box => Math.abs(box.top + box.height / 2 - (title.top + title.height / 2)) > 2);
-    const roomOnTheRow = counts.every(box => box.left >= name.right || box.right <= name.left);
+    const below = label.classList.contains('kanban-view__swimlane-label--counts-below');
+    label.classList.remove('kanban-view__swimlane-label--counts-below');
+    const nameOnTheRow = label.querySelector('.kanban-view__swimlane-label-content')!.getBoundingClientRect();
+    const roomOnTheRow = Array.from(label.querySelectorAll<HTMLElement>('.kanban-view__swimlane-column-count'))
+      .map(count => count.getBoundingClientRect())
+      .filter(box => box.width > 0)
+      .every(box => box.left >= nameOnTheRow.right || box.right <= nameOnTheRow.left);
+    label.classList.toggle('kanban-view__swimlane-label--counts-below', below);
     return offTheRow && roomOnTheRow ? [(label as HTMLElement).dataset.swimlaneKey] : [];
   }));
 
