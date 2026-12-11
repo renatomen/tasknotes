@@ -91,8 +91,11 @@ async function openBoard({ boardWidth = 1200, columnWidth = 280 } = {}) {
 	};
 }
 
+const elementFromPoint = document.elementFromPoint;
+
 afterEach(() => {
 	document.body.empty();
+	document.elementFromPoint = elementFromPoint;
 });
 
 describe("Kanban swimlane names in a bar above each lane", () => {
@@ -135,6 +138,15 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 		internals.updateSwimLaneCountDisplay("Later");
 
 		expect(bar("Later").querySelector(".kanban-view__swimlane-count")?.textContent).toBe("(1)");
+	});
+
+	it("takes drops on each column of a lane's bar into that column and lane", async () => {
+		const { bar, internals } = await openBoard();
+		const slots = Array.from(bar("Later").querySelectorAll<HTMLElement>(".kanban-view__swimlane-label-slot"));
+
+		expect(slots.map(slot => slot.style.gridColumn)).toEqual(["1", "2"]);
+		expect(internals.setupSwimLaneCellDragDrop).toHaveBeenCalledWith(slots[0], "open", "Later");
+		expect(internals.setupSwimLaneCellDragDrop).toHaveBeenCalledWith(slots[1], "done", "Later");
 	});
 
 	it("lets a touch drag drop on a column of a lane's bar", async () => {
