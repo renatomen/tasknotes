@@ -73,7 +73,7 @@ it("a swimlane total recounted after its tasks change shows the number in the re
 
 	view.setSortScopePathsForScope("open", "Busy", tasks("open", 1000).map(task => task.path));
 	view.setSortScopePathsForScope("done", "Busy", tasks("done", 234).map(task => task.path));
-	view.updateSwimLaneCountDisplay("Busy");
+	view.updateCountDisplaysForScope("open", "Busy");
 
 	expect(view.boardEl.querySelector(".kanban-view__swimlane-count").textContent).toBe("1.234");
 });
