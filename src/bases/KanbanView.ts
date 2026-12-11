@@ -2285,6 +2285,7 @@ export class KanbanView extends BasesViewBase {
 	private moveSwimLaneCountsOffTheirNames(board: HTMLElement): void {
 		const rtl = getComputedStyle(board).direction === "rtl";
 		const labels = Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row > .kanban-view__swimlane-label"));
+		const { scrollTop, scrollLeft } = board;
 		labels.forEach(label => label.classList.remove("kanban-view__swimlane-label--counts-below"));
 		const crowded = labels.map(label => {
 			const nameEnd = label.querySelector<HTMLElement>(":scope > .kanban-view__swimlane-label-content")?.getBoundingClientRect().width ?? 0;
@@ -2295,6 +2296,9 @@ export class KanbanView extends BasesViewBase {
 			});
 		});
 		labels.forEach((label, index) => label.classList.toggle("kanban-view__swimlane-label--counts-below", crowded[index]));
+		// Measuring without the count lines can shrink the board enough to clamp its scroll
+		board.scrollTop = scrollTop;
+		board.scrollLeft = scrollLeft;
 	}
 
 	private renderColumnCount(container: HTMLElement, groupKey: string, taskCount: number): void {
