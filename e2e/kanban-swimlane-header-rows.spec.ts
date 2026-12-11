@@ -397,7 +397,7 @@ const namesCovered = async () => {
         .map(hit => `${(label as HTMLElement).dataset.swimlaneKey}: ${hit?.className}`);
     }));
   }
-  await board().evaluate(el => el.scrollTo({ top: 0, left: 0 }));
+  await scrollBoard({ top: 0, left: 0 });
   return covered;
 };
 
