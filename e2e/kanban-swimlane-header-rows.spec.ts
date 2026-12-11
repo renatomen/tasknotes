@@ -437,6 +437,30 @@ for (const phone of [false, true]) {
           await expect.poll(countsOffTheNameRowWithRoomOnIt).toEqual([]);
         });
 
+        if (collapsed.length === 4) {
+          test('a name that fits a column less its add button keeps its total lined up with the others', async () => {
+            await instance.page.locator(bar('Quiet')).evaluate(label => {
+              const board = label.closest<HTMLElement>('.kanban-view__board')!;
+              const target = parseFloat(getComputedStyle(board).getPropertyValue('--kanban-column-width')) - 82;
+              const area = label.querySelector<HTMLElement>('.kanban-view__swimlane-label-content')!;
+              const title = label.querySelector<HTMLElement>('.kanban-view__swimlane-title')!;
+              const total = label.querySelector<HTMLElement>('.kanban-view__swimlane-count')!;
+              const style = getComputedStyle(area);
+              const text = document.createRange();
+              const contentWidth = () => {
+                text.selectNodeContents(title);
+                return text.getBoundingClientRect().right - area.getBoundingClientRect().left + parseFloat(style.columnGap)
+                  + total.getBoundingClientRect().width + parseFloat(style.paddingInlineEnd);
+              };
+              title.textContent = 'Quiet';
+              while (contentWidth() < target) title.textContent += 'e';
+            });
+            const totalEnd = (lane: string) => instance.page.locator(`${bar(lane)} .kanban-view__swimlane-count`)
+              .evaluate(total => Math.round(total.getBoundingClientRect().right));
+            expect(Math.abs(await totalEnd('Quiet') - await totalEnd('Busy'))).toBeLessThanOrEqual(1);
+          });
+        }
+
         if (collapsed.length === 0) {
           test('a short-named swimlane keeps its counts on the name\'s row', async () => {
             await expect(instance.page.locator(bar('Busy'))).not.toHaveClass(/kanban-view__swimlane-label--counts-below/);
