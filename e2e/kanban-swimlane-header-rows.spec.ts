@@ -335,7 +335,7 @@ test.describe('with a swimlane collapsed', () => {
       return Array.from(board.querySelectorAll<HTMLElement>('.kanban-view__column-header-cell'))
         .find(cell => cell.getBoundingClientRect().left <= x && x < cell.getBoundingClientRect().right)?.dataset.columnKey;
     });
-    expect(column).toBeTruthy();
+    expect(column, 'column under the count, which must differ from the card\'s own').toMatch(/^(?!done$)./);
     await dropOnQuietBar(`${folder}/Done one.md`, board => {
       const count = board.querySelector('.kanban-view__swimlane-label[data-swimlane-key="Quiet"] .kanban-view__swimlane-count')!.getBoundingClientRect();
       return { x: count.left + count.width / 2, y: count.top + count.height / 2 };
