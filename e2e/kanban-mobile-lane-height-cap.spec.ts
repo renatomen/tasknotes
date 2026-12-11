@@ -16,14 +16,12 @@ test.beforeAll(async () => {
     const plugin = app.plugins.plugins.tasknotes;
     const status = plugin.fieldMapper.toUserField('status');
     await app.vault.createFolder(folder);
-    for (let i = 0; i < 14; i++) {
-      await app.vault.create(`${folder}/Busy ${i}.md`, `---\n${status}: open\nlane: Busy\ntags: [${plugin.settings.taskTag}]\n---\n`);
+    for (const [lane, count] of [['Busy', 14], ['Crowded', 24]] as const) {
+      for (let i = 0; i < count; i++) {
+        await app.vault.create(`${folder}/${lane} ${i}.md`, `---\n${status}: open\nlane: ${lane}\ntags: [${plugin.settings.taskTag}]\n---\n`);
+      }
     }
-    for (let i = 0; i < 24; i++) {
-      await app.vault.create(`${folder}/Crowded ${i}.md`, `---\n${status}: open\nlane: Crowded\ntags: [${plugin.settings.taskTag}]\n---\n`);
-    }
-    await app.vault.create(basePath, content);
-    await app.workspace.getLeaf(false).openFile(app.vault.getAbstractFileByPath(basePath));
+    await app.workspace.getLeaf(false).openFile(await app.vault.create(basePath, content));
   }, {
     folder,
     basePath,
@@ -59,17 +57,22 @@ const lastCardOverhang = (lane: string) => instance.page.locator(activeBoard).ev
   const row = board.querySelector(`.kanban-view__swimlane-column[data-swimlane="${lane}"]`)!.closest<HTMLElement>('.kanban-view__swimlane-row')!;
   for (const scroller of [board, ...row.querySelectorAll<HTMLElement>('.kanban-view__tasks-container')]) scroller.scrollTop = scroller.scrollHeight;
   await new Promise(requestAnimationFrame);
-  const cards = [...row.querySelectorAll('.kanban-view__card-wrapper')];
-  const last = cards.at(-1)!.getBoundingClientRect();
-  return { rowHeight: Math.round(row.getBoundingClientRect().height), overhang: Math.round(last.bottom - row.getBoundingClientRect().bottom) };
+  const cards = [...row.querySelectorAll<HTMLElement>('.kanban-view__card-wrapper')];
+  const cardIndex = (card: HTMLElement) => Number(card.dataset.virtualIndex ?? cards.indexOf(card));
+  const lastCard = cards.reduce((last, card) => cardIndex(card) >= cardIndex(last) ? card : last);
+  const rowBox = row.getBoundingClientRect();
+  return {
+    shownCards: cardIndex(lastCard) + 1,
+    rowTallerThanLimit: rowBox.height > 300,
+    overhang: Math.max(0, Math.round(lastCard.getBoundingClientRect().bottom - rowBox.bottom)),
+  };
 }, lane);
 
 test('on mobile, the last card of a long swimlane is not cut off by the swimlane', async () => {
-  await expect.poll(async () => (await lastCardOverhang('Busy')).overhang).toBeLessThanOrEqual(0);
-  expect((await lastCardOverhang('Busy')).rowHeight, 'px the swimlane is tall, past its 300px limit').toBeGreaterThan(300);
+  await expect.poll(() => lastCardOverhang('Busy')).toEqual({ shownCards: 14, rowTallerThanLimit: true, overhang: 0 });
 });
 
-test('on mobile, the last card of a swimlane long enough to scroll its cards is not cut off', async () => {
+test('on mobile, the last card of a swimlane with many cards is not cut off', async () => {
   await expect(instance.page.locator(`${activeBoard} .kanban-view__tasks-container--virtual`)).toHaveCount(1);
-  await expect.poll(async () => (await lastCardOverhang('Crowded')).overhang).toBeLessThanOrEqual(0);
+  await expect.poll(() => lastCardOverhang('Crowded')).toEqual({ shownCards: 24, rowTallerThanLimit: true, overhang: 0 });
 });

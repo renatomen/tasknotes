@@ -480,7 +480,7 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     position: sticky;
     inset-inline-start: 0;
     box-sizing: border-box;
-    --kanban-swimlane-name-room: min(var(--kanban-swimlane-board-width, 100%), var(--kanban-swimlane-tracks-width, 100%));
+    --kanban-swimlane-name-room: min(var(--kanban-swimlane-board-width, 100%), 100%);
     /* A column wide, short of its count and add button, so the counts of names that fit line up */
     width: max-content;
     min-width: min(max(10em, calc(var(--kanban-column-width, 280px) - var(--kanban-bar-name-stop))), var(--kanban-swimlane-name-room));
@@ -702,7 +702,7 @@ body.is-mobile .kanban-view__swimlane-label {
 }
 
 .tasknotes-plugin .kanban-view__swimlane-row--empty .kanban-view__swimlane-label {
-    padding-block: var(--tn-space-1);
+    --kanban-swimlane-bar-padding: var(--tn-space-1);
 }
 
 .tasknotes-plugin .kanban-view__swimlane-row--empty .kanban-view__swimlane-column {

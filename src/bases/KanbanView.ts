@@ -2254,11 +2254,12 @@ export class KanbanView extends BasesViewBase {
 		});
 		board.style.setProperty("--kanban-column-width", `${width}px`);
 		if (swimlanes) {
-			const boardStyle = getComputedStyle(board);
-			const contentWidth = board.clientWidth - parseFloat(boardStyle.paddingLeft) - parseFloat(boardStyle.paddingRight);
+			const boardStyle = board.ownerDocument.defaultView?.getComputedStyle(board);
+			const contentWidth = board.clientWidth - (parseFloat(boardStyle?.paddingLeft ?? "0") || 0) - (parseFloat(boardStyle?.paddingRight ?? "0") || 0);
 			board.style.setProperty("--kanban-swimlane-board-width", `${contentWidth}px`);
+			const template = tracks.join(" ");
 			for (const row of Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row"))) {
-				row.style.gridTemplateColumns = tracks.join(" ");
+				row.style.gridTemplateColumns = template;
 				Array.from(row.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column")).forEach((cell, index) => {
 					cell.classList.toggle("kanban-view__column--collapsed", collapsed[index] ?? false);
 				});
@@ -2266,7 +2267,6 @@ export class KanbanView extends BasesViewBase {
 					slot.classList.toggle("kanban-view__swimlane-label-slot--collapsed", collapsed[index] ?? false);
 				});
 			}
-			board.style.setProperty("--kanban-swimlane-tracks-width", `${columns.reduce((sum, column) => sum + column.offsetWidth, 0)}px`);
 		}
 		// Measured after the header row takes its new tracks, or a collapse reads its old height
 		const headerHeight = board.querySelector<HTMLElement>(".kanban-view__swimlane-row--header")?.offsetHeight;

@@ -395,7 +395,7 @@ body.is-mobile .tasknotes-plugin .kanban-view__column-title {
     background: var(--background-modifier-border);
     color: var(--tn-text-muted);
     font-size: var(--tn-ui-type-xs);
-    font-weight: 400;
+    font-weight: var(--tn-font-weight-normal);
     line-height: 1.4;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -742,6 +742,12 @@ body.is-mobile .tasknotes-plugin .kanban-view__column--collapsed {
 /* The touch-target minimum leaves no room for the status icon in the collapsed strip */
 body.is-mobile .tasknotes-plugin .kanban-view__column-header-cell.kanban-view__column--collapsed > .kanban-view__column-icon ~ .kanban-view__column-collapse-button {
     min-width: var(--tn-control-sm);
+}
+
+body.is-mobile .tasknotes-plugin .kanban-view__column-header-cell.kanban-view__column--collapsed > .kanban-view__column-icon ~ .kanban-view__column-collapse-button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
 }
 
 body.is-mobile .tasknotes-plugin .kanban-view__board--swimlanes {
