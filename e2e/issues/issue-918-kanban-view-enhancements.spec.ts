@@ -271,13 +271,13 @@ test.describe('Issue #918: Kanban view enhancements', () => {
       const firstCount = await columnCount.first().textContent();
       console.log(`Current column count format: ${firstCount}`);
 
-      // Check format - currently just "(N)"
-      // After implementation with WIP limit: "(N/M)"
+      // Check format - currently just "N"
+      // After implementation with WIP limit: "N/M"
       if (firstCount) {
         const hasWipFormat = /^\d+\/\d+$/.test(firstCount);
         console.log(`Has WIP format (N/M): ${hasWipFormat}`);
 
-        // The issue specifically shows "(0/5)" format
+        // The issue specifically shows "0/5" format
         // This test documents that expectation
       }
     });
