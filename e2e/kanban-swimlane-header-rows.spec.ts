@@ -307,13 +307,16 @@ test.describe('with a swimlane collapsed', () => {
         bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, dataTransfer: new DataTransfer(),
       }));
       fire(source, 'dragstart');
-      const point = new Function('board', `return (${at})(board)`)(boardEl);
-      const target = document.elementFromPoint(point.x, point.y);
-      if (!target) throw new Error(`nothing at ${point.x},${point.y} in a ${innerWidth}x${innerHeight} window`);
-      const accepted = !fire(target, 'dragover', point);
-      if (accepted) fire(target, 'drop', point);
-      fire(source, 'dragend');
-      if (!accepted) throw new Error(`the bar refused the drag over ${target.className}`);
+      try {
+        const point = new Function('board', `return (${at})(board)`)(boardEl);
+        const target = document.elementFromPoint(point.x, point.y);
+        if (!target) throw new Error(`nothing at ${point.x},${point.y} in a ${innerWidth}x${innerHeight} window`);
+        const accepted = !fire(target, 'dragover', point);
+        if (accepted) fire(target, 'drop', point);
+        if (!accepted) throw new Error(`the bar refused the drag over ${target.className}`);
+      } finally {
+        fire(source, 'dragend');
+      }
     }, { at: at.toString(), sourcePath });
   };
 
