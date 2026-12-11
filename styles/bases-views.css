@@ -455,8 +455,8 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     --kanban-bar-control: var(--tn-control-sm);
     --kanban-bar-header-inset: var(--tn-space-2);
     --kanban-bar-count-width: calc(2.5 * var(--tn-ui-type-xs));
-    /* The name stops short of the first column's count and add button */
     --kanban-bar-slot-end: calc(var(--kanban-bar-header-inset) + var(--tn-control-sm) + var(--tn-space-half));
+    /* The name stops short of the first column's count and add button */
     --kanban-bar-first-count-space: calc(var(--kanban-bar-slot-end) + var(--kanban-bar-control) + var(--kanban-bar-count-width) + 2 * var(--tn-space-half));
     padding-block: var(--kanban-swimlane-bar-padding);
     position: sticky;
@@ -478,9 +478,9 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     inset-inline-start: 0;
     box-sizing: border-box;
     --kanban-swimlane-name-room: min(var(--kanban-swimlane-board-width, 100%), var(--kanban-swimlane-tracks-width, 100%));
-    /* At least a column wide, so the counts of names that fit one line up */
+    /* A column wide, short of its count and add button, so the counts of names that fit line up */
     width: max-content;
-    min-width: min(var(--kanban-column-width, 280px), var(--kanban-swimlane-name-room));
+    min-width: min(max(10em, calc(var(--kanban-column-width, 280px) - var(--kanban-bar-first-count-space))), var(--kanban-swimlane-name-room));
     max-width: var(--kanban-swimlane-name-room);
     padding-inline: var(--kanban-swimlane-bar-padding);
     display: flex;
