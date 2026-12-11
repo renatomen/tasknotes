@@ -2281,6 +2281,7 @@ export class KanbanView extends BasesViewBase {
 	private moveSwimLaneCountsOffTheirNames(board: HTMLElement): void {
 		const rtl = getComputedStyle(board).direction === "rtl";
 		const labels = Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row > .kanban-view__swimlane-label"));
+		labels.forEach(label => label.classList.remove("kanban-view__swimlane-label--counts-below"));
 		const crowded = labels.map(label => {
 			const nameEnd = label.querySelector<HTMLElement>(":scope > .kanban-view__swimlane-label-content")?.getBoundingClientRect().width ?? 0;
 			const bar = label.getBoundingClientRect();

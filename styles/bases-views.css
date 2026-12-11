@@ -457,8 +457,10 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     --kanban-bar-header-inset: var(--tn-space-2);
     --kanban-bar-count-width: calc(2.5 * var(--tn-ui-type-xs));
     --kanban-bar-slot-end: calc(var(--kanban-bar-header-inset) + var(--tn-control-sm) + var(--tn-space-half));
-    /* The name stops short of the first column's count and add button */
-    --kanban-bar-first-count-space: calc(var(--kanban-bar-slot-end) + var(--kanban-bar-control) + var(--kanban-bar-count-width) + 2 * var(--tn-space-half));
+    /* The name stops short of the first column's add button, and of its count when that shares the row */
+    --kanban-bar-first-add-space: calc(var(--kanban-bar-slot-end) + var(--kanban-bar-control) + var(--tn-space-half));
+    --kanban-bar-first-count-space: calc(var(--kanban-bar-first-add-space) + var(--kanban-bar-count-width) + var(--tn-space-half));
+    --kanban-bar-name-stop: var(--kanban-bar-first-count-space);
     padding-block: var(--kanban-swimlane-bar-padding);
     position: sticky;
     top: calc(var(--kanban-swimlane-header-height, 0px) - var(--kanban-board-padding, 0px));
@@ -481,7 +483,7 @@ body.is-popout-window .markdown-embed .tn-tasknotesTaskList .tn-bases-items-cont
     --kanban-swimlane-name-room: min(calc(var(--kanban-swimlane-board-width, 100%) - 2 * var(--kanban-board-padding, 0px)), var(--kanban-swimlane-tracks-width, 100%));
     /* A column wide, short of its count and add button, so the counts of names that fit line up */
     width: max-content;
-    min-width: min(max(10em, calc(var(--kanban-column-width, 280px) - var(--kanban-bar-first-count-space))), var(--kanban-swimlane-name-room));
+    min-width: min(max(10em, calc(var(--kanban-column-width, 280px) - var(--kanban-bar-name-stop))), var(--kanban-swimlane-name-room));
     max-width: var(--kanban-swimlane-name-room);
     padding-inline: var(--kanban-swimlane-bar-padding);
     display: flex;
@@ -563,6 +565,7 @@ body.is-mobile .kanban-view__swimlane-label {
 
 /* Counts that would sit under the pinned name move to a row of their own, in the same columns */
 .kanban-view__swimlane-label--counts-below {
+    --kanban-bar-name-stop: var(--kanban-bar-first-add-space);
     --kanban-bar-count-line: calc(1.5 * var(--tn-ui-type-xs) + 2px);
     grid-template-rows: auto var(--kanban-bar-count-line);
 }
