@@ -2249,6 +2249,7 @@ export class KanbanView extends BasesViewBase {
 					cell.classList.toggle("kanban-view__column--collapsed", columns[index]?.classList.contains("kanban-view__column--collapsed") ?? false);
 				});
 			}
+			board.style.setProperty("--kanban-swimlane-tracks-width", `${columns.reduce((sum, column) => sum + column.offsetWidth, 0)}px`);
 		}
 		// Measured after the header row takes its new tracks, or a collapse reads its old height
 		const headerHeight = board.querySelector<HTMLElement>(".kanban-view__swimlane-row--header")?.offsetHeight;
