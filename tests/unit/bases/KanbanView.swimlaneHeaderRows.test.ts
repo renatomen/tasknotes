@@ -160,10 +160,14 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 	});
 
 	it("lets a touch drag drop on a column of a lane's bar", async () => {
-		const { bar, internals } = await openBoard();
+		const { board, bar, internals } = await openBoard();
 		const doneSlot = bar("Later").querySelectorAll<HTMLElement>(".kanban-view__swimlane-label-slot")[1];
+		const card = board.querySelector<HTMLElement>(".kanban-view__card-wrapper")!;
+		internals.initiateTouchDrag(card, makeTask("a.md", "open"), 0, 0);
 		document.elementFromPoint = () => doneSlot;
 
+		const touchPassesThroughThePinnedName = board.classList.contains("kanban-view__board--task-dragging");
+		expect(touchPassesThroughThePinnedName).toBe(true);
 		expect(internals.findDropTargetAt(0, 0)).toMatchObject({ groupKey: "done", swimLaneKey: "Later" });
 	});
 
