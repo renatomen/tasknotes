@@ -101,8 +101,8 @@ const longNameLayout = () => instance.page.locator(bar(longLane)).evaluate(label
   const total = label.querySelector('.kanban-view__swimlane-count')!.getBoundingClientRect();
   const name = label.querySelector('.kanban-view__swimlane-label-content')!.getBoundingClientRect();
   const boardEl = label.closest<HTMLElement>('.kanban-view__board')!;
-  const board = boardEl.getBoundingClientRect();
-  const contentRight = board.left + boardEl.clientLeft + boardEl.clientWidth - parseFloat(getComputedStyle(boardEl).paddingRight);
+  const boardBox = boardEl.getBoundingClientRect();
+  const contentRight = boardBox.left + boardEl.clientLeft + boardEl.clientWidth - parseFloat(getComputedStyle(boardEl).paddingRight);
   const box = title.getBoundingClientRect();
   const style = getComputedStyle(title);
   return {
@@ -112,7 +112,7 @@ const longNameLayout = () => instance.page.locator(bar(longLane)).evaluate(label
     totalOnNameRow: Math.abs(total.top + total.height / 2 - (box.top + box.height / 2)) <= 2,
     totalAfterName: total.left >= box.right - 1,
     totalInsideBoard: total.right <= contentRight + 1,
-    spareBar: Math.round(board.right - name.right),
+    spareBar: Math.round(boardBox.right - name.right),
   };
 });
 
@@ -312,6 +312,16 @@ test.describe('with a swimlane collapsed', () => {
     }, { at: at.toString(), sourcePath });
   };
 
+  const busyCard = async (name: string, state: string) => {
+    const path = `${folder}/${name}.md`;
+    await instance.page.evaluate(async ({ path, state }) => {
+      const app = (window as any).app;
+      const plugin = app.plugins.plugins.tasknotes;
+      await app.vault.create(path, `---\n${plugin.fieldMapper.toUserField('status')}: ${state}\nlane: Busy\ntags: [${plugin.settings.taskTag}]\n---\n`);
+    }, { path, state });
+    return path;
+  };
+
   const statusAndLane = (path: string) => instance.page.evaluate(path => {
     const app = (window as any).app;
     const plugin = app.plugins.plugins.tasknotes;
@@ -320,12 +330,13 @@ test.describe('with a swimlane collapsed', () => {
   }, path);
 
   test('a card dropped on a column of the collapsed bar moves into that swimlane and column', async () => {
-    await dropOnQuietBar(`${folder}/Long one.md`, board => {
+    const card = await busyCard('Dropped on a column', 'in-progress');
+    await dropOnQuietBar(card, board => {
       const header = board.querySelector('.kanban-view__column-header-cell[data-column-key="open"]')!.getBoundingClientRect();
       const laneBar = board.querySelector('.kanban-view__swimlane-label[data-swimlane-key="Quiet"]')!.getBoundingClientRect();
       return { x: header.right - 20, y: laneBar.top + laneBar.height / 2 };
     });
-    await expect.poll(() => statusAndLane(`${folder}/Long one.md`)).toBe('open / Quiet');
+    await expect.poll(() => statusAndLane(card)).toBe('open / Quiet');
   });
 
   test('a card dropped on the collapsed bar\'s count moves into the column under the count', async () => {
@@ -335,11 +346,12 @@ test.describe('with a swimlane collapsed', () => {
       return Array.from(board.querySelectorAll<HTMLElement>('.kanban-view__column-header-cell'))
         .find(cell => cell.getBoundingClientRect().left <= x && x < cell.getBoundingClientRect().right)?.dataset.columnKey;
     });
-    expect(column, 'column under the count, which must differ from the card\'s own').toMatch(/^(?!done$)./);
-    await dropOnQuietBar(`${folder}/Done one.md`, board => {
+    expect(column, 'column under the count, which must differ from the card\'s own').toMatch(/^(?!in-progress$)./);
+    const card = await busyCard('Dropped on a count', 'in-progress');
+    await dropOnQuietBar(card, board => {
       const count = board.querySelector('.kanban-view__swimlane-label[data-swimlane-key="Quiet"] .kanban-view__swimlane-count')!.getBoundingClientRect();
       return { x: count.left + count.width / 2, y: count.top + count.height / 2 };
     });
-    await expect.poll(() => statusAndLane(`${folder}/Done one.md`)).toBe(`${column} / Quiet`);
+    await expect.poll(() => statusAndLane(card)).toBe(`${column} / Quiet`);
   });
 });
