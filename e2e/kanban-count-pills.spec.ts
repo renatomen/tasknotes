@@ -25,7 +25,8 @@ const pills = (selector: string) => instance.page.locator(`${activeBoard} ${sele
   const box = count.getBoundingClientRect();
   return {
     text: count.textContent,
-    shown: box.height > 0,
+    shown: count.checkVisibility({ visibilityProperty: true }),
+    exceeded: count.classList.contains('kanban-view__column-count--exceeded'),
     filled: style.backgroundColor !== 'rgba(0, 0, 0, 0)',
     rounded: parseFloat(style.borderTopLeftRadius) >= box.height / 2 - 1,
     background: style.backgroundColor,
@@ -89,30 +90,34 @@ for (const theme of ['light', 'dark'] as const) {
 
     test('column counts show as pills with the bare number and any limit', async () => {
       await showView('Columns');
-      await expect.poll(async () => (await pills('.kanban-view__column-count')).filter(count => count.shown).map(count => count.text))
-        .toEqual(expect.arrayContaining(['2', '2/1']));
-      const counts = await pills('.kanban-view__column-count');
-      expect(notPills(counts)).toEqual([]);
+      await expect(async () => {
+        const counts = await pills('.kanban-view__column-count');
+        expect(counts.filter(count => count.shown).map(count => count.text)).toEqual(expect.arrayContaining(['2', '2/1']));
+        expect(notPills(counts)).toEqual([]);
+      }).toPass();
     });
 
     test('a count over its column limit stands out from the other pills', async () => {
       await showView('Columns');
-      await expect.poll(async () => (await pills('.kanban-view__column-count')).some(count => count.text === '2/1')).toBe(true);
-      const counts = await pills('.kanban-view__column-count');
-      const over = counts.find(count => count.text === '2/1')!;
-      const plain = counts.find(count => count.text === '2')!;
-      expect(over.background).not.toBe(plain.background);
-      expect(over.color).not.toBe(plain.color);
+      await expect(async () => {
+        const counts = await pills('.kanban-view__column-count');
+        const over = counts.find(count => count.text === '2/1')!;
+        const plain = counts.find(count => count.text === '2')!;
+        expect(over.exceeded).toBe(true);
+        expect(over.background).not.toBe(plain.background);
+        expect(over.color).not.toBe(plain.color);
+      }).toPass();
     });
 
     test('swimlane totals show as the same pills as the column counts', async () => {
       await showView('Lanes');
-      await expect.poll(async () => (await pills('.kanban-view__swimlane-count')).filter(count => count.shown).map(count => count.text))
-        .toEqual(['3', '1']);
-      const totals = await pills('.kanban-view__swimlane-count');
-      const columns = (await pills('.kanban-view__column-count')).filter(count => count.shown);
-      expect(notPills(totals)).toEqual([]);
-      expect(new Set(totals.map(count => count.background))).toEqual(new Set([columns.find(count => count.text === '2')!.background]));
+      await expect(async () => {
+        const totals = await pills('.kanban-view__swimlane-count');
+        const columns = (await pills('.kanban-view__column-count')).filter(count => count.shown);
+        expect(totals.filter(count => count.shown).map(count => count.text)).toEqual(['3', '1']);
+        expect(notPills(totals)).toEqual([]);
+        expect(new Set(totals.map(count => count.background))).toEqual(new Set([columns.find(count => count.text === '2')!.background]));
+      }).toPass();
     });
   });
 }
