@@ -167,6 +167,10 @@ export function normalizeKanbanWipLimitsConfig(value: unknown): Record<string, n
 	return result;
 }
 
+export function formatKanbanSwimLaneCount(taskCount: number): string {
+	return `(${uiNumber(taskCount)})`;
+}
+
 export function formatKanbanColumnCount(
 	taskCount: number,
 	wipLimit: number | null | undefined
