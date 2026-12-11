@@ -347,6 +347,29 @@ test('an add button scrolled under a pinned swimlane name passes behind it', asy
   }
 });
 
+test('a board scrolled to its end stays there when the counts below the swimlane names are measured again', async () => {
+  await setObsidianViewport(instance.page, { width: 1100, height: 700 });
+  await collapseOnly(fixtureCollapsed);
+  await expect.poll(() => instance.page.locator(`${activeBoard} .kanban-view__swimlane-label--counts-below`).count(),
+    'swimlanes with their counts below the name').toBeGreaterThan(0);
+  // Less overflow than one line of counts, so a pass that drops the lines while measuring loses the whole scroll
+  const overflowBy = (px: number) => board().evaluate(async (el, px) => {
+    el.style.flex = 'none';
+    el.style.height = `${el.getBoundingClientRect().height + el.scrollHeight - el.clientHeight - px}px`;
+    for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame);
+    return el.scrollHeight - el.clientHeight;
+  }, px);
+  try {
+    expect(await overflowBy(8), 'px the board overflows').toBe(8);
+    await scrollBoard({ top: 8 });
+    expect(await board().evaluate(el => el.scrollTop), 'scrolled to the end').toBe(8);
+    await overflowBy(9);
+    expect(await board().evaluate(el => el.scrollTop), 'scroll position after the board resized').toBe(8);
+  } finally {
+    await board().evaluate(el => { el.style.flex = ''; el.style.height = ''; });
+  }
+});
+
 const countsMeetingTheName = () => instance.page.locator(`${activeBoard} .kanban-view__swimlane-label`).evaluateAll(labels =>
   labels.flatMap(label => {
     const name = label.querySelector('.kanban-view__swimlane-label-content')!.getBoundingClientRect();
