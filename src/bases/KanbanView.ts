@@ -8,7 +8,6 @@ import { renderKanbanHeaderGlyph, resolveKanbanStatusColor } from "./kanbanStatu
 import { KanbanDragPreview } from "./kanbanDragPreview";
 import { createKanbanCardScroller } from "./kanbanCardScroller";
 import { displayError } from "../i18n/runtime";
-import { uiNumber } from "../i18n/formatters";
 import { configLabel } from "../i18n/configLabels";
 import { uiText } from "../i18n/runtime";
 import { msg } from "@lingui/core/macro";
@@ -94,6 +93,7 @@ import {
 	canonicalizeKanbanConfiguredGroupKey,
 	findKanbanStatusConfigForGroupKey,
 	formatKanbanColumnCount,
+	formatKanbanSwimLaneCount,
 	getKanbanColumnTaskCounts,
 	getVisibleKanbanSwimLaneColumnKeys,
 	getKanbanListPropertyValue,
@@ -1388,7 +1388,7 @@ export class KanbanView extends BasesViewBase {
 				count += paths.length;
 			}
 		}
-		countEl.textContent = `(${uiNumber(count)})`;
+		countEl.textContent = formatKanbanSwimLaneCount(count);
 		row?.classList.toggle("kanban-view__swimlane-row--empty", count === 0);
 	}
 
@@ -1902,7 +1902,7 @@ export class KanbanView extends BasesViewBase {
 			row.classList.toggle("kanban-view__swimlane-row--empty", totalTasks === 0);
 			labelContent.createDiv({
 				cls: "kanban-view__swimlane-count",
-				text: `(${uiNumber(totalTasks)})`,
+				text: formatKanbanSwimLaneCount(totalTasks),
 			});
 			columnKeys.forEach((columnKey, index) => {
 				const slot = labelCell.createDiv({
