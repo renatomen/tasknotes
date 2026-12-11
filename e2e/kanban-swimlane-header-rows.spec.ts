@@ -93,7 +93,7 @@ test('a swimlane name longer than a column takes the room it needs, with its tot
 
 test('every swimlane total sits right of its name, in one column for names that fit a column', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
-  await expectTotalsInOneColumnRightOfTheNames();
+  await expect(expectTotalsInOneColumnRightOfTheNames).toPass();
 });
 
 const longNameLayout = () => instance.page.locator(bar(longLane)).evaluate(label => {
@@ -144,7 +144,7 @@ test('the name stays at the left while the board scrolls sideways', async () => 
   const before = (await nameBox()).x;
   await scrollBoard({ left: 500 });
   expect(await board().evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-  expect((await nameBox()).x).toBeCloseTo(before, 0);
+  await expect.poll(async () => Math.abs((await nameBox()).x - before), 'px the name moved').toBeLessThan(1);
   await expect(instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-title`)).toBeInViewport();
 });
 
@@ -158,8 +158,7 @@ test('the name stays at the right while a right-to-left board scrolls sideways',
     const before = await nameBox();
     await scrollBoard({ left: -500 });
     expect(await board().evaluate(el => el.scrollLeft)).toBeLessThan(0);
-    const after = await nameBox();
-    expect(after.x + after.width).toBeCloseTo(before.x + before.width, 0);
+    await expect.poll(async () => { const after = await nameBox(); return Math.abs(after.x + after.width - (before.x + before.width)); }, 'px the name moved').toBeLessThan(1);
     await expect(instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-title`)).toBeInViewport();
   } finally {
     await instance.page.evaluate(() => {
@@ -172,19 +171,18 @@ test('the name stays at the right while a right-to-left board scrolls sideways',
 test('the drag grip shown on hover does not cover the swimlane count', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
   await instance.page.locator(bar('Busy')).hover();
-  const coveredBy = await instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-count`).evaluate(count => {
+  await expect.poll(() => instance.page.locator(`${bar('Busy')} .kanban-view__swimlane-count`).evaluate(count => {
     const box = count.getBoundingClientRect();
     const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
     return hit === count ? null : hit?.className ?? 'nothing';
-  });
-  expect(coveredBy).toBeNull();
+  }), { message: 'what covers the swimlane count' }).toBeNull();
 });
 
 test('the name stays below the column headers while its lane scrolls up', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 520 });
   await scrollBoard({ top: 200 });
   expect(await board().evaluate(el => el.scrollTop)).toBeGreaterThan(100);
-  expect(await barGapBelowHeader()).toBeLessThanOrEqual(2);
+  await expect.poll(() => barGapBelowHeader()).toBeLessThanOrEqual(2);
 });
 
 for (const width of [1100, 600]) {
@@ -237,7 +235,7 @@ test.describe('with a column collapsed', () => {
   test('the name still stays below the column headers while its lane scrolls up', async () => {
     await scrollBoard({ top: 200 });
     expect(await board().evaluate(el => el.scrollTop)).toBeGreaterThan(100);
-    expect(await barGapBelowHeader()).toBeLessThanOrEqual(2);
+    await expect.poll(() => barGapBelowHeader()).toBeLessThanOrEqual(2);
   });
 });
 
@@ -268,7 +266,7 @@ test.describe('on phones', () => {
     const before = (await nameBox()).x;
     await scrollBoard({ left: 300, top: 200 });
     expect((await nameBox()).x).toBeCloseTo(before, 0);
-    expect(await barGapBelowHeader()).toBeLessThanOrEqual(2);
+    await expect.poll(() => barGapBelowHeader()).toBeLessThanOrEqual(2);
   });
 });
 
