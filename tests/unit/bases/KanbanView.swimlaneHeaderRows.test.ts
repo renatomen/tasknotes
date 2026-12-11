@@ -18,7 +18,7 @@ function makeTask(path: string, status: string): TaskInfo {
 	return { path, title: path, status, priority: "normal", archived: false } as TaskInfo;
 }
 
-async function openBoard({ boardWidth = 1200, columnWidth = 280 } = {}) {
+async function openBoard({ boardWidth = 1200, columnWidth = 280, realDropHandlers = false } = {}) {
 	const plugin = {
 		app: {
 			metadataCache: { getFirstLinkpathDest: () => null, getFileCache: () => undefined },
@@ -61,7 +61,7 @@ async function openBoard({ boardWidth = 1200, columnWidth = 280 } = {}) {
 	internals.getVisibleProperties = () => [];
 	internals.setupColumnHeaderDragHandlers = jest.fn();
 	internals.setupSwimLaneLabelDragHandlers = jest.fn();
-	internals.setupSwimLaneCellDragDrop = jest.fn();
+	if (!realDropHandlers) internals.setupSwimLaneCellDragDrop = jest.fn();
 	internals.renderEmptyCellHint = jest.fn();
 	internals.createAddTaskButton = jest.fn();
 	await internals.renderSwimLaneTable(
@@ -141,12 +141,22 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 	});
 
 	it("takes drops on each column of a lane's bar into that column and lane", async () => {
-		const { bar, internals } = await openBoard();
+		const { bar, internals } = await openBoard({ realDropHandlers: true });
+		internals.handleTaskDrop = jest.fn();
+		internals.performOptimisticReorder = jest.fn(() => false);
 		const slots = Array.from(bar("Later").querySelectorAll<HTMLElement>(".kanban-view__swimlane-label-slot"));
 
+		for (const slot of slots) {
+			internals.draggedTaskPath = "a.md";
+			slot.dispatchEvent(new Event("drop", { bubbles: true }));
+			await new Promise(resolve => setTimeout(resolve, 0));
+		}
+
 		expect(slots.map(slot => slot.style.gridColumn)).toEqual(["1", "2"]);
-		expect(internals.setupSwimLaneCellDragDrop).toHaveBeenCalledWith(slots[0], "open", "Later");
-		expect(internals.setupSwimLaneCellDragDrop).toHaveBeenCalledWith(slots[1], "done", "Later");
+		expect(internals.handleTaskDrop.mock.calls.map(([path, column, lane]: string[]) => [path, column, lane])).toEqual([
+			["a.md", "open", "Later"],
+			["a.md", "done", "Later"],
+		]);
 	});
 
 	it("lets a touch drag drop on a column of a lane's bar", async () => {

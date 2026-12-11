@@ -133,10 +133,13 @@ test('a swimlane name too long for the bar is cut short with an ellipsis and kee
 
 test('the lane cells are not cut off below the name bar', async () => {
   await setObsidianViewport(instance.page, { width: 1100, height: 700 });
-  await expect.poll(() => instance.page.locator(`${activeBoard} .kanban-view__swimlane-row`).evaluateAll(rows =>
-    rows.flatMap(row => Array.from(row.querySelectorAll<HTMLElement>(':scope > .kanban-view__swimlane-column'))
-      .filter(cell => cell.getBoundingClientRect().bottom > row.getBoundingClientRect().bottom + 1)
-      .map(cell => cell.dataset.swimlane)))).toEqual([]);
+  await expect.poll(() => instance.page.locator(`${activeBoard} .kanban-view__swimlane-row`).evaluateAll(rows => {
+    const cells = rows.flatMap(row => Array.from(row.querySelectorAll<HTMLElement>(':scope > .kanban-view__swimlane-column'))
+      .map(cell => ({ cell, rowBottom: row.getBoundingClientRect().bottom })));
+    if (cells.length === 0) return ['no lane cells on the board'];
+    return cells.filter(({ cell, rowBottom }) => cell.getBoundingClientRect().bottom > rowBottom + 1)
+      .map(({ cell }) => cell.dataset.swimlane);
+  })).toEqual([]);
 });
 
 test('the name stays at the left while the board scrolls sideways', async () => {
