@@ -437,6 +437,12 @@ for (const phone of [false, true]) {
         test('the counts stay on the name\'s row unless one would meet the name', async () => {
           await expect.poll(countsOffTheNameRowWithRoomOnIt).toEqual([]);
         });
+
+        if (collapsed.length === 0) {
+          test('a short-named swimlane keeps its counts on the name\'s row', async () => {
+            await expect(instance.page.locator(bar('Busy'))).not.toHaveClass(/kanban-view__swimlane-label--counts-below/);
+          });
+        }
       });
     }
   });
