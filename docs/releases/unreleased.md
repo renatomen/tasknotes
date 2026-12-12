@@ -47,5 +47,6 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 - Fixed Kanban swimlanes showing through a thin strip above the pinned column headers while scrolling.
 - Fixed long Kanban swimlanes on phones and tablets cutting off cards past the swimlane height limit. See [Kanban View](https://tasknotes.dev/views/kanban-view/#kanban-specific-options).
 - Fixed Kanban swimlane cells on phones leaving blank patches below columns with fewer cards.
+- Compact Kanban cards keep their usual corners on phones and in themes with pill-shaped text fields. Thanks to @renatomen for reporting.
 - (#2830) On phones, collapsed columns on Kanban swimlane boards now show their whole status icon. Tap the header to expand the column. Long-press the icon to move the column or the chevron to open its menu. Thanks to @renatomen for the fix.
 - Fixed Kanban cells sharing manual order, task counts or scroll positions when column or swimlane names contain colons. Thanks to @renatomen for the fix.
