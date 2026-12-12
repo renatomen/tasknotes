@@ -10,10 +10,11 @@ import { createKanbanCardScroller } from "./kanbanCardScroller";
 import { displayError } from "../i18n/runtime";
 import { configLabel } from "../i18n/configLabels";
 import { uiText } from "../i18n/runtime";
+import { uiNumber } from "../i18n/formatters";
 import { msg } from "@lingui/core/macro";
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- Legacy Bases view rendering narrows DOM references through lifecycle checks. */
 import { Menu, Notice, Platform, setIcon, setTooltip, TFile } from "obsidian";
-import { openPopover } from "../ui/kit/popover";
+import { isMobileLayout, openPopover } from "../ui/kit/popover";
 import type { BasesView, BasesViewFactory } from "obsidian";
 import TaskNotesPlugin from "../main";
 import { BasesViewBase } from "./BasesViewBase";
@@ -93,6 +94,7 @@ import {
 	canonicalizeKanbanConfiguredGroupKey,
 	findKanbanStatusConfigForGroupKey,
 	formatKanbanColumnCount,
+	formatKanbanSwimLaneCount,
 	getKanbanColumnTaskCounts,
 	getVisibleKanbanSwimLaneColumnKeys,
 	getKanbanListPropertyValue,
@@ -530,7 +532,7 @@ export class KanbanView extends BasesViewBase {
 				const columnKey = cell.getAttribute("data-column");
 				const swimlaneKey = cell.getAttribute("data-swimlane");
 				if (columnKey && swimlaneKey) {
-					const cellKey = `${swimlaneKey}:${columnKey}`;
+					const cellKey = this.getSortScopeKey(columnKey, swimlaneKey);
 					const tasksContainer = cell.querySelector(
 						".kanban-view__tasks-container"
 					) as HTMLElement;
@@ -615,7 +617,7 @@ export class KanbanView extends BasesViewBase {
 					const columnKey = cell.getAttribute("data-column");
 					const swimlaneKey = cell.getAttribute("data-swimlane");
 					if (columnKey && swimlaneKey) {
-						const cellKey = `${swimlaneKey}:${columnKey}`;
+						const cellKey = this.getSortScopeKey(columnKey, swimlaneKey);
 						if (columnScroll[cellKey] !== undefined) {
 							const tasksContainer = cell.querySelector(
 								".kanban-view__tasks-container"
@@ -861,11 +863,15 @@ export class KanbanView extends BasesViewBase {
 	}
 
 	private getSortScopeKey(groupKey: string, swimLaneKey: string | null = null): string {
-		return swimLaneKey === null ? groupKey : `${swimLaneKey}::${groupKey}`;
+		return swimLaneKey === null ? groupKey : this.getSwimLaneScopePrefix(swimLaneKey) + JSON.stringify(groupKey);
 	}
 
-	private getColumnScrollerKey(groupKey: string, swimLaneKey: string | null = null): string {
-		return swimLaneKey === null ? groupKey : `${swimLaneKey}:${groupKey}`;
+	private getSwimLaneScopePrefix(swimLaneKey: string): string {
+		return JSON.stringify(swimLaneKey) + "::";
+	}
+
+	private getColumnScopeSuffix(groupKey: string): string {
+		return "::" + JSON.stringify(groupKey);
 	}
 
 	private getVisibleSortScopePaths(
@@ -891,7 +897,7 @@ export class KanbanView extends BasesViewBase {
 	}
 
 	private hasVirtualScrollerForScope(groupKey: string, swimLaneKey: string | null): boolean {
-		return this.columnScrollers.has(this.getColumnScrollerKey(groupKey, swimLaneKey));
+		return this.columnScrollers.has(this.getSortScopeKey(groupKey, swimLaneKey));
 	}
 
 	private canFastPatchManualOrderDrop(
@@ -981,7 +987,7 @@ export class KanbanView extends BasesViewBase {
 			return false;
 		}
 
-		const scroller = this.columnScrollers.get(this.getColumnScrollerKey(groupKey, swimLaneKey));
+		const scroller = this.columnScrollers.get(this.getSortScopeKey(groupKey, swimLaneKey));
 		if (scroller) {
 			const reordered = scroller.reorderItems({
 				movedKeys: [draggedPath],
@@ -1072,10 +1078,10 @@ export class KanbanView extends BasesViewBase {
 		}
 
 		const sourceScroller = this.columnScrollers.get(
-			this.getColumnScrollerKey(sourceGroupKey, sourceSwimLaneKey)
+			this.getSortScopeKey(sourceGroupKey, sourceSwimLaneKey)
 		);
 		const targetScroller = this.columnScrollers.get(
-			this.getColumnScrollerKey(targetGroupKey, targetSwimLaneKey)
+			this.getSortScopeKey(targetGroupKey, targetSwimLaneKey)
 		);
 		const targetInsertOptions = {
 			items: [task],
@@ -1358,7 +1364,7 @@ export class KanbanView extends BasesViewBase {
 			return this.getVisibleSortScopePaths(groupKey, null)?.length ?? 0;
 		}
 
-		const suffix = `::${groupKey}`;
+		const suffix = this.getColumnScopeSuffix(groupKey);
 		let count = 0;
 		for (const [scopeKey, paths] of this.sortScopeTaskPaths) {
 			if (scopeKey.endsWith(suffix)) {
@@ -1380,14 +1386,21 @@ export class KanbanView extends BasesViewBase {
 			return;
 		}
 
-		const prefix = `${swimLaneKey}::`;
+		const prefix = this.getSwimLaneScopePrefix(swimLaneKey);
 		let count = 0;
 		for (const [scopeKey, paths] of this.sortScopeTaskPaths) {
 			if (scopeKey.startsWith(prefix)) {
 				count += paths.length;
 			}
 		}
-		countEl.textContent = `${count}`;
+		countEl.textContent = formatKanbanSwimLaneCount(count);
+		row?.querySelectorAll<HTMLElement>(".kanban-view__swimlane-label-slot").forEach(slot => {
+			const pill = slot.querySelector(".kanban-view__swimlane-column-count");
+			const column = slot.dataset.barColumn;
+			if (pill && column !== undefined) {
+				pill.textContent = uiNumber(this.getVisibleSortScopePaths(column, swimLaneKey)?.length ?? 0);
+			}
+		});
 		row?.classList.toggle("kanban-view__swimlane-row--empty", count === 0);
 	}
 
@@ -1658,7 +1671,7 @@ export class KanbanView extends BasesViewBase {
 		// Set CSS variable for column width (allows responsive override)
 		this.boardEl.style.setProperty(
 			"--kanban-column-width",
-			`${this.getEffectiveColumnWidth(this.boardEl, false)}px`
+			`${this.getEffectiveColumnWidth()}px`
 		);
 
 		// Render columns without swimlanes
@@ -1808,7 +1821,7 @@ export class KanbanView extends BasesViewBase {
 		// Set CSS variables for column width and swimlane max height
 		this.boardEl.style.setProperty(
 			"--kanban-column-width",
-			`${this.getEffectiveColumnWidth(this.boardEl, true)}px`
+			`${this.getEffectiveColumnWidth()}px`
 		);
 		this.boardEl.style.setProperty(
 			"--kanban-swimlane-max-height",
@@ -1819,9 +1832,6 @@ export class KanbanView extends BasesViewBase {
 		const headerRow = this.boardEl.createDiv({
 			cls: "kanban-view__swimlane-row kanban-view__swimlane-row--header",
 		});
-
-		// Empty corner cell for swimlane label column
-		headerRow.createDiv({ cls: "kanban-view__swimlane-label" });
 
 		// Column headers
 		const columnTaskCounts = getKanbanColumnTaskCounts(swimLanes, columnKeys);
@@ -1862,6 +1872,11 @@ export class KanbanView extends BasesViewBase {
 			headerCell.dataset.empty = String((columnTaskCounts.get(columnKey) ?? 0) === 0);
 			this.renderColumnCount(headerCell, columnKey, columnTaskCounts.get(columnKey) ?? 0);
 			this.createColumnCollapseButton(headerCell, headerCell, columnKey, groupByPropertyId);
+			headerCell.addEventListener("click", () => {
+				if (isMobileLayout(headerCell.ownerDocument) && headerCell.classList.contains("kanban-view__column--collapsed")) {
+					this.setColumnsCollapsed(new Map([[headerCell, false]]));
+				}
+			});
 			this.createAddTaskButton(headerCell, groupByPropertyId, columnKey);
 
 			// Setup column header drag handlers for swimlane mode
@@ -1883,7 +1898,8 @@ export class KanbanView extends BasesViewBase {
 				cls: "kanban-view__swimlane-label",
 				attr: { draggable: "true", "data-swimlane-key": swimLaneKey },
 			});
-			const labelDragHandle = labelCell.createSpan({
+			const labelContent = labelCell.createDiv({ cls: "kanban-view__swimlane-label-content" });
+			const labelDragHandle = labelContent.createSpan({
 				cls: "kanban-view__drag-handle kanban-view__swimlane-drag-handle",
 			});
 			labelDragHandle.setAttribute("aria-hidden", "true");
@@ -1895,15 +1911,33 @@ export class KanbanView extends BasesViewBase {
 				(sum, tasks) => sum + tasks.length,
 				0
 			);
-			this.renderSwimLaneToggle(row, labelCell, swimLaneKey, totalTasks);
+			this.renderSwimLaneToggle(row, labelCell, labelContent, swimLaneKey, totalTasks);
 
 			// Add swimlane title and count
-			const titleEl = labelCell.createDiv({ cls: "kanban-view__swimlane-title" });
+			const titleEl = labelContent.createDiv({ cls: "kanban-view__swimlane-title" });
 			this.renderGroupTitleWrapper(titleEl, swimLaneKey, true);
+			setTooltip(titleEl, titleEl.textContent || swimLaneKey);
 			row.classList.toggle("kanban-view__swimlane-row--empty", totalTasks === 0);
-			labelCell.createDiv({
+			const total = labelCell.createDiv({
 				cls: "kanban-view__swimlane-count",
-				text: `${totalTasks}`,
+				text: formatKanbanSwimLaneCount(totalTasks),
+			});
+			titleEl.id = `kanban-lane-${crypto.randomUUID()}`;
+			total.id = `${titleEl.id}-total`;
+			total.setAttribute("aria-labelledby", `${titleEl.id} ${total.id}`);
+			this.setupTitlePopover(total, titleEl.textContent || swimLaneKey);
+			columnKeys.forEach((columnKey, index) => {
+				const slot = labelCell.createDiv({
+					cls: "kanban-view__swimlane-label-slot",
+					attr: { "data-bar-column": columnKey },
+				});
+				slot.style.gridColumn = String(index + 1);
+				this.setupSwimLaneCellDragDrop(slot, columnKey, swimLaneKey);
+				slot.createSpan({
+					cls: "kanban-view__swimlane-column-count",
+					text: uiNumber(columns.get(columnKey)?.length ?? 0),
+				});
+				this.createAddTaskButton(slot, groupByPropertyId, columnKey, swimLaneKey);
 			});
 
 			// Render columns in this swimlane
@@ -1946,7 +1980,7 @@ export class KanbanView extends BasesViewBase {
 				if (tasks.length >= this.VIRTUAL_SCROLL_THRESHOLD) {
 					await this.createVirtualSwimLaneCell(
 						tasksContainer,
-						`${swimLaneKey}:${columnKey}`,
+						this.getSortScopeKey(columnKey, swimLaneKey),
 						tasks,
 						visibleProperties
 					);
@@ -1978,8 +2012,6 @@ export class KanbanView extends BasesViewBase {
 				if (tasks.length === 0) {
 					this.renderEmptyCellHint(tasksContainer, columnKey, swimLaneKey);
 				}
-
-				this.createAddTaskButton(cell, groupByPropertyId, columnKey, swimLaneKey);
 			}
 		}
 	}
@@ -1994,7 +2026,7 @@ export class KanbanView extends BasesViewBase {
 		const doc = this.containerEl.ownerDocument;
 		const column = createElementInDocument(doc, "div");
 		column.className = "kanban-view__column";
-		column.style.width = this.getRenderedColumnWidth(false);
+		column.style.width = this.getRenderedColumnWidth();
 		column.setAttribute("data-group", groupKey);
 		column.dataset.empty = String(tasks.length === 0);
 		this.applyStatusColor(
@@ -2206,26 +2238,16 @@ export class KanbanView extends BasesViewBase {
 		setIcon(button, collapsed ? "chevron-right" : "chevron-left");
 	}
 
-	private getSwimlaneLabelWidth(board: HTMLElement | null, swimlanes: boolean): number {
-		if (!swimlanes) return 0;
-		return board && board.clientWidth > 0 && board.clientWidth < 480 ? 72 : 96;
-	}
-
-	private getEffectiveColumnWidth(
-		board: HTMLElement | null = this.boardEl,
-		swimlanes?: boolean
-	): number {
-		const isSwimlanes =
-			swimlanes ?? board?.classList.contains("kanban-view__board--swimlanes") ?? false;
+	private getEffectiveColumnWidth(): number {
+		const board = this.boardEl;
 		if (board && board.clientWidth > 0 && board.clientWidth < 480) {
-			const labelWidth = this.getSwimlaneLabelWidth(board, isSwimlanes);
-			return Math.max(0, Math.min(this.columnWidth, board.clientWidth - labelWidth - 16));
+			return Math.max(0, Math.min(this.columnWidth, board.clientWidth - 16));
 		}
 		return this.columnWidth;
 	}
 
-	private getRenderedColumnWidth(swimlanes?: boolean): string {
-		return `var(--kanban-column-width, ${this.getEffectiveColumnWidth(this.boardEl, swimlanes)}px)`;
+	private getRenderedColumnWidth(): string {
+		return `var(--kanban-column-width, ${this.getEffectiveColumnWidth()}px)`;
 	}
 
 	private updateBoardLayout(): void {
@@ -2235,32 +2257,47 @@ export class KanbanView extends BasesViewBase {
 		const columns = Array.from(board.querySelectorAll<HTMLElement>(
 			swimlanes ? ".kanban-view__column-header-cell" : ".kanban-view__column"
 		));
-		const labelWidth = this.getSwimlaneLabelWidth(board, swimlanes);
-		const width = this.getEffectiveColumnWidth(board, swimlanes);
+		const width = this.getEffectiveColumnWidth();
 		const openTrack = `var(--kanban-column-width, ${width}px)`;
-		const tracks = columns.map(column => {
-			const collapsed = column.classList.contains("kanban-view__column--collapsed");
-			const track = collapsed ? "var(--tn-kanban-collapsed-column-width, 48px)" : openTrack;
+		const collapsed = columns.map(column => column.classList.contains("kanban-view__column--collapsed"));
+		const tracks = columns.map((column, index) => {
+			const track = collapsed[index] ? "var(--tn-kanban-collapsed-column-width, 48px)" : openTrack;
 			column.style.width = track;
 			return track;
 		});
-		board.style.setProperty("--kanban-swimlane-label-width", `${labelWidth}px`);
 		board.style.setProperty("--kanban-column-width", `${width}px`);
 		if (swimlanes) {
-			for (const row of Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row"))) {
-				row.style.gridTemplateColumns = `var(--kanban-swimlane-label-width, ${labelWidth}px) ${tracks.join(" ")}`;
-				Array.from(row.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column")).forEach((cell, index) => {
-					cell.classList.toggle("kanban-view__column--collapsed", columns[index]?.classList.contains("kanban-view__column--collapsed") ?? false);
-				});
+			const boardStyle = board.ownerDocument.defaultView?.getComputedStyle(board);
+			const contentWidth = board.clientWidth - (parseFloat(boardStyle?.paddingLeft ?? "0") || 0) - (parseFloat(boardStyle?.paddingRight ?? "0") || 0);
+			board.style.setProperty("--kanban-swimlane-board-width", `${contentWidth}px`);
+			const firstOpen = collapsed.indexOf(false);
+			board.style.setProperty("--kanban-leading-collapsed", String(firstOpen < 0 ? collapsed.length : firstOpen));
+			// With every column collapsed, leave enough scroll range to uncover the last pill.
+			if (firstOpen === -1) tracks.push("var(--kanban-total-room)");
+			const template = tracks.join(" ");
+			const columnStretches = [":scope > .kanban-view__swimlane-column", ":scope > .kanban-view__swimlane-label > .kanban-view__swimlane-label-slot"];
+			for (const row of board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row")) {
+				row.style.gridTemplateColumns = template;
+				for (const selector of columnStretches) {
+					row.querySelectorAll<HTMLElement>(selector).forEach((cell, index) => {
+						cell.classList.toggle("kanban-view__column--collapsed", collapsed[index] ?? false);
+					});
+				}
 			}
 		}
-		board.classList.toggle("kanban-view__board--overflow", board.scrollWidth > board.clientWidth + 1);
+		// Measured after the header row takes its new tracks, or a collapse reads its old height
+		const headerHeight = board.querySelector<HTMLElement>(".kanban-view__swimlane-row--header")?.offsetHeight;
+		const overflowing = board.scrollWidth > board.clientWidth + 1;
+		if (headerHeight !== undefined) {
+			board.style.setProperty("--kanban-swimlane-header-height", `${headerHeight}px`);
+		}
+		board.classList.toggle("kanban-view__board--overflow", overflowing);
 	}
 
 	private renderColumnCount(container: HTMLElement, groupKey: string, taskCount: number): void {
 		const count = formatKanbanColumnCount(taskCount, this.wipLimits[groupKey]);
 		const countEl = container.createSpan({
-			cls: "kanban-view__column-count",
+			cls: "kanban-view__count kanban-view__column-count",
 			text: count.text,
 		});
 
@@ -2677,14 +2714,15 @@ export class KanbanView extends BasesViewBase {
 		);
 
 		header.addEventListener("touchend", (e: TouchEvent) => {
+			if (this.longPressTimer) {
+				window.clearTimeout(this.longPressTimer);
+				this.longPressTimer = null;
+			}
+			if (!this.touchDragActive || this.touchDragType !== "column") return;
+
+			// A held press lifted in place would otherwise also click the header
+			e.preventDefault();
 			void (async () => {
-				if (this.longPressTimer) {
-					window.clearTimeout(this.longPressTimer);
-					this.longPressTimer = null;
-				}
-
-				if (!this.touchDragActive || this.touchDragType !== "column") return;
-
 				try {
 					const touch = e.changedTouches[0];
 					if (!touch) {
@@ -2943,7 +2981,7 @@ export class KanbanView extends BasesViewBase {
 						})
 					: undefined;
 				const dropTarget = resolveKanbanContainerDropTarget({
-					dropTarget: coordinateDropTarget ?? initialDropTarget,
+					dropTarget: cardsContainer ? coordinateDropTarget ?? initialDropTarget : undefined,
 					isCrossScope,
 					targetInDropScope: !!coordinateDropTarget || targetInCell,
 					fallbackDropTarget: !isCrossScope ? coordinateDropTarget : undefined,
@@ -3101,6 +3139,16 @@ export class KanbanView extends BasesViewBase {
 				taskPath,
 				above: y < rect.top + rect.height / 2,
 				cardsContainer: card.parentElement,
+			};
+		}
+
+		const barSlot = el.closest<HTMLElement>(".kanban-view__swimlane-label-slot");
+		if (barSlot) {
+			return {
+				type: "swimlane",
+				groupKey: barSlot.dataset.barColumn ?? null,
+				swimLaneKey: barSlot.closest<HTMLElement>("[data-swimlane-key]")?.dataset.swimlaneKey ?? null,
+				element: barSlot,
 			};
 		}
 
@@ -4573,10 +4621,11 @@ export class KanbanView extends BasesViewBase {
 	private renderSwimLaneToggle(
 		row: HTMLElement,
 		labelCell: HTMLElement,
+		labelContent: HTMLElement,
 		swimLaneKey: string,
 		totalTasks: number
 	): void {
-		const toggle = labelCell.createEl("button", {
+		const toggle = labelContent.createEl("button", {
 			cls: "kanban-view__swimlane-toggle clickable-icon",
 			attr: { type: "button" },
 		});
@@ -4594,8 +4643,14 @@ export class KanbanView extends BasesViewBase {
 		};
 
 		applyState(this.swimLaneCollapseOverrides.get(swimLaneKey) ?? totalTasks === 0);
-		toggle.addEventListener("click", (event) => {
+		let dragged = false;
+		labelContent.addEventListener("pointerdown", () => { dragged = false; });
+		labelCell.addEventListener("dragstart", () => { dragged = true; });
+		labelContent.addEventListener("click", (event) => {
+			const target = event.target as HTMLElement;
+			if (target.closest("a")) return;
 			event.stopPropagation();
+			if (dragged && !toggle.contains(target)) return;
 			const collapsed = !row.hasClass("is-collapsed");
 			this.swimLaneCollapseOverrides.set(swimLaneKey, collapsed);
 			applyState(collapsed);
@@ -4619,7 +4674,7 @@ export class KanbanView extends BasesViewBase {
 					iconEl.style.color = statusConfig.color;
 					setIcon(iconEl, statusConfig.icon);
 				}
-				this.renderLinkAwareGroupTitle(container, configLabel(statusConfig));
+				this.renderLinkAwareGroupTitle(container, configLabel(statusConfig), isSwimLane);
 				return;
 			}
 		}
@@ -4627,10 +4682,10 @@ export class KanbanView extends BasesViewBase {
 		// Default: use link-aware title rendering
 		const propertyId = isSwimLane ? this.swimLanePropertyId : this.getGroupByPropertyId();
 		const linkTitle = isSwimLane ? null : this.dataAdapter?.getGroupLinkTitle(title);
-		this.renderLinkAwareGroupTitle(container, linkTitle ?? this.getGroupDisplayTitle(title, propertyId));
+		this.renderLinkAwareGroupTitle(container, linkTitle ?? this.getGroupDisplayTitle(title, propertyId), isSwimLane);
 	}
 
-	private renderLinkAwareGroupTitle(container: HTMLElement, title: string): void {
+	private renderLinkAwareGroupTitle(container: HTMLElement, title: string, isSwimLane: boolean): void {
 		const app = this.app || this.plugin.app;
 		const linkServices: LinkServices = {
 			translate: this.plugin.i18n.translate.bind(this.plugin.i18n),
@@ -4638,19 +4693,28 @@ export class KanbanView extends BasesViewBase {
 			workspace: app.workspace,
 		};
 		renderGroupTitle(container, title, linkServices);
+		const label = container.textContent || title;
+		container.setAttribute("aria-label", label);
+		if (!isSwimLane) this.setupTitlePopover(container, label);
+	}
+
+	private setupTitlePopover(container: HTMLElement, title: string): void {
+		const app = this.app || this.plugin.app;
 		container.tabIndex = 0;
 		if (!container.querySelector("a")) container.setAttribute("role", "button");
-		container.setAttribute("aria-label", container.textContent || title);
 		container.setAttribute("aria-haspopup", "dialog");
 		container.setAttribute("aria-expanded", "false");
 		const reveal = () => {
 			if (container.getAttribute("aria-expanded") === "true") return;
-			const popover = openPopover({ anchor: container, app,
+			const popover = openPopover({
+				anchor: container,
+				app,
+				resolveAnchor: () => container.isConnected ? container : null,
 				onClose: () => container.setAttribute("aria-expanded", "false"),
 			});
 			popover.el.setAttribute("role", "dialog");
-			popover.el.setAttribute("aria-label", container.textContent || title);
-			popover.el.createDiv({ cls: "tn-popover__title", text: container.textContent || title });
+			popover.el.setAttribute("aria-label", title);
+			popover.el.createDiv({ cls: "tn-popover__title", text: title });
 			container.setAttribute("aria-expanded", "true");
 			popover.reposition();
 		};
@@ -4846,7 +4910,7 @@ export class KanbanView extends BasesViewBase {
 			);
 			const key =
 				column?.dataset.group ??
-				this.getColumnScrollerKey(
+				this.getSortScopeKey(
 					column?.dataset.column ?? "",
 					column?.dataset.swimlane ?? null
 				);
@@ -4893,7 +4957,7 @@ export class KanbanView extends BasesViewBase {
 				cards.sort((first, second) => Math.abs(first.getBoundingClientRect().top - sourceY) - Math.abs(second.getBoundingClientRect().top - sourceY));
 				if (cards[0]?.dataset.taskPath) return cards[0].dataset.taskPath;
 				for (const destination of destinations) {
-					const key = destination.dataset.group ?? this.getColumnScrollerKey(destination.dataset.column ?? "", destination.dataset.swimlane ?? null);
+					const key = destination.dataset.group ?? this.getSortScopeKey(destination.dataset.column ?? "", destination.dataset.swimlane ?? null);
 					const virtual = this.columnScrollers.get(key)?.getItems();
 					if (virtual?.length) return virtual[0].path;
 				}
@@ -4946,7 +5010,7 @@ export class KanbanView extends BasesViewBase {
 				if (!this.draggedTaskPath || this.touchDragActive) return;
 				const restriction = this.getDropRestriction();
 				const target = (event.target as HTMLElement | null)?.closest<HTMLElement>(
-					".kanban-view__column, .kanban-view__swimlane-column"
+					".kanban-view__column, .kanban-view__swimlane-column, .kanban-view__swimlane-label-slot"
 				) ?? null;
 				if (event.dataTransfer) event.dataTransfer.dropEffect = target && !restriction ? "move" : "none";
 				if (target || restriction) event.preventDefault();
