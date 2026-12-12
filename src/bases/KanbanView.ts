@@ -2269,6 +2269,8 @@ export class KanbanView extends BasesViewBase {
 			board.style.setProperty("--kanban-swimlane-board-width", `${contentWidth}px`);
 			const firstOpen = collapsed.indexOf(false);
 			board.style.setProperty("--kanban-leading-collapsed", String(firstOpen < 0 ? collapsed.length : firstOpen));
+			// With every column collapsed, leave enough scroll range to uncover the last pill.
+			if (firstOpen === -1) tracks.push("var(--kanban-total-room)");
 			const template = tracks.join(" ");
 			const columnStretches = [":scope > .kanban-view__swimlane-column", ":scope > .kanban-view__swimlane-label > .kanban-view__swimlane-label-slot"];
 			for (const row of board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row")) {
@@ -2976,7 +2978,7 @@ export class KanbanView extends BasesViewBase {
 						})
 					: undefined;
 				const dropTarget = resolveKanbanContainerDropTarget({
-					dropTarget: coordinateDropTarget ?? initialDropTarget,
+					dropTarget: cardsContainer ? coordinateDropTarget ?? initialDropTarget : undefined,
 					isCrossScope,
 					targetInDropScope: !!coordinateDropTarget || targetInCell,
 					fallbackDropTarget: !isCrossScope ? coordinateDropTarget : undefined,
@@ -4701,7 +4703,10 @@ export class KanbanView extends BasesViewBase {
 		container.setAttribute("aria-expanded", "false");
 		const reveal = () => {
 			if (container.getAttribute("aria-expanded") === "true") return;
-			const popover = openPopover({ anchor: container, app,
+			const popover = openPopover({
+				anchor: container,
+				app,
+				resolveAnchor: () => container.isConnected ? container : null,
 				onClose: () => container.setAttribute("aria-expanded", "false"),
 			});
 			popover.el.setAttribute("role", "dialog");
