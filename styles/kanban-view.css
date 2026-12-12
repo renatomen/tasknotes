@@ -38,7 +38,8 @@
     height: 100%;
     overflow-x: auto;
     overflow-y: auto;
-    padding: var(--tn-space-2);
+    --kanban-board-padding: var(--tn-space-2);
+    padding: var(--kanban-board-padding);
     gap: var(--tn-space-2);
     min-height: 0;
     flex-wrap: nowrap;
@@ -673,7 +674,7 @@ body.is-mobile .tasknotes-plugin .kanban-view__card-wrapper--selected > .task-ca
     }
     
     .tasknotes-plugin .kanban-view__board {
-        padding: var(--tn-space-1);
+        --kanban-board-padding: var(--tn-space-1);
         gap: var(--tn-space-1);
     }
     
@@ -685,7 +686,7 @@ body.is-mobile .tasknotes-plugin .kanban-view__card-wrapper--selected > .task-ca
     }
 
     .tasknotes-plugin .kanban-view__board {
-        padding: var(--tn-space-half);
+        --kanban-board-padding: var(--tn-space-half);
         gap: var(--tn-space-half);
     }
 
@@ -726,6 +727,11 @@ body.is-mobile .tasknotes-plugin .kanban-view__column--collapsed {
     max-width: var(--tn-kanban-collapsed-column-width, 48px);
 }
 
+/* The touch-target minimum leaves no room for the status icon in the collapsed strip */
+body.is-mobile .tasknotes-plugin .kanban-view__column-header-cell.kanban-view__column--collapsed > .kanban-view__column-icon ~ .kanban-view__column-collapse-button {
+    min-width: var(--tn-control-sm);
+}
+
 body.is-mobile .tasknotes-plugin .kanban-view__board--swimlanes {
     --kanban-swimlane-label-width: 72px;
     --kanban-column-width: minmax(156px, 64vw);
@@ -734,7 +740,7 @@ body.is-mobile .tasknotes-plugin .kanban-view__board--swimlanes {
 body.is-mobile .tasknotes-plugin .kanban-view__swimlane-row {
     grid-template-columns: var(--kanban-swimlane-label-width);
     grid-auto-columns: var(--kanban-column-width);
-    align-items: start;
+    max-height: none;
 }
 
 body.is-mobile .tasknotes-plugin .kanban-view__swimlane-row > .kanban-view__swimlane-label {
