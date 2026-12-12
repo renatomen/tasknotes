@@ -38,6 +38,7 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 
 ## Changed
 
+- Kanban swimlane headers now show linked names in bold and task totals in lighter, regular-weight text.
 - (#2824) [Kanban swimlanes](https://tasknotes.dev/views/kanban-view/) now show the full name above the task total. Both stay visible when scrolling sideways. You can add or drop cards into a collapsed swimlane using its header. Thanks to @renatomen for the change.
 - Click or tap the first row of a Kanban swimlane header to collapse or expand the swimlane. Thanks to @renatomen for the change.
 - Kanban column task counts show as small rounded pills instead of numbers in brackets, and per-column counts in swimlanes use the same pill. Counts over a column limit keep the error color. See [Kanban View](https://tasknotes.dev/views/kanban-view/).
