@@ -366,7 +366,7 @@ test('a board scrolled to its end stays there when the counts below the swimlane
     expect(await overflowBy(8), 'px the board overflows').toBe(8);
     await scrollBoard({ top: 8 });
     expect(await board().evaluate(el => el.scrollTop), 'scrolled to the end').toBe(8);
-    await overflowBy(9);
+    expect(await overflowBy(9), 'px the board overflows').toBe(9);
     expect(await board().evaluate(el => el.scrollTop), 'scroll position after the board resized').toBe(8);
   } finally {
     await board().evaluate(el => { el.style.flex = ''; el.style.height = ''; });

@@ -171,8 +171,8 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 		internals.initiateTouchDrag(card, makeTask("a.md", "open"), 0, 0);
 		document.elementFromPoint = () => doneSlot;
 
-		// The drag class lets a touch pass through the pinned name to the slot under it
-		expect(board.classList.contains("kanban-view__board--task-dragging")).toBe(true);
+		const touchPassesThroughThePinnedName = board.classList.contains("kanban-view__board--task-dragging");
+		expect(touchPassesThroughThePinnedName).toBe(true);
 		expect(internals.findDropTargetAt(0, 0)).toMatchObject({ groupKey: "done", swimLaneKey: "Later" });
 	});
 
@@ -194,6 +194,18 @@ describe("Kanban swimlane bar column counts", () => {
 
 		expect(columnCounts(bar("Waiting on the quarterly release review"))).toEqual([["open", "2"], ["done", "1"]]);
 		expect(columnCounts(bar("Later"))).toEqual([["open", "0"], ["done", "0"]]);
+	});
+
+	it("leaves the board's scroll position untouched when measuring the counts again changes nothing", async () => {
+		const { board, internals } = await openBoard();
+		const writes: string[] = [];
+		for (const side of ["scrollTop", "scrollLeft"]) {
+			Object.defineProperty(board, side, { configurable: true, get: () => 40, set: () => writes.push(side) });
+		}
+
+		internals.updateBoardLayout();
+
+		expect(writes).toEqual([]);
 	});
 
 	it("places each column's count in that column's track of the bar", async () => {
