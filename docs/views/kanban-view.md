@@ -24,7 +24,7 @@ Access these options through the Bases view settings panel. In YAML, put them di
 
 - **Swim Lane**: Optional property for horizontal grouping. Creates a two-dimensional layout where tasks are organized by both column (groupBy) and row (swimLane)
 - **Column Width**: Controls the width of columns in pixels. Range: 200-500px. Default: 280px
-- **Max Swimlane Height**: Caps each swimlane row before the task area scrolls. Range: 300-1200px. Default: 600px
+- **Max Swimlane Height**: Caps each swimlane row before the task area scrolls. Range: 300-1200px. Default: 600px. Not applied on mobile (phones and tablets), where swimlanes grow to fit their cards
 - **Hide Empty Columns**: When enabled, unpinned columns containing no tasks matching the view's filters are hidden
 - **Pinned Columns**: Optional comma-separated list of column values that should stay visible even when empty. This is useful with **Hide Empty Columns** when each board needs a small stable subset of shared statuses or categories. Pinning is not a whitelist: other columns with matching tasks remain visible
 - **WIP Limits**: Advanced JSON configuration for showing per-column work-in-progress limits in column headers
@@ -33,7 +33,7 @@ Access these options through the Bases view settings panel. In YAML, put them di
 - **Show items in multiple columns**: When enabled (default), tasks with multiple values in list properties (contexts, tags, projects) appear in each individual column. For example, a task with `contexts: [work, call]` appears in both the "work" and "call" columns. When disabled, tasks appear in a single combined column (e.g., "work, call")
 - **Hide top-level subtasks**: When enabled, tasks whose Projects field links to another task in the current filtered board are hidden as standalone cards and remain available through the parent task's expanded subtasks
 - **Column Order**: Managed automatically when dragging column headers. Stores custom column ordering
-- **Swim Lane Order**: Managed automatically when dragging swimlane labels. Can also be edited as JSON to pin swimlane rows in a stable order
+- **Swim Lane Order**: Managed automatically when dragging a swimlane's name bar. Can also be edited as JSON to pin swimlane rows in a stable order
 A common setup is to keep one board grouped by status and another grouped by project or context, each in a separate `.base` file.
 
 ## Interface Layout
@@ -55,10 +55,9 @@ Each column includes:
 When a `swimLane` property is configured, the board displays a grid layout. The horizontal axis represents columns (groupBy values), and the vertical axis represents swimlanes.
 
 Each swimlane row includes:
-- A label cell showing the swimlane property value and total task count
-- Multiple cells, each representing a column within that swimlane
-- Scrollable cells containing task cards
-- Add buttons inside cells that fill in both the column value and swimlane value
+- A two-row header above the cards. The full swimlane name wraps to fit the visible board, with the task total underneath. Both stay in view as you scroll sideways. The header stays below the column headings while the swimlane is on screen. Click or tap the first row to collapse or expand a swimlane. Links still open their notes. Click or tap the task total to open the name in a popover. You can also focus the chevron and press Enter or Space. You can still drop a card on the header in the column you want
+- A count for each column below its column total. Counts remain visible when you collapse a column or swimlane. If several columns at the start are collapsed, the total shifts to make room for their counts
+- An add button under each expanded column’s add button. It fills in both the column and swimlane values, even for a collapsed swimlane. On phones the buttons stay visible
 
 To pin swimlanes in a stable order, set the advanced `swimLaneOrder` option to a JSON object keyed by the swimlane property:
 
@@ -75,7 +74,7 @@ To show WIP limits in column headers, set the advanced `wipLimits` option to a J
 wipLimits: '{"in-progress":5,"review":2}'
 ```
 
-Columns with limits display counts as `(current/limit)`. When the current count is above the configured limit, the count uses the error color. In swimlane boards, the column header count is the total for that column across all swimlanes.
+Task counts show as small rounded pills. Columns with limits display counts as `current/limit`. When the current count is above the configured limit, the pill uses the error color. In swimlane boards, the column header count is the total for that column across all swimlanes.
 
 ## Task Cards
 
@@ -102,7 +101,7 @@ Collapsed columns are saved per view and grouping property in the `collapsedColu
 
 Drag column headers to reorder columns. The new order persists across sessions and is stored in the `columnOrder` configuration.
 
-In swimlane mode, drag a swimlane label to reorder rows. The new order persists across sessions and is stored in the `swimLaneOrder` configuration. Rows hidden by search or by **Hide Empty Swimlanes** keep their positions. As with a hand-written `swimLaneOrder`, saved rows stay visible as empty rows when **Hide Empty Swimlanes** is off. Row dragging needs a mouse; on touch devices, edit `swimLaneOrder` instead.
+In swimlane mode, drag a swimlane's name bar to reorder rows. The new order persists across sessions and is stored in the `swimLaneOrder` configuration. Rows hidden by search or by **Hide Empty Swimlanes** keep their positions. As with a hand-written `swimLaneOrder`, saved rows stay visible as empty rows when **Hide Empty Swimlanes** is off. Row dragging needs a mouse; on touch devices, edit `swimLaneOrder` instead.
 
 ### Drag-and-Drop Tasks
 
@@ -115,7 +114,7 @@ Dropping a recurring task on a status marked **Completed** completes the occurre
 When grouping by a list property (contexts, tags, projects) with "Show items in multiple columns" enabled, dragging a task between columns modifies the list rather than replacing it. The source column's value is removed and the target column's value is added. For example, dragging a task from the "work" column to the "home" column changes `contexts: [work, call]` to `contexts: [call, home]`.
 Drag operations write directly to task metadata, so consistent grouping values reduce ambiguity.
 
-The add button at the bottom of a column or swimlane cell keeps deterministic view filter defaults and fills in the grouped values for that location.
+The add button at the bottom of a column, or in a swimlane's bar, keeps deterministic view filter defaults and fills in the grouped values for that location.
 
 ### Manual Reordering Within Columns
 

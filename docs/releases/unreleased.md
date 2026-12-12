@@ -32,6 +32,21 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 
 -->
 
+## Added
+
+- Kanban swimlane headers show how many tasks are in each column, including collapsed columns. Thanks to @renatomen for the change.
+
+## Changed
+
+- (#2824) [Kanban swimlanes](https://tasknotes.dev/views/kanban-view/) now show the full name above the task total. Both stay visible when scrolling sideways. You can add or drop cards into a collapsed swimlane using its header. Thanks to @renatomen for the change.
+- Click or tap the first row of a Kanban swimlane header to collapse or expand the swimlane. Thanks to @renatomen for the change.
+- Kanban column task counts show as small rounded pills instead of numbers in brackets, and per-column counts in swimlanes use the same pill. Counts over a column limit keep the error color. See [Kanban View](https://tasknotes.dev/views/kanban-view/).
+
 ## Fixed
 
 - (#2812) In embedded Task Lists, Auto layout puts wrapped properties below the title so dates and other properties leave room for the task name. Thanks to @alentangzy-jpg for reporting.
+- Fixed Kanban swimlanes showing through a thin strip above the pinned column headers while scrolling.
+- Fixed long Kanban swimlanes on phones and tablets cutting off cards past the swimlane height limit. See [Kanban View](https://tasknotes.dev/views/kanban-view/#kanban-specific-options).
+- Fixed Kanban swimlane cells on phones leaving blank patches below columns with fewer cards.
+- (#2830) On phones, collapsed columns on Kanban swimlane boards now show their whole status icon. Tap the header to expand the column. Long-press the icon to move the column or the chevron to open its menu. Thanks to @renatomen for the fix.
+- Fixed Kanban cells sharing manual order, task counts or scroll positions when column or swimlane names contain colons. Thanks to @renatomen for the fix.
