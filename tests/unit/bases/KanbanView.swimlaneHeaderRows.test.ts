@@ -113,6 +113,7 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 	it("lays out every lane with the status columns only", async () => {
 		const { lanes } = await openBoard({ columnWidth: 300 });
 
+		expect(lanes()).toHaveLength(2);
 		for (const lane of lanes()) {
 			expect(lane.style.gridTemplateColumns).toBe(
 				"var(--kanban-column-width, 300px) var(--kanban-column-width, 300px)"
@@ -171,8 +172,8 @@ describe("Kanban swimlane names in a bar above each lane", () => {
 		internals.initiateTouchDrag(card, makeTask("a.md", "open"), 0, 0);
 		document.elementFromPoint = () => doneSlot;
 
-		const touchPassesThroughThePinnedName = board.classList.contains("kanban-view__board--task-dragging");
-		expect(touchPassesThroughThePinnedName).toBe(true);
+		const boardMarkedAsDragging = board.classList.contains("kanban-view__board--task-dragging");
+		expect(boardMarkedAsDragging).toBe(true);
 		expect(internals.findDropTargetAt(0, 0)).toMatchObject({ groupKey: "done", swimLaneKey: "Later" });
 	});
 
