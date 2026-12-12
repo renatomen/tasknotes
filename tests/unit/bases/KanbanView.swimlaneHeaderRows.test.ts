@@ -195,6 +195,18 @@ describe("Kanban swimlane bar column counts", () => {
 		expect(columnCounts(bar("Later"))).toEqual([["open", "(0)"], ["done", "(0)"]]);
 	});
 
+	it("leaves the board's scroll position untouched when measuring the counts again changes nothing", async () => {
+		const { board, internals } = await openBoard();
+		const writes: string[] = [];
+		for (const side of ["scrollTop", "scrollLeft"]) {
+			Object.defineProperty(board, side, { configurable: true, get: () => 40, set: () => writes.push(side) });
+		}
+
+		internals.updateBoardLayout();
+
+		expect(writes).toEqual([]);
+	});
+
 	it("places each column's count in that column's track of the bar", async () => {
 		const { bar } = await openBoard();
 
