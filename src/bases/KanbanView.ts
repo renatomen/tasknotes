@@ -2297,8 +2297,8 @@ export class KanbanView extends BasesViewBase {
 		});
 		labels.forEach((label, index) => label.classList.toggle("kanban-view__swimlane-label--counts-below", crowded[index]));
 		// Measuring without the count lines can shrink the board enough to clamp its scroll
-		board.scrollTop = scrollTop;
-		board.scrollLeft = scrollLeft;
+		if (board.scrollTop !== scrollTop) board.scrollTop = scrollTop;
+		if (board.scrollLeft !== scrollLeft) board.scrollLeft = scrollLeft;
 	}
 
 	private renderColumnCount(container: HTMLElement, groupKey: string, taskCount: number): void {
