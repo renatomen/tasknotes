@@ -8,6 +8,7 @@ import { renderKanbanHeaderGlyph, resolveKanbanStatusColor } from "./kanbanStatu
 import { KanbanDragPreview } from "./kanbanDragPreview";
 import { createKanbanCardScroller } from "./kanbanCardScroller";
 import { displayError } from "../i18n/runtime";
+import { uiNumber } from "../i18n/formatters";
 import { configLabel } from "../i18n/configLabels";
 import { uiText } from "../i18n/runtime";
 import { msg } from "@lingui/core/macro";
@@ -861,7 +862,10 @@ export class KanbanView extends BasesViewBase {
 	}
 
 	private getSortScopeKey(groupKey: string, swimLaneKey: string | null = null): string {
-		return swimLaneKey === null ? groupKey : `${swimLaneKey}::${groupKey}`;
+		// Quoted so a "::" inside a lane or column name cannot pass for the separator
+		return swimLaneKey === null
+			? groupKey
+			: `${JSON.stringify(swimLaneKey)}::${JSON.stringify(groupKey)}`;
 	}
 
 	private getColumnScrollerKey(groupKey: string, swimLaneKey: string | null = null): string {
@@ -1358,7 +1362,7 @@ export class KanbanView extends BasesViewBase {
 			return this.getVisibleSortScopePaths(groupKey, null)?.length ?? 0;
 		}
 
-		const suffix = `::${groupKey}`;
+		const suffix = `::${JSON.stringify(groupKey)}`;
 		let count = 0;
 		for (const [scopeKey, paths] of this.sortScopeTaskPaths) {
 			if (scopeKey.endsWith(suffix)) {
@@ -1380,15 +1384,24 @@ export class KanbanView extends BasesViewBase {
 			return;
 		}
 
-		const prefix = `${swimLaneKey}::`;
+		const prefix = `${JSON.stringify(swimLaneKey)}::`;
 		let count = 0;
 		for (const [scopeKey, paths] of this.sortScopeTaskPaths) {
 			if (scopeKey.startsWith(prefix)) {
 				count += paths.length;
 			}
 		}
-		countEl.textContent = `${count}`;
+		countEl.textContent = uiNumber(count);
 		row?.classList.toggle("kanban-view__swimlane-row--empty", count === 0);
+		row
+			?.querySelector(":scope > .kanban-view__swimlane-label")
+			?.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")
+			.forEach((columnCount) => {
+				const columnKey = columnCount.dataset.countColumn ?? "";
+				const paths = this.getVisibleSortScopePaths(columnKey, swimLaneKey);
+				columnCount.textContent = uiNumber(paths?.length ?? 0);
+			});
+		if (this.boardEl) this.moveSwimLaneCountsOffTheirNames(this.boardEl);
 	}
 
 	private async confirmLargeReorder(
@@ -1658,7 +1671,7 @@ export class KanbanView extends BasesViewBase {
 		// Set CSS variable for column width (allows responsive override)
 		this.boardEl.style.setProperty(
 			"--kanban-column-width",
-			`${this.getEffectiveColumnWidth(this.boardEl, false)}px`
+			`${this.getEffectiveColumnWidth(this.boardEl)}px`
 		);
 
 		// Render columns without swimlanes
@@ -1808,7 +1821,7 @@ export class KanbanView extends BasesViewBase {
 		// Set CSS variables for column width and swimlane max height
 		this.boardEl.style.setProperty(
 			"--kanban-column-width",
-			`${this.getEffectiveColumnWidth(this.boardEl, true)}px`
+			`${this.getEffectiveColumnWidth(this.boardEl)}px`
 		);
 		this.boardEl.style.setProperty(
 			"--kanban-swimlane-max-height",
@@ -1819,9 +1832,6 @@ export class KanbanView extends BasesViewBase {
 		const headerRow = this.boardEl.createDiv({
 			cls: "kanban-view__swimlane-row kanban-view__swimlane-row--header",
 		});
-
-		// Empty corner cell for swimlane label column
-		headerRow.createDiv({ cls: "kanban-view__swimlane-label" });
 
 		// Column headers
 		const columnTaskCounts = getKanbanColumnTaskCounts(swimLanes, columnKeys);
@@ -1883,7 +1893,8 @@ export class KanbanView extends BasesViewBase {
 				cls: "kanban-view__swimlane-label",
 				attr: { draggable: "true", "data-swimlane-key": swimLaneKey },
 			});
-			const labelDragHandle = labelCell.createSpan({
+			const labelContent = labelCell.createDiv({ cls: "kanban-view__swimlane-label-content" });
+			const labelDragHandle = labelContent.createSpan({
 				cls: "kanban-view__drag-handle kanban-view__swimlane-drag-handle",
 			});
 			labelDragHandle.setAttribute("aria-hidden", "true");
@@ -1895,15 +1906,29 @@ export class KanbanView extends BasesViewBase {
 				(sum, tasks) => sum + tasks.length,
 				0
 			);
-			this.renderSwimLaneToggle(row, labelCell, swimLaneKey, totalTasks);
+			this.renderSwimLaneToggle(row, labelContent, swimLaneKey, totalTasks);
 
 			// Add swimlane title and count
-			const titleEl = labelCell.createDiv({ cls: "kanban-view__swimlane-title" });
+			const titleEl = labelContent.createDiv({ cls: "kanban-view__swimlane-title" });
 			this.renderGroupTitleWrapper(titleEl, swimLaneKey, true);
 			row.classList.toggle("kanban-view__swimlane-row--empty", totalTasks === 0);
-			labelCell.createDiv({
-				cls: "kanban-view__swimlane-count",
-				text: `${totalTasks}`,
+			labelContent.createDiv({
+				cls: "kanban-view__count kanban-view__swimlane-count",
+				text: uiNumber(totalTasks),
+			});
+			columnKeys.forEach((columnKey, index) => {
+				const slot = labelCell.createDiv({
+					cls: "kanban-view__swimlane-label-slot",
+					attr: { "data-bar-column": columnKey },
+				});
+				slot.style.gridColumn = String(index + 1);
+				this.setupSwimLaneCellDragDrop(slot, columnKey, swimLaneKey);
+				slot.createSpan({
+					cls: "kanban-view__count kanban-view__swimlane-column-count",
+					text: uiNumber(columns.get(columnKey)?.length ?? 0),
+					attr: { "data-count-column": columnKey },
+				});
+				this.createAddTaskButton(slot, groupByPropertyId, columnKey, swimLaneKey);
 			});
 
 			// Render columns in this swimlane
@@ -1978,8 +2003,6 @@ export class KanbanView extends BasesViewBase {
 				if (tasks.length === 0) {
 					this.renderEmptyCellHint(tasksContainer, columnKey, swimLaneKey);
 				}
-
-				this.createAddTaskButton(cell, groupByPropertyId, columnKey, swimLaneKey);
 			}
 		}
 	}
@@ -1994,7 +2017,7 @@ export class KanbanView extends BasesViewBase {
 		const doc = this.containerEl.ownerDocument;
 		const column = createElementInDocument(doc, "div");
 		column.className = "kanban-view__column";
-		column.style.width = this.getRenderedColumnWidth(false);
+		column.style.width = this.getRenderedColumnWidth();
 		column.setAttribute("data-group", groupKey);
 		column.dataset.empty = String(tasks.length === 0);
 		this.applyStatusColor(
@@ -2206,26 +2229,15 @@ export class KanbanView extends BasesViewBase {
 		setIcon(button, collapsed ? "chevron-right" : "chevron-left");
 	}
 
-	private getSwimlaneLabelWidth(board: HTMLElement | null, swimlanes: boolean): number {
-		if (!swimlanes) return 0;
-		return board && board.clientWidth > 0 && board.clientWidth < 480 ? 72 : 96;
-	}
-
-	private getEffectiveColumnWidth(
-		board: HTMLElement | null = this.boardEl,
-		swimlanes?: boolean
-	): number {
-		const isSwimlanes =
-			swimlanes ?? board?.classList.contains("kanban-view__board--swimlanes") ?? false;
+	private getEffectiveColumnWidth(board: HTMLElement | null = this.boardEl): number {
 		if (board && board.clientWidth > 0 && board.clientWidth < 480) {
-			const labelWidth = this.getSwimlaneLabelWidth(board, isSwimlanes);
-			return Math.max(0, Math.min(this.columnWidth, board.clientWidth - labelWidth - 16));
+			return Math.max(0, Math.min(this.columnWidth, board.clientWidth - 16));
 		}
 		return this.columnWidth;
 	}
 
-	private getRenderedColumnWidth(swimlanes?: boolean): string {
-		return `var(--kanban-column-width, ${this.getEffectiveColumnWidth(this.boardEl, swimlanes)}px)`;
+	private getRenderedColumnWidth(): string {
+		return `var(--kanban-column-width, ${this.getEffectiveColumnWidth(this.boardEl)}px)`;
 	}
 
 	private updateBoardLayout(): void {
@@ -2235,32 +2247,64 @@ export class KanbanView extends BasesViewBase {
 		const columns = Array.from(board.querySelectorAll<HTMLElement>(
 			swimlanes ? ".kanban-view__column-header-cell" : ".kanban-view__column"
 		));
-		const labelWidth = this.getSwimlaneLabelWidth(board, swimlanes);
-		const width = this.getEffectiveColumnWidth(board, swimlanes);
+		const width = this.getEffectiveColumnWidth(board);
 		const openTrack = `var(--kanban-column-width, ${width}px)`;
-		const tracks = columns.map(column => {
-			const collapsed = column.classList.contains("kanban-view__column--collapsed");
-			const track = collapsed ? "var(--tn-kanban-collapsed-column-width, 48px)" : openTrack;
+		const collapsed = columns.map(column => column.classList.contains("kanban-view__column--collapsed"));
+		const tracks = columns.map((column, index) => {
+			const track = collapsed[index] ? "var(--tn-kanban-collapsed-column-width, 48px)" : openTrack;
 			column.style.width = track;
 			return track;
 		});
-		board.style.setProperty("--kanban-swimlane-label-width", `${labelWidth}px`);
 		board.style.setProperty("--kanban-column-width", `${width}px`);
 		if (swimlanes) {
+			const boardStyle = board.ownerDocument.defaultView?.getComputedStyle(board);
+			const contentWidth = board.clientWidth - (parseFloat(boardStyle?.paddingLeft ?? "0") || 0) - (parseFloat(boardStyle?.paddingRight ?? "0") || 0);
+			board.style.setProperty("--kanban-swimlane-board-width", `${contentWidth}px`);
+			const template = tracks.join(" ");
 			for (const row of Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row"))) {
-				row.style.gridTemplateColumns = `var(--kanban-swimlane-label-width, ${labelWidth}px) ${tracks.join(" ")}`;
+				row.style.gridTemplateColumns = template;
 				Array.from(row.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column")).forEach((cell, index) => {
-					cell.classList.toggle("kanban-view__column--collapsed", columns[index]?.classList.contains("kanban-view__column--collapsed") ?? false);
+					cell.classList.toggle("kanban-view__column--collapsed", collapsed[index] ?? false);
+				});
+				Array.from(row.querySelectorAll<HTMLElement>(":scope > .kanban-view__swimlane-label > .kanban-view__swimlane-label-slot")).forEach((slot, index) => {
+					slot.classList.toggle("kanban-view__swimlane-label-slot--collapsed", collapsed[index] ?? false);
 				});
 			}
 		}
-		board.classList.toggle("kanban-view__board--overflow", board.scrollWidth > board.clientWidth + 1);
+		// Measured after the header row takes its new tracks, or a collapse reads its old height
+		const headerHeight = board.querySelector<HTMLElement>(".kanban-view__swimlane-row--header")?.offsetHeight;
+		const overflowing = board.scrollWidth > board.clientWidth + 1;
+		if (headerHeight !== undefined) {
+			board.style.setProperty("--kanban-swimlane-header-height", `${headerHeight}px`);
+		}
+		board.classList.toggle("kanban-view__board--overflow", overflowing);
+		if (swimlanes) this.moveSwimLaneCountsOffTheirNames(board);
+	}
+
+	/** Gives a lane's bar a second row for its counts when any count would sit under the pinned name and total. */
+	private moveSwimLaneCountsOffTheirNames(board: HTMLElement): void {
+		const rtl = getComputedStyle(board).direction === "rtl";
+		const labels = Array.from(board.querySelectorAll<HTMLElement>(".kanban-view__swimlane-row > .kanban-view__swimlane-label"));
+		const { scrollTop, scrollLeft } = board;
+		labels.forEach(label => label.classList.remove("kanban-view__swimlane-label--counts-below"));
+		const crowded = labels.map(label => {
+			const nameEnd = label.querySelector<HTMLElement>(":scope > .kanban-view__swimlane-label-content")?.getBoundingClientRect().width ?? 0;
+			const bar = label.getBoundingClientRect();
+			return Array.from(label.querySelectorAll<HTMLElement>(".kanban-view__swimlane-column-count")).some(count => {
+				const box = count.getBoundingClientRect();
+				return box.width > 0 && (rtl ? bar.right - box.right : box.left - bar.left) < nameEnd;
+			});
+		});
+		labels.forEach((label, index) => label.classList.toggle("kanban-view__swimlane-label--counts-below", crowded[index]));
+		// Measuring without the count lines can shrink the board enough to clamp its scroll
+		if (board.scrollTop !== scrollTop) board.scrollTop = scrollTop;
+		if (board.scrollLeft !== scrollLeft) board.scrollLeft = scrollLeft;
 	}
 
 	private renderColumnCount(container: HTMLElement, groupKey: string, taskCount: number): void {
 		const count = formatKanbanColumnCount(taskCount, this.wipLimits[groupKey]);
 		const countEl = container.createSpan({
-			cls: "kanban-view__column-count",
+			cls: "kanban-view__count kanban-view__column-count",
 			text: count.text,
 		});
 
@@ -3101,6 +3145,16 @@ export class KanbanView extends BasesViewBase {
 				taskPath,
 				above: y < rect.top + rect.height / 2,
 				cardsContainer: card.parentElement,
+			};
+		}
+
+		const barSlot = el.closest<HTMLElement>(".kanban-view__swimlane-label-slot");
+		if (barSlot) {
+			return {
+				type: "swimlane",
+				groupKey: barSlot.dataset.barColumn ?? null,
+				swimLaneKey: barSlot.closest<HTMLElement>("[data-swimlane-key]")?.dataset.swimlaneKey ?? null,
+				element: barSlot,
 			};
 		}
 
@@ -4946,7 +5000,7 @@ export class KanbanView extends BasesViewBase {
 				if (!this.draggedTaskPath || this.touchDragActive) return;
 				const restriction = this.getDropRestriction();
 				const target = (event.target as HTMLElement | null)?.closest<HTMLElement>(
-					".kanban-view__column, .kanban-view__swimlane-column"
+					".kanban-view__column, .kanban-view__swimlane-column, .kanban-view__swimlane-label-slot"
 				) ?? null;
 				if (event.dataTransfer) event.dataTransfer.dropEffect = target && !restriction ? "move" : "none";
 				if (target || restriction) event.preventDefault();
