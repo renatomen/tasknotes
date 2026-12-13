@@ -51,4 +51,4 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 - Compact Kanban cards keep their usual corners on phones and in themes with pill-shaped text fields. Thanks to @renatomen for reporting.
 - (#2830) On phones, collapsed columns on Kanban swimlane boards now show their whole status icon. Tap the header to expand the column. Long-press the icon to move the column or the chevron to open its menu. Thanks to @renatomen for the fix.
 - Fixed Kanban cells sharing manual order, task counts or scroll positions when column or swimlane names contain colons. Thanks to @renatomen for the fix.
-- Fixed Kanban column chevrons disappearing on tablets that support hover. Thanks to @renatomen for reporting.
+- Fixed missing Kanban column chevrons and add buttons on tablets and kept status icons fully visible in collapsed columns. Thanks to @renatomen for reporting.
